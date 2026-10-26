@@ -23,9 +23,9 @@
 <tr><th scope="row"><?php echo esc_html__('Check-in', 'cobbleandcandle'); ?></th><td><?php echo esc_html__('From 3pm. Arriving later than 9pm? Tell us and the key will be waiting.', 'cobbleandcandle'); ?></td></tr>
 <tr><th scope="row"><?php echo esc_html__('Check-out', 'cobbleandcandle'); ?></th><td><?php echo esc_html__('By 11am. We will hold bags for the day.', 'cobbleandcandle'); ?></td></tr>
 <tr><th scope="row"><?php echo esc_html__('Breakfast', 'cobbleandcandle'); ?></th><td><?php echo esc_html__('Included, 7:30–10am weekdays, until 11am at weekends.', 'cobbleandcandle'); ?></td></tr>
-<tr><th scope="row"><?php echo esc_html__('Children', 'cobbleandcandle'); ?></th><td><?php echo esc_html__('Welcome in the Hayloft and the Garden Room. A cot is free on request.', 'cobbleandcandle'); ?></td></tr>
-<tr><th scope="row"><?php echo esc_html__('Dogs', 'cobbleandcandle'); ?></th><td><?php echo esc_html__('Well-behaved dogs stay in the Garden Room for a small nightly charge.', 'cobbleandcandle'); ?></td></tr>
-<tr><th scope="row"><?php echo esc_html__('Parking', 'cobbleandcandle'); ?></th><td><?php echo esc_html__('Free in the yard behind the house; the street is residents only.', 'cobbleandcandle'); ?></td></tr>
+<tr><th scope="row"><?php echo esc_html__('Children', 'cobbleandcandle'); ?></th><td><?php echo esc_html__('Welcome in the Hayloft, our family room under the rafters. A cot is free on request.', 'cobbleandcandle'); ?></td></tr>
+<tr><th scope="row"><?php echo esc_html__('Dogs', 'cobbleandcandle'); ?></th><td><?php echo esc_html__('Well-behaved dogs stay in the Hayloft for a small nightly charge.', 'cobbleandcandle'); ?></td></tr>
+<tr><th scope="row"><?php echo esc_html__('Parking', 'cobbleandcandle'); ?></th><td><?php echo esc_html__('Harbour Street garage, two minutes’ walk, validated after 6pm. The Ostler’s Room comes with its own space.', 'cobbleandcandle'); ?></td></tr>
 <tr><th scope="row"><?php echo esc_html__('Cancellation', 'cobbleandcandle'); ?></th><td><?php echo esc_html__('Free up to 7 days before arrival; the first night is charged after that.', 'cobbleandcandle'); ?></td></tr>
 </tbody></table></figure>
 <!-- /wp:table -->

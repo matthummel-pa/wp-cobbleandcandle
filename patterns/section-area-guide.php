@@ -25,7 +25,7 @@ use function App\block_attr;
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
-<p><?php echo esc_html__('Coming by train? We will meet the evening service with a lantern if you ask. By car, the yard behind the house is yours for the stay.', 'cobbleandcandle'); ?></p>
+<p><?php echo esc_html__('Coming by train? We will meet the evening service with a lantern if you ask. By car, the Harbour Street garage is two minutes away and validated after 6pm.', 'cobbleandcandle'); ?></p>
 <!-- /wp:paragraph -->
 
 <!-- wp:buttons -->

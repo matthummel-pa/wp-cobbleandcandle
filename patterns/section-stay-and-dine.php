@@ -18,7 +18,7 @@
 <!-- /wp:heading -->
 
 <!-- wp:paragraph {"align": "center", "className": "lede"} -->
-<p class="has-text-align-center lede"><?php echo esc_html__('Book a room and we hold a table for your first night. Only here for the evening? Supper is yours too.', 'cobbleandcandle'); ?></p>
+<p class="has-text-align-center lede"><?php echo esc_html__('Book a room, tick “Stay & dine” and pick a time, and we hold a table for your first night. Only here for the evening? Supper is yours too.', 'cobbleandcandle'); ?></p>
 <!-- /wp:paragraph -->
 
 <!-- wp:buttons {"layout": {"type": "flex", "justifyContent": "center"}} -->

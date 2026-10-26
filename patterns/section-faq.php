@@ -26,25 +26,25 @@
 
 <!-- wp:details {"className": "faq-item"} -->
 <details class="wp-block-details faq-item"><summary><?php echo esc_html__('Can I book just one night?', 'cobbleandcandle'); ?></summary><!-- wp:paragraph -->
-<p><?php echo esc_html__('Sunday to Thursday, yes. Friday and Saturday nights are a two-night minimum.', 'cobbleandcandle'); ?></p>
+<p><?php echo esc_html__('Yes, in every room but the Hayloft, which asks for two nights. Each room shows its minimum stay beside the price.', 'cobbleandcandle'); ?></p>
 <!-- /wp:paragraph --></details>
 <!-- /wp:details -->
 
 <!-- wp:details {"className": "faq-item"} -->
 <details class="wp-block-details faq-item"><summary><?php echo esc_html__('Do I need to book supper separately?', 'cobbleandcandle'); ?></summary><!-- wp:paragraph -->
-<p><?php echo esc_html__('A table is held for every room on the first night; tick “Stay & dine” when you book. Other nights, book supper as any guest would.', 'cobbleandcandle'); ?></p>
+<p><?php echo esc_html__('Tick “Stay & dine” when you book a room and pick a time, and we hold a table for your first night. Other nights, book supper as any guest would.', 'cobbleandcandle'); ?></p>
 <!-- /wp:paragraph --></details>
 <!-- /wp:details -->
 
 <!-- wp:details {"className": "faq-item"} -->
 <details class="wp-block-details faq-item"><summary><?php echo esc_html__('Is there parking?', 'cobbleandcandle'); ?></summary><!-- wp:paragraph -->
-<p><?php echo esc_html__('Yes, free, in the yard behind the house. The street outside is residents only.', 'cobbleandcandle'); ?></p>
+<p><?php echo esc_html__('The Harbour Street garage is two minutes’ walk and validated after 6pm. The lane outside is cobbled, with no drop-off at the door. The Ostler’s Room comes with its own space.', 'cobbleandcandle'); ?></p>
 <!-- /wp:paragraph --></details>
 <!-- /wp:details -->
 
 <!-- wp:details {"className": "faq-item"} -->
 <details class="wp-block-details faq-item"><summary><?php echo esc_html__('Are dogs welcome?', 'cobbleandcandle'); ?></summary><!-- wp:paragraph -->
-<p><?php echo esc_html__('In the Garden Room, with its own door to the yard, for a small nightly charge. Tell us when you book.', 'cobbleandcandle'); ?></p>
+<p><?php echo esc_html__('In the Hayloft, for a small nightly charge. Tell us when you book.', 'cobbleandcandle'); ?></p>
 <!-- /wp:paragraph --></details>
 <!-- /wp:details -->
 

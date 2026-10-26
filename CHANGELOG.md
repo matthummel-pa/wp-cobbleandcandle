@@ -5,7 +5,7 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 ## [Unreleased]
 
 ### Added
-- **B&B pattern set** for inns: a **Rooms page** pattern (all rooms with live availability, what a stay includes, policies, stay & dine), and four section patterns you can drop on any page: **Good to know** (policies table), **Stay & dine** call to action, **Around the house** (area guide), and **Questions guests ask** (FAQ rows built from core Details blocks). Core table and details blocks pick up the theme's tone.
+- **B&B pattern set** for inns: the Rooms archive now shows what a stay includes, a policies table and a stay & dine call to action under the rooms, and five section patterns can be dropped on any page: **What comes with the key**, **Good to know** (policies table), **Stay & dine** call to action, **Around the house** (area guide), and **Questions guests ask** (FAQ rows built from core Details blocks). Core table and details blocks pick up the theme's tone. Demo copy matches the demo data: the Hayloft is the family and dog-friendly room, parking is the Harbour Street garage, and the first-night table is the “Stay & dine” opt-in.
 - **Block locking** on the B&B home pattern: the hero and rooms sections can be edited but not moved or removed, so a client can change copy without breaking the page.
 
 ## [1.0.0] — 2026-10-04
