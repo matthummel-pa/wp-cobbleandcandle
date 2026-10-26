@@ -61,3 +61,21 @@ main > .wp-block-post-content > :last-child:not(.alignfull) { margin-bottom: cla
 @media (max-width: 767px) {
 	.catbar a[aria-current="true"] { color: var(--color-accent-contrast); }
 }
+
+/* B&B patterns built from core blocks (Good to know, Questions guests ask, Stay & dine): centred
+   section heads, a policies table and FAQ rows in the theme's tone. Unlayered so the table and
+   details rules beat WordPress's block styles. */
+.eyebrow.has-text-align-center { justify-content: center; }
+.lede.has-text-align-center { margin-inline: auto; }
+.policies-table, .faq-item { max-width: min(var(--wp--style--global--content-size, 48rem), 100%); margin-inline: auto; }
+.policies-table table { border-collapse: collapse; width: 100%; font-size: var(--text-base); }
+.policies-table th, .policies-table td { padding: 16px 0; border: 0; border-bottom: 1px solid var(--color-line); text-align: start; vertical-align: top; }
+.policies-table th { width: 9rem; padding-inline-end: 24px; color: var(--color-text); font-family: var(--font-sans); font-weight: 700; }
+.policies-table td { color: var(--color-muted); }
+.faq .faq-item { border: 0; border-bottom: 1px solid var(--color-line); padding: 0; }
+.faq .faq-item summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; padding: 18px 0; cursor: pointer; list-style: none; font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--text-lg); color: var(--color-text); }
+.faq .faq-item summary::-webkit-details-marker { display: none; }
+.faq .faq-item summary::after { content: "+"; flex: none; width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--color-line); border-radius: 50%; color: var(--color-accent); font: 700 18px/1 var(--font-sans); transition: transform var(--dur) var(--ease); }
+.faq .faq-item[open] summary::after { content: "–"; }
+.faq .faq-item summary:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; }
+.faq .faq-item > :not(summary) { margin: 0 0 20px; color: var(--color-muted); max-width: 60ch; }
