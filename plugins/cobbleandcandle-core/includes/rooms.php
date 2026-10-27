@@ -453,7 +453,8 @@ function cobble_handle_room_booking() {
 		$done( 'dinner' ); // Ticked but no time: say so rather than silently booking the room without the table.
 	}
 
-	if ( ! $room || 'publish' !== get_post_status( $room['id'] ) || post_password_required( $room['id'] ) || '' === $name || ! is_email( $email ) || '' === $phone ) {
+	if ( cobble_over_limit( array( array( $name, 200 ), array( $email, 254 ), array( $phone, 40 ), array( $message, 4000 ) ) )
+		|| ! $room || 'publish' !== get_post_status( $room['id'] ) || post_password_required( $room['id'] ) || '' === $name || ! is_email( $email ) || '' === $phone ) {
 		$done( 'invalid' );
 	}
 	$problem = cobble_stay_problem( $room, $check_in, $check_out, $guests );
@@ -467,6 +468,16 @@ function cobble_handle_room_booking() {
 	}
 	if ( cobble_open_requests_for( $email ) >= 2 ) {
 		$done( 'busy' ); // Stops one address holding many rooms with requests it never means to keep.
+	}
+	/**
+	 * Unanswered requests one room may hold at once. Email addresses are cheap (name+1@, name+2@), so the
+	 * per-address cap above is not enough to stop a script blocking a room's calendar.
+	 *
+	 * @param int $limit   Default 10.
+	 * @param int $room_id Room post ID.
+	 */
+	if ( cobble_pending_for_room( $room['id'] ) >= (int) apply_filters( 'cobble_room_pending_limit', 10, $room['id'] ) ) {
+		$done( 'busy' );
 	}
 
 	$total      = cobble_stay_total( $room, $check_in, $check_out );
@@ -850,6 +861,36 @@ function cobble_open_requests_for( $email ) {
 					array(
 						'key'   => 'cobble_email',
 						'value' => $email,
+					),
+					array(
+						'key'   => 'cobble_status',
+						'value' => 'pending',
+					),
+				),
+			)
+		)
+	);
+}
+
+/**
+ * Unanswered booking requests for a room (counts up to 50, which is plenty for a cap check).
+ *
+ * @param int $room_id Room post ID.
+ * @return int
+ */
+function cobble_pending_for_room( $room_id ) {
+	return count(
+		get_posts(
+			array(
+				'post_type'      => 'cobble_booking',
+				'post_status'    => 'publish',
+				'posts_per_page' => 50,
+				'fields'         => 'ids',
+				'no_found_rows'  => true,
+				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- one lookup per booking request.
+					array(
+						'key'   => 'cobble_room',
+						'value' => (int) $room_id,
 					),
 					array(
 						'key'   => 'cobble_status',

@@ -6,7 +6,7 @@
   $place = ($event['location_id'] ?? 0) && function_exists('cobble_location') ? cobble_location($event['location_id']) : [];
   $notes = array_filter(array_map('trim', explode("\n", $attributes['notes'])));
   $related = $event ? array_slice(array_values(array_filter(\App\upcoming_events((int) $attributes['related'] + 1), fn ($e) => $e['id'] !== $event['id'])), 0, (int) $attributes['related']) : [];
-  $reserve = $place ? add_query_arg('loc', $place['slug'], home_url('/reservations/')) : '';
+  $reserve = $place ? add_query_arg('loc', $place['slug'], \App\page_link('/reservations/')) : '';
   $crumbs = \App\crumbs();
   $locked = $event && post_password_required($post);
 @endphp

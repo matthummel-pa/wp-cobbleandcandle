@@ -41,7 +41,7 @@
         <form class="card form" method="post" action="{{ admin_url('admin-post.php') }}" aria-labelledby="{{ $fid }}-h">
           <h3 class="h3" id="{{ $fid }}-h">{{ __('Send a message', 'cobbleandcandle') }}</h3>
           @if (isset($messages[$status]))
-            <p class="{{ $status === 'sent' ? 'form-ok' : 'form-error' }}" role="status"><x-icon :name="$status === 'sent' ? 'check' : 'info'" /> {{ $messages[$status] }}</p>
+            <p class="{{ $status === 'sent' ? 'form-ok' : 'form-error' }}" role="{{ $status === 'sent' ? 'status' : 'alert' }}"><x-icon :name="$status === 'sent' ? 'check' : 'info'" /> {{ $messages[$status] }}</p>
           @endif
           <input type="hidden" name="action" value="cobble_contact">
           {!! wp_nonce_field('cobble_contact', 'cobble_contact_nonce', true, false) !!}

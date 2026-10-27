@@ -50,6 +50,23 @@ function cobble_client_ip() {
 }
 
 /**
+ * True when any submitted value is longer than its limit.
+ * The public forms store and email what they receive, and sanitize_*() does not truncate, so one request
+ * with a multi-megabyte message would be saved as a post and mailed. Over the limit counts as invalid.
+ *
+ * @param array<int, array{0: string, 1: int}> $checks Pairs of [value, max characters].
+ * @return bool
+ */
+function cobble_over_limit( array $checks ) {
+	foreach ( $checks as $check ) {
+		if ( mb_strlen( (string) $check[0] ) > (int) $check[1] ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
  * Let LiteSpeed Cache serve the form nonces fresh (ESI), so cached pages don't post expired ones.
  * Does nothing without LiteSpeed.
  */

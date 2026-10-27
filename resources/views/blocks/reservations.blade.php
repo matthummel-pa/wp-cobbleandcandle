@@ -39,7 +39,7 @@
           <div class="card resv-card">
             <p class="eyebrow">{{ __('2 · Find a table', 'cobbleandcandle') }}</p>
             @if (isset($messages[$status]))
-              <p class="{{ $status === 'sent' ? 'form-ok' : 'form-error' }}" role="status"><x-icon :name="$status === 'sent' ? 'check' : 'info'" /> {{ $messages[$status] }}</p>
+              <p class="{{ $status === 'sent' ? 'form-ok' : 'form-error' }}" role="{{ $status === 'sent' ? 'status' : 'alert' }}"><x-icon :name="$status === 'sent' ? 'check' : 'info'" /> {{ $messages[$status] }}</p>
             @endif
             @foreach ($locations as $i => $l)
               @php
@@ -111,7 +111,7 @@
                 @else
                   @php($provider = $mode === 'resy' ? 'Resy' : 'OpenTable')
                   {{-- Facade: the provider's widget only loads when asked, keeping the page fast and private. --}}
-                  <div class="embed" x-data="{ loaded: false }" :aria-busy="loaded.toString()">
+                  <div class="embed" x-data="{ loaded: false }">
                     <div class="embed-top"><span class="embed-logo">{{ $provider }}</span><span class="chip chip--quiet" x-show="!loaded">{{ __('Live availability', 'cobbleandcandle') }}</span></div>
                     <template x-if="loaded">
                       <iframe class="embed-frame" src="{!! esc_url($l['booking_url']) !!}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" title="{{ sprintf(__('%1$s booking for %2$s', 'cobbleandcandle'), $provider, $l['name']) }}" loading="lazy" style="width:100%;min-height:560px;border:0"></iframe>

@@ -6,7 +6,21 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ### Added
 - **B&B pattern set** for inns: the Rooms archive now shows what a stay includes, a policies table and a stay & dine call to action under the rooms, and five section patterns can be dropped on any page: **What comes with the key**, **Good to know** (policies table), **Stay & dine** call to action, **Around the house** (area guide), and **Questions guests ask** (FAQ rows built from core Details blocks). Core table and details blocks pick up the theme's tone. Demo copy matches the demo data: the Hayloft is the family and dog-friendly room, parking is the Harbour Street garage, and the first-night table is the “Stay & dine” opt-in.
+- **Freemius licensing and updates**: the Freemius WordPress SDK is a dependency and the init snippet sits at the top of `functions.php`, inert until the product ID and public key are set. A tagged-release workflow (`release-freemius.yml`) checks the tag against the `style.css` version, builds the zip, attaches it to the GitHub Release and uploads it to Freemius as a pending version. Setup and release steps are in `docs/FREEMIUS.md`.
+- **Editor breakpoints** (WordPress 7.1): `settings.viewport` in `theme.json` sets mobile to 767px and tablet to 1023px, matching the theme's own CSS breakpoints, so the editor's responsive previews and block visibility follow the same widths as the front end.
 - **Block locking** on the B&B home pattern: the hero and rooms sections can be edited but not moved or removed, so a client can change copy without breaking the page.
+
+- **Design polish** (tokens only, about 0.7 KB gzipped): buttons press down and lift on hover (only with a hover-capable pointer and no reduced-motion preference), the hero outline button gets a hover colour, FAQ rows get hover and open states, balanced headings and `pretty` wrapping on ledes, tabular figures on prices, themed text selection, scroll offsets under the mobile bar and category bar, and Windows High Contrast support for selected tabs, chips, slots and calendar days.
+
+### Fixed
+- **Security hardening:** public forms (inquiry, contact, table request, room booking) reject over-long values (name 200, email 254, phone 40, message 4,000 characters) instead of storing and mailing them; a room holds at most 10 unanswered requests at once (filter `cobble_room_pending_limit`), so `name+1@` addresses cannot block a calendar; the iCal import field can only be edited by editors and above, because the server fetches those links hourly.
+- **Accessibility:** form errors are announced (`role="alert"`); diet badges carry their full name for screen readers; the reservation widget no longer reports `aria-busy` backwards; the demo bar focus ring and the Ashlar & Iron success message meet contrast; the theme switcher keeps its names for screen readers on phones; tab and category-bar focus rings are no longer clipped.
+- The Good to know and Questions guests ask sections have side gutters on phones.
+- The Event Details “Reserve” link uses the Reservations page the owner picked, not a guessed `/reservations/` URL.
+- The Site Editor preview no longer sends a template id as `post_id` (the block renderer expects a number).
+- `readme.txt` Stable tag matches the 1.0.0 release in the theme and the plugin.
+- FAQ rows: removed an unused transition and hid the decorative “+” / “–” from screen readers.
+- Composer metadata points support at hello@matthummel.com and this repository instead of the Sage project.
 
 ## [1.0.0] — 2026-10-04
 
