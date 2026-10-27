@@ -56,9 +56,7 @@ if (! function_exists('cobble_fs')) {
 
         return $cobble_fs;
     }
-
-    cobble_fs();
-
-    // Signal that the SDK was initiated, for anything that needs the instance later.
-    do_action('cobble_fs_loaded');
 }
+
+// cobble_fs() is first called from functions.php, not here: Freemius walks the call stack and only
+// recognises a theme when the caller is the theme's functions.php (include/require frames are skipped).

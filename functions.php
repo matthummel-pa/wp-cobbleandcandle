@@ -32,6 +32,11 @@ require $composer;
 
 require_once __DIR__.'/app/licensing.php';
 
+// Must be called from this file: Freemius detects a theme by finding functions.php in the call stack.
+if (cobble_fs()) {
+    do_action('cobble_fs_loaded'); // Signal that the SDK was initiated.
+}
+
 /*
 |--------------------------------------------------------------------------
 | Register The Bootloader
