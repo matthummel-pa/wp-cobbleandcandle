@@ -92,7 +92,7 @@
               @endif
             @endif
             @if (isset($messages[$status]))
-              <p class="{{ $status === 'sent' ? 'form-ok' : 'form-error' }}" role="status"><x-icon :name="$status === 'sent' ? 'check' : 'info'" /> {{ $messages[$status] }}</p>
+              <p class="{{ $status === 'sent' ? 'form-ok' : 'form-error' }}" role="{{ $status === 'sent' ? 'status' : 'alert' }}"><x-icon :name="$status === 'sent' ? 'check' : 'info'" /> {{ $messages[$status] }}</p>
             @endif
 
             <form class="stay-form" method="post" action="{!! esc_url(admin_url('admin-post.php')) !!}" x-data="stayPicker({{ wp_json_encode($picker) }})"

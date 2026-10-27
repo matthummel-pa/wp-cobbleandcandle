@@ -3,7 +3,7 @@ Contributors: matthummel
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 0.1.0
+Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,6 +19,9 @@ Locations, opening hours, menus, events, reservations and restaurant structured 
 * Settings → Restaurant for logo, brand details, currency and social profiles.
 
 == Changelog ==
+
+= 1.0.0 =
+* First stable release: restaurant, tavern and B&B demos, rooms and stays, setup wizard. Full notes in CHANGELOG.md.
 
 = 0.1.0 =
 * Initial release.

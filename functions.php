@@ -22,6 +22,58 @@ require $composer;
 
 /*
 |--------------------------------------------------------------------------
+| Licensing and updates (Freemius)
+|--------------------------------------------------------------------------
+|
+| The paid theme is sold and updated through Freemius (docs/FREEMIUS.md). The SDK is a Composer
+| dependency and, per Freemius, the init snippet lives here at the top of functions.php for themes.
+| It stays inert until the two values below are filled in from the Freemius Developer Dashboard
+| (Product → SDK Integration), so the theme runs unlicensed on a dev checkout or the theme-latest
+| build. The array must be passed to fs_dynamic_init() literally, not through a variable.
+|
+*/
+
+const COBBLE_FREEMIUS_ID = '';
+
+const COBBLE_FREEMIUS_PUBLIC_KEY = '';
+
+if (! function_exists('cobbleandcandle_fs')) {
+    /**
+     * The Freemius instance, or null until the product is configured above.
+     *
+     * @return Freemius|null
+     */
+    function cobbleandcandle_fs()
+    {
+        global $cobbleandcandle_fs;
+
+        if (COBBLE_FREEMIUS_ID === '' || ! str_starts_with(COBBLE_FREEMIUS_PUBLIC_KEY, 'pk_') || ! function_exists('fs_dynamic_init')) {
+            return null;
+        }
+
+        if (! isset($cobbleandcandle_fs)) {
+            $cobbleandcandle_fs = fs_dynamic_init([
+                'id' => COBBLE_FREEMIUS_ID,
+                'slug' => 'cobbleandcandle',
+                'type' => 'theme',
+                'public_key' => COBBLE_FREEMIUS_PUBLIC_KEY,
+                'is_premium' => true,
+                'has_addons' => false,
+                'has_paid_plans' => true,
+                'is_org_compliant' => false,
+            ]);
+        }
+
+        return $cobbleandcandle_fs;
+    }
+
+    if (cobbleandcandle_fs()) {
+        do_action('cobbleandcandle_fs_loaded');
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
 | Register The Bootloader
 |--------------------------------------------------------------------------
 |

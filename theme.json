@@ -42,6 +42,10 @@
       "defaultFontSizes": false,
       "customFontSize": false
     },
+    "viewport": {
+      "mobile": "767px",
+      "tablet": "1023px"
+    },
     "appearanceTools": true
   },
   "templateParts": [

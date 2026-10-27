@@ -17,7 +17,7 @@
 <form class="card form pd-f" method="post" action="{{ cobble_inquiry_form_url() }}" aria-labelledby="{{ $fid }}-h">
   <h3 class="h3" id="{{ $fid }}-h">{{ __('Send an inquiry', 'cobbleandcandle') }}</h3>
   @if (isset($messages[$status]))
-    <p class="{{ $status === 'sent' ? 'form-ok' : 'form-error' }}" role="status"><x-icon :name="$status === 'sent' ? 'check' : 'info'" /> {{ $messages[$status] }}</p>
+    <p class="{{ $status === 'sent' ? 'form-ok' : 'form-error' }}" role="{{ $status === 'sent' ? 'status' : 'alert' }}"><x-icon :name="$status === 'sent' ? 'check' : 'info'" /> {{ $messages[$status] }}</p>
   @endif
   <input type="hidden" name="action" value="cobble_inquiry">
   {!! wp_nonce_field('cobble_inquiry', 'cobble_inquiry_nonce', true, false) !!}
