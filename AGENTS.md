@@ -22,6 +22,12 @@ The build spec is `docs/mockups/HANDOFF.md` (static mockups in `docs/mockups/`).
 
 Merging to `main` runs `.github/workflows/deploy-theme.yml`: Composer (no dev) + `npm run build`, then the GitHub Release `theme-latest` gets `cobbleandcandle.zip`. Install that zip on the site and purge the cache. `docs/`, `.claude/`, and other dev files are left out of the zip.
 
+## Licensing (Freemius)
+
+- `app/licensing.php` boots the Freemius SDK (`freemius/wordpress-sdk`, Composer) from the top of `functions.php`. Product 42939, slug `cobbleandcandle`, premium-only, not wp.org compliant. Keep licensing code out of the Core plugin.
+- Local testing: add `WP_FS__DEV_MODE`, `WP_FS__SKIP_EMAIL_ACTIVATION` and `WP_FS__cobbleandcandle_SECRET_KEY` to the Studio site's `wp-config.php`. The secret key comes from Freemius → SDK Integration and never goes in the repo.
+- Expired licenses keep the theme working; only updates and support stop. Don't gate features on `cobble_fs()->can_use_premium_code()`.
+
 ## Gotchas
 
 - WordPress caches the theme's `patterns/` file list. After adding or renaming a pattern file locally:

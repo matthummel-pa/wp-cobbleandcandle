@@ -22,6 +22,18 @@ require $composer;
 
 /*
 |--------------------------------------------------------------------------
+| Freemius Licensing
+|--------------------------------------------------------------------------
+|
+| License activation and automatic updates. Loaded before Acorn so the SDK
+| hooks in as early as Freemius expects (top of functions.php).
+|
+*/
+
+require_once __DIR__.'/app/licensing.php';
+
+/*
+|--------------------------------------------------------------------------
 | Register The Bootloader
 |--------------------------------------------------------------------------
 |
