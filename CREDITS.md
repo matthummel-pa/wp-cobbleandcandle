@@ -9,6 +9,7 @@
 | [Tailwind CSS](https://tailwindcss.com/) | MIT | Build-time CSS |
 | [Vite](https://vitejs.dev/) | MIT | Build |
 | [Alpine.js](https://alpinejs.dev/) | MIT | Front-end interactions |
+| [Freemius WordPress SDK](https://github.com/Freemius/wordpress-sdk) | GPL-3.0-only | Licensing and updates for the paid theme (inert until configured) |
 
 ## Fonts (bundled, served from your site)
 

@@ -152,7 +152,8 @@ function cobble_handle_reservation() {
 	$requests = isset( $_POST['cobble_requests'] ) ? sanitize_textarea_field( wp_unslash( $_POST['cobble_requests'] ) ) : '';
 	$news     = ! empty( $_POST['cobble_newsletter'] );
 
-	$valid = cobble_slot_is_future( $date, $time ) && cobble_is_public_location( $location )
+	$valid = ! cobble_over_limit( array( array( $name, 200 ), array( $phone, 40 ), array( $email, 254 ), array( $requests, 4000 ) ) )
+		&& cobble_slot_is_future( $date, $time ) && cobble_is_public_location( $location )
 		&& cobble_is_valid_date( $date ) && $date >= wp_date( 'Y-m-d' ) && $date <= wp_date( 'Y-m-d', strtotime( '+1 year' ) )
 		&& preg_match( '/^([01]\d|2[0-3]):[0-5]\d$/', $time )
 		&& cobble_is_bookable( $location, $date, $time )

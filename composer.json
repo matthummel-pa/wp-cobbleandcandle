@@ -14,8 +14,8 @@
     "wordpress"
   ],
   "support": {
-    "issues": "https://github.com/roots/sage/issues",
-    "forum": "https://discourse.roots.io/"
+    "email": "hello@matthummel.com",
+    "source": "https://github.com/matthummel-pa/wp-cobbleandcandle"
   },
   "autoload": {
     "psr-4": {

@@ -1,0 +1,95 @@
+# Tagged release: build the theme zip, attach it to a GitHub Release, and upload it to Freemius as a new
+# version. Push a tag like v1.0.1 after bumping `Version:` in style.css (the tag must match it).
+#
+# Freemius stores the upload as "pending": no customer sees it until you set its release mode to Released
+# (or Beta) in the Freemius Developer Dashboard → Deployment. That keeps a human between a tag and a paid update.
+#
+# Setup (docs/FREEMIUS.md): repository secret FREEMIUS_API_TOKEN (product-scoped Bearer token, Developer
+# Dashboard → Product → API & Keys) and repository variable FREEMIUS_PRODUCT_ID. Without them the job still
+# builds and attaches the zip, and skips the upload.
+name: Release (GitHub + Freemius)
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+*']
+
+concurrency:
+  group: theme-release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  THEME_SLUG: cobbleandcandle
+
+jobs:
+  release:
+    name: Build, attach, deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tag matches style.css Version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="$(sed -n 's/^Version:[[:space:]]*//p' style.css | head -n1 | tr -d '[:space:]')"
+          [[ -n "$version" ]] || { echo "No Version: header in style.css" >&2; exit 1; }
+          [[ "v$version" == "$TAG" ]] || { echo "Tag $TAG does not match style.css Version $version" >&2; exit 1; }
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Composer (production)
+        run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+
+      - name: Build assets
+        run: |
+          npm ci
+          npm run build
+
+      - name: Pack theme zip
+        run: bash .github/scripts/pack-theme.sh "$THEME_SLUG" "$GITHUB_WORKSPACE/$THEME_SLUG.zip"
+
+      - name: Zip has the theme folder, style.css and the Freemius SDK
+        run: |
+          listing="$(unzip -Z1 "$THEME_SLUG.zip")"
+          grep -qx "$THEME_SLUG/style.css" <<<"$listing"
+          grep -qx "$THEME_SLUG/vendor/freemius/wordpress-sdk/start.php" <<<"$listing"
+
+      - name: Attach to the GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ env.THEME_SLUG }}.zip
+          fail_on_unmatched_files: true
+          generate_release_notes: true
+
+      - name: Upload to Freemius (pending)
+        env:
+          FREEMIUS_API_TOKEN: ${{ secrets.FREEMIUS_API_TOKEN }}
+          FREEMIUS_PRODUCT_ID: ${{ vars.FREEMIUS_PRODUCT_ID }}
+        run: |
+          if [[ -z "$FREEMIUS_API_TOKEN" || -z "$FREEMIUS_PRODUCT_ID" ]]; then
+            echo "::notice::FREEMIUS_API_TOKEN / FREEMIUS_PRODUCT_ID not set; skipped the Freemius upload."
+            exit 0
+          fi
+          [[ "$FREEMIUS_PRODUCT_ID" =~ ^[0-9]+$ ]] || { echo "FREEMIUS_PRODUCT_ID must be numeric" >&2; exit 1; }
+          status="$(curl -sS -o response.json -w '%{http_code}' -X POST \
+            "https://api.freemius.com/v1/products/${FREEMIUS_PRODUCT_ID}/tags.json" \
+            -H "Authorization: Bearer ${FREEMIUS_API_TOKEN}" \
+            -F "file=@${THEME_SLUG}.zip;type=application/zip")"
+          if [[ "$status" != 2* ]]; then
+            echo "Freemius answered HTTP $status:" >&2
+            cat response.json >&2
+            exit 1
+          fi
+          echo "Uploaded to Freemius (HTTP $status). Release it from Developer Dashboard → Deployment."

@@ -65,7 +65,8 @@ function cobble_handle_inquiry() {
 	$message  = isset( $_POST['cobble_message'] ) ? sanitize_textarea_field( wp_unslash( $_POST['cobble_message'] ) ) : '';
 	$location = isset( $_POST['cobble_location'] ) ? absint( $_POST['cobble_location'] ) : 0;
 
-	$valid = '' !== $name && is_email( $email )
+	$valid = ! cobble_over_limit( array( array( $name, 200 ), array( $email, 254 ), array( $guests, 20 ), array( $message, 4000 ) ) )
+		&& '' !== $name && is_email( $email )
 		&& cobble_is_valid_date( $date )
 		&& in_array( $guests, $choices['guests'], true )
 		&& isset( $choices['occasions'][ $occasion ] )

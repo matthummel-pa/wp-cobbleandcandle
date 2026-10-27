@@ -61,3 +61,43 @@ main > .wp-block-post-content > :last-child:not(.alignfull) { margin-bottom: cla
 @media (max-width: 767px) {
 	.catbar a[aria-current="true"] { color: var(--color-accent-contrast); }
 }
+
+/* B&B patterns built from core blocks (Good to know, Questions guests ask, Stay & dine): centred
+   section heads, a policies table and FAQ rows in the theme's tone. Unlayered so the table and
+   details rules beat WordPress's block styles. */
+.eyebrow.has-text-align-center { justify-content: center; }
+.lede.has-text-align-center { margin-inline: auto; }
+.policies-table, .faq-item { max-width: min(var(--wp--style--global--content-size, 48rem), 100%); margin-inline: auto; }
+.policies-table table { border-collapse: collapse; width: 100%; font-size: var(--text-base); }
+.policies-table th, .policies-table td { padding: 16px 0; border: 0; border-bottom: 1px solid var(--color-line); text-align: start; vertical-align: top; }
+.policies-table th { width: 9rem; padding-inline-end: 24px; color: var(--color-text); font-family: var(--font-sans); font-weight: 700; }
+.policies-table td { color: var(--color-muted); }
+.faq .faq-item { border: 0; border-bottom: 1px solid var(--color-line); padding: 0; }
+.faq .faq-item summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; padding: 18px 0; cursor: pointer; list-style: none; font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--text-lg); color: var(--color-text); }
+.faq .faq-item summary::-webkit-details-marker { display: none; }
+.faq .faq-item summary::after { content: "+"; content: "+" / ""; flex: none; width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--color-line); border-radius: 50%; color: var(--color-accent); font: 700 18px/1 var(--font-sans); }
+.faq .faq-item[open] summary::after { content: "–"; content: "–" / ""; }
+.faq .faq-item summary:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; }
+.faq .faq-item > :not(summary) { margin: 0 0 20px; color: var(--color-muted); max-width: 60ch; }
+
+/* Polish for block-editor output: button pressed and lift, hero outline hover, FAQ hover and open state,
+   policies table top rule, text balance. Same gating as the .btn rules in components.css. */
+.wp-block-button__link:active{transform:translateY(1px);box-shadow:none}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+	.wp-block-button:not(.is-style-outline) .wp-block-button__link:hover { transform: translateY(-1px); box-shadow: 0 14px 30px -12px color-mix(in srgb, var(--color-accent) 80%, transparent); }
+}
+.hero .wp-block-button.is-style-outline .wp-block-button__link:hover { border-color: var(--color-hero-accent); color: var(--color-hero-accent); }
+.faq .faq-item summary:hover { color: var(--color-accent); }
+.faq .faq-item summary:hover::after { border-color: var(--color-accent); }
+.faq .faq-item[open] summary::after { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-contrast); }
+.faq .faq-item summary:focus-visible { outline-color: var(--color-focus); }
+.faq .faq-item > :not(summary), .policies-table td { text-wrap: pretty; }
+.policies-table tr:first-child :is(th, td) { border-top: 1px solid var(--color-line); }
+@media (forced-colors: active) {
+	.faq .faq-item summary::after { border-color: CanvasText; }
+}
+
+/* The constrained layout caps width but adds no side gutter, so on a phone these core-block sections
+   would touch the screen edges. Their background still runs edge to edge. */
+.wp-block-group.policies, .wp-block-group.faq { padding-inline: var(--gutter); }
+.wp-block-group.policies > .wp-block-heading, .wp-block-group.faq > .wp-block-heading { margin-block-end: clamp(28px, 3.5vw, 48px); }

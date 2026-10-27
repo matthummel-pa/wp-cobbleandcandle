@@ -7,7 +7,7 @@
       @if ($d === 'spicy')
         <abbr class="badge badge--s" title="{{ $names['spicy'] }}"><x-icon name="chili" /><span class="sr">{{ $names['spicy'] }}</span></abbr>
       @elseif (isset($names[$d]))
-        <abbr class="badge badge--{{ $d }}" title="{{ $names[$d] }}">{{ strtoupper($d) }}</abbr>
+        <abbr class="badge badge--{{ $d }}" title="{{ $names[$d] }}"><span aria-hidden="true">{{ strtoupper($d) }}</span><span class="sr">{{ $names[$d] }}</span></abbr>
       @endif
     @endforeach
   </span>

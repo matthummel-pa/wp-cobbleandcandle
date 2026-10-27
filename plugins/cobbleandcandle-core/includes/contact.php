@@ -62,7 +62,8 @@ function cobble_handle_contact() {
 	$location = isset( $_POST['cobble_location'] ) ? absint( $_POST['cobble_location'] ) : 0;
 	$consent  = ! empty( $_POST['cobble_consent'] );
 
-	$valid = $consent && '' !== $name && is_email( $email ) && '' !== $message
+	$valid = $consent && ! cobble_over_limit( array( array( $name, 200 ), array( $email, 254 ), array( $phone, 40 ), array( $message, 4000 ) ) )
+		&& '' !== $name && is_email( $email ) && '' !== $message
 		&& isset( $topics[ $topic ] )
 		&& ( 0 === $location || cobble_is_public_location( $location ) );
 	if ( ! $valid ) {

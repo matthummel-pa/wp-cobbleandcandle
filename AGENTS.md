@@ -38,7 +38,7 @@ Merging to `main` runs `.github/workflows/deploy-theme.yml`: Composer (no dev) +
 - Demo content: `studio wp cobbleandcandle seed --path ~/Studio/cobbleandcandle` (Core plugin active).
 - Blocks that read the current page (Page Hero, Location Details, Event Details) use `App\context_post()`:
   the queried object on the front end, the global post in the editor preview (`?post_id=` is passed by
-  `resources/js/editor.js`). Alpine directives in block views need an `x-data` ancestor in the block itself.
+  `plugins/cobbleandcandle-core/assets/blocks-editor.js`). Alpine directives in block views need an `x-data` ancestor in the block itself.
 - Location and Events pages are post type archives (`/locations/`, `/events/`), rendered by
   `templates/archive-cobble_location.html` and `archive-cobble_event.html`. A Page with the same slug is shadowed.
 - Forms post to `admin-post.php` handlers in the Core plugin (`cobble_inquiry`, `cobble_reservation`, `cobble_contact`)

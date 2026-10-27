@@ -171,7 +171,12 @@ manifests.forEach((metadata) => {
         edit({ attributes, setAttributes }) {
           const blockProps = useBlockProps()
           // Pass the post being edited so blocks like Page Hero can preview its title and image.
-          const postId = useSelect((select) => select('core/editor')?.getCurrentPostId?.(), [])
+          // In the Site Editor this is a template id string ("theme//single"); the block-renderer route
+          // takes an integer post_id, so only send real post ids.
+          const postId = useSelect((select) => {
+            const id = select('core/editor')?.getCurrentPostId?.()
+            return typeof id === 'number' ? id : 0
+          }, [])
           return el(Fragment, null,
             el(Settings, { metadata, attributes, setAttributes }),
             el('div', blockProps, el(ServerSideRender, { block: metadata.name, attributes, urlQueryArgs: postId ? { post_id: postId } : {} })))
