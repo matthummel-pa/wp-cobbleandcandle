@@ -12,7 +12,7 @@
 use function App\block_attr;
 
 ?>
-<!-- wp:cobbleandcandle/hero {"align": "full", "caption": "<?php echo block_attr(__('The Lamplighter room at first light', 'cobbleandcandle')); ?>"} -->
+<!-- wp:cobbleandcandle/hero {"align": "full", "lock": {"move": true, "remove": true}, "caption": "<?php echo block_attr(__('The Lamplighter room at first light', 'cobbleandcandle')); ?>"} -->
 <!-- wp:paragraph {"className": "eyebrow eyebrow--hero"} -->
 <p class="eyebrow eyebrow--hero"><?php echo esc_html(\App\brand('est') !== ''
     /* translators: %s: year established (Settings → Restaurant) */
@@ -39,7 +39,7 @@ use function App\block_attr;
 <!-- /wp:buttons -->
 <!-- /wp:cobbleandcandle/hero -->
 
-<!-- wp:cobbleandcandle/rooms-list {"align": "full", "count": 4, "eyebrow": "<?php echo block_attr(__('The rooms', 'cobbleandcandle')); ?>", "title": "<?php echo block_attr(__('Four rooms, one roof', 'cobbleandcandle')); ?>", "intro": "<?php echo block_attr(__('Beams, brass beds and the quiet of a street that closes at dusk. Breakfast is included; supper is downstairs.', 'cobbleandcandle')); ?>", "linkLabel": "<?php echo block_attr(__('Rooms and availability', 'cobbleandcandle')); ?>"} /-->
+<!-- wp:cobbleandcandle/rooms-list {"align": "full", "lock": {"move": true, "remove": true}, "count": 4, "eyebrow": "<?php echo block_attr(__('The rooms', 'cobbleandcandle')); ?>", "title": "<?php echo block_attr(__('Four rooms, one roof', 'cobbleandcandle')); ?>", "intro": "<?php echo block_attr(__('Beams, brass beds and the quiet of a street that closes at dusk. Breakfast is included; supper is downstairs.', 'cobbleandcandle')); ?>", "linkLabel": "<?php echo block_attr(__('Rooms and availability', 'cobbleandcandle')); ?>"} /-->
 
 <!-- wp:cobbleandcandle/hours-strip {"align": "full", "tonightNote": "<?php echo block_attr(__('Breakfast 7:30–10 · Supper from 6', 'cobbleandcandle')); ?>"} /-->
 

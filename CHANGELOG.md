@@ -2,7 +2,13 @@
 
 All notable changes to the Cobble & Candle theme and the Cobble & Candle Core plugin. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased] — toward 1.0.0
+## [Unreleased]
+
+### Added
+- **B&B pattern set** for inns: the Rooms archive now shows what a stay includes, a policies table and a stay & dine call to action under the rooms, and five section patterns can be dropped on any page: **What comes with the key**, **Good to know** (policies table), **Stay & dine** call to action, **Around the house** (area guide), and **Questions guests ask** (FAQ rows built from core Details blocks). Core table and details blocks pick up the theme's tone. Demo copy matches the demo data: the Hayloft is the family and dog-friendly room, parking is the Harbour Street garage, and the first-night table is the “Stay & dine” opt-in.
+- **Block locking** on the B&B home pattern: the hero and rooms sections can be edited but not moved or removed, so a client can change copy without breaking the page.
+
+## [1.0.0] — 2026-10-04
 
 ### Added
 - **Three demos in one theme:** Restaurant, Tavern and B&B home pages (patterns `home-tavern`, `home-bnb`) with a “Demo” switcher in the header next to the style switcher. A page can declare its kind (`cobble_kind`): it gets a paired look (Lampwright / Ashlar & Iron / Daylight), “Book a stay” on the B&B, and Stay first in the mobile bar. The demo import creates the pages and turns the switchers on.
