@@ -12,6 +12,9 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 - **Design polish** (tokens only, about 0.7 KB gzipped): buttons press down and lift on hover (only with a hover-capable pointer and no reduced-motion preference), the hero outline button gets a hover colour, FAQ rows get hover and open states, balanced headings and `pretty` wrapping on ledes, tabular figures on prices, themed text selection, scroll offsets under the mobile bar and category bar, and Windows High Contrast support for selected tabs, chips, slots and calendar days.
 
+### Changed
+- **Lighter placeholder illustrations:** the hero street and the restaurant front drawings are built from far fewer SVG elements (1,243 became 164 across the two) by merging the cobblestone and lit-window shapes into a few paths each. They look the same and the page has about 1,000 fewer elements, which cuts the mobile main-thread work that held Lighthouse Performance in the 70s. Sites with real photos never print these drawings.
+
 ### Fixed
 - **Security hardening:** public forms (inquiry, contact, table request, room booking) reject over-long values (name 200, email 254, phone 40, message 4,000 characters) instead of storing and mailing them; a room holds at most 10 unanswered requests at once (filter `cobble_room_pending_limit`), so `name+1@` addresses cannot block a calendar; the iCal import field can only be edited by editors and above, because the server fetches those links hourly.
 - **Accessibility:** form errors are announced (`role="alert"`); diet badges carry their full name for screen readers; the reservation widget no longer reports `aria-busy` backwards; the demo bar focus ring and the Ashlar & Iron success message meet contrast; the theme switcher keeps its names for screen readers on phones; tab and category-bar focus rings are no longer clipped.
