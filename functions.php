@@ -27,15 +27,16 @@ require $composer;
 |
 | The paid theme is sold and updated through Freemius (docs/FREEMIUS.md). The SDK is a Composer
 | dependency and, per Freemius, the init snippet lives here at the top of functions.php for themes.
-| It stays inert until the two values below are filled in from the Freemius Developer Dashboard
-| (Product → SDK Integration), so the theme runs unlicensed on a dev checkout or the theme-latest
-| build. The array must be passed to fs_dynamic_init() literally, not through a variable.
+| Product 42939. The ID and public key below come from the Freemius Developer Dashboard
+| (Product → SDK Integration); the public key ships in every Freemius product. Clearing either value
+| makes the init inert again, so a dev checkout can run unlicensed. The array must be passed to
+| fs_dynamic_init() literally, not through a variable.
 |
 */
 
-const COBBLE_FREEMIUS_ID = '';
+const COBBLE_FREEMIUS_ID = '42939';
 
-const COBBLE_FREEMIUS_PUBLIC_KEY = '';
+const COBBLE_FREEMIUS_PUBLIC_KEY = 'pk_773f209ba80bce933bf3a9c0233fa';
 
 if (! function_exists('cobbleandcandle_fs')) {
     /**
@@ -58,9 +59,15 @@ if (! function_exists('cobbleandcandle_fs')) {
                 'type' => 'theme',
                 'public_key' => COBBLE_FREEMIUS_PUBLIC_KEY,
                 'is_premium' => true,
+                'is_premium_only' => true,
+                'premium_suffix' => 'Pro',
+                'has_premium_version' => true,
                 'has_addons' => false,
                 'has_paid_plans' => true,
-                'is_org_compliant' => false,
+                'is_org_compliant' => false, // Sold from matthummel.com, not wp.org: no gatekeeper, no free build.
+                'menu' => [
+                    'support' => false, // Support is by email (hello@matthummel.com), not a forum tab.
+                ],
             ]);
         }
 
