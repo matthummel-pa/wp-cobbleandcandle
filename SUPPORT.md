@@ -4,6 +4,8 @@ Cobble & Candle is a WordPress block theme for restaurants, taverns and inns, wi
 
 ## Get answers fast
 
+The same guides are public at [wp-cobbleandcandle-docs](https://github.com/matthummel-pa/wp-cobbleandcandle-docs), which is where buyers should look. This repository is private.
+
 | You want to… | Go here |
 | --- | --- |
 | Install and set up | [Getting started](docs/guide/getting-started.md) |
@@ -28,17 +30,17 @@ Cobble & Candle is a WordPress block theme for restaurants, taverns and inns, wi
 
 ## Report a bug
 
-Open a [GitHub issue](https://github.com/matthummel-pa/wp-cobbleandcandle/issues/new/choose) and include:
+Email **hello@matthummel.com** and include:
 
 - What you did, what you expected, what happened (screenshots help).
 - The **system report** from Tools → Cobble & Candle status (copy and paste it). It contains versions and settings, never passwords, emails or guest details.
 - The page URL, and the browser/device if it’s a display issue.
 
-Please **don’t** paste guest names, emails, phone numbers or passwords into an issue. Issues are public.
+Please **don’t** send guest names, emails, phone numbers or passwords.
 
 ## Bought the theme?
 
-Purchase questions, licences and refunds go through the store where you bought it. For theme bugs, GitHub issues are welcome from everyone.
+Purchase questions, licences and refunds go through the store where you bought it. For theme bugs, email hello@matthummel.com.
 
 ## Security
 

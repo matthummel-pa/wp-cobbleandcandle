@@ -13,7 +13,7 @@ The theme and the **Cobble & Candle Core** plugin are released together. Keep bo
 
 Please report security issues **privately**, not in a public issue:
 
-- Use GitHub’s private reporting: **[Report a vulnerability](https://github.com/matthummel-pa/wp-cobbleandcandle/security/advisories/new)** (Security tab → Report a vulnerability).
+- Email **hello@matthummel.com** with “Security” in the subject. This repository is private, so GitHub’s private vulnerability reporting is not available to outside reporters.
 
 Include the affected version, the steps to reproduce, and the impact (for example, which user role is needed). Please don’t include real guests’ personal data.
 
