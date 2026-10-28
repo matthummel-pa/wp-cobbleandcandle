@@ -9,9 +9,9 @@ What is already in the repo, and what only you can do.
 | Piece | Where | State |
 | --- | --- | --- |
 | Freemius WordPress SDK | `composer.json` (`freemius/wordpress-sdk`, locked at 2.13.5) | Installed with `composer install`; ships in `vendor/` inside the zip |
-| SDK init snippet | top of `functions.php` | Inert until the two constants are filled in |
+| SDK init snippet | top of `functions.php` | Live: product 42939, premium-only (no free build). Clearing either constant makes it inert again |
 | Tagged-release workflow | `.github/workflows/release-freemius.yml` | Builds the zip, attaches it to the GitHub Release, uploads to Freemius as **pending** |
-| `theme-latest` build | `.github/workflows/deploy-theme.yml` | Unchanged; your own installs. Runs unlicensed while the constants are empty. Once they are filled in, every build (including `theme-latest` and the demo site) shows the Freemius opt-in |
+| `theme-latest` build | `.github/workflows/deploy-theme.yml` | Unchanged; your own installs. The constants are filled in, so every build (including `theme-latest` and the demo site) shows the Freemius opt-in. Skip it on the demo site or clear the constants for an unlicensed build |
 
 The SDK is GPL-3.0-only and the theme is GPL-2.0-or-later. Many GPL-2.0-or-later products bundle it, but put it on the list for the lawyer pass on the Terms. It is listed in `CREDITS.md`.
 
@@ -19,7 +19,7 @@ The SDK is GPL-3.0-only and the theme is GPL-2.0-or-later. Many GPL-2.0-or-later
 
 1. Create the product: type **Theme**, name Cobble & Candle, slug `cobbleandcandle` (must match the theme folder and the `slug` in `functions.php`).
 2. Add the plans from the plan page: Single site (1 site), Up to 5 sites, Agency (unlimited). Annual billing, auto-renew, 30-day refund. The numbers in the Notion plan ($59 / $99 / $199) are a starting ladder, not a fact; set what you decide.
-3. Open **SDK Integration** for the product. Copy the **ID** and **public key** (`pk_...`) into `COBBLE_FREEMIUS_ID` and `COBBLE_FREEMIUS_PUBLIC_KEY` in `functions.php`. The public key is not a secret; it ships in every Freemius product.
+3. Open **SDK Integration** for the product. The **ID** (`42939`) and **public key** (`pk_...`) are already in `COBBLE_FREEMIUS_ID` and `COBBLE_FREEMIUS_PUBLIC_KEY` in `functions.php`; confirm they match the dashboard. The public key is not a secret; it ships in every Freemius product. The secret key never goes in the repo.
 4. Compare the generated snippet with the one in `functions.php`. The dashboard snippet wins if they differ (for example `menu` or `is_premium_only` settings); keep the array passed literally to `fs_dynamic_init()`, never through a variable.
 5. In GitHub (Settings → Secrets and variables → Actions): secret `FREEMIUS_API_TOKEN` (product-scoped Bearer token, Developer Dashboard → Product → API & Keys) and variable `FREEMIUS_PRODUCT_ID` (the numeric ID).
 6. Turn on embedded checkout and add the Freemius checkout button to `/themes/cobble-and-candle/` (Freemius dashboard → Checkout / Embed). One Buy button per page.
@@ -37,3 +37,17 @@ The SDK is GPL-3.0-only and the theme is GPL-2.0-or-later. Many GPL-2.0-or-later
 - Confirm **Cobble & Candle Core** still installs from the admin notice (it is bundled at `plugins/cobbleandcandle-core.zip` and does not use the SDK, so the plugin stays portable).
 - Publish License, Refunds, Terms (drafts in Notion), and add Freemius as a data processor in the privacy policy (name, email, site URL, license activations).
 - Run the Lighthouse mobile pass on each demo and record the scores for the product page.
+
+## Local testing
+
+Add these to the Studio site's `wp-config.php` (never commit the secret key; it is under Freemius → SDK Integration):
+
+```php
+define( 'WP_FS__DEV_MODE', true );
+define( 'WP_FS__SKIP_EMAIL_ACTIVATION', true );
+define( 'WP_FS__cobbleandcandle_SECRET_KEY', '...' );
+```
+
+Open wp-admin, accept the opt-in, generate a test license from the SDK Integration page and activate it, then click **Check**. Confirm the front end and Site Editor are unchanged and `debug.log` has no PHP notices.
+
+An expired license stops updates and support only. Never gate theme or plugin features on the license.
