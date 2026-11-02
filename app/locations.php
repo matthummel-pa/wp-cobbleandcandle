@@ -117,7 +117,7 @@ function holiday_rows(int $location_id): array
 /**
  * The line on a location card that says how guests book there, named after the booking system when it is known.
  *
- * @param array<string, mixed> $l A location from locations().
+ * @param  array<string, mixed>  $l  A location from locations().
  */
 function booking_label(array $l): string
 {
