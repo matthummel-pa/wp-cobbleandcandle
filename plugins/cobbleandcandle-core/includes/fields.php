@@ -21,6 +21,7 @@ function cobble_field_schema() {
 		'native'    => __( 'Booking form on this site', 'cobbleandcandle-core' ),
 		'opentable' => __( 'OpenTable widget', 'cobbleandcandle-core' ),
 		'resy'      => __( 'Resy widget', 'cobbleandcandle-core' ),
+		'provider'  => __( 'Another booking system (SevenRooms, Tock, Yelp, Toast, Tablein, Quandoo, TheFork, Eat App, ResDiary and more)', 'cobbleandcandle-core' ),
 		'call'      => __( 'Bookings by phone', 'cobbleandcandle-core' ),
 	);
 
@@ -123,11 +124,26 @@ function cobble_field_schema() {
 					),
 					'cobble_booking_url'  => array(
 						'type'  => 'url',
-						'label' => __( 'Provider booking page (fallback link)', 'cobbleandcandle-core' ),
+						'label' => __( 'Booking page link (the page guests book on)', 'cobbleandcandle-core' ),
 					),
 					'cobble_order_url'    => array(
 						'type'  => 'url',
 						'label' => __( 'Order online link', 'cobbleandcandle-core' ),
+					),
+					'cobble_order_links'  => array(
+						'type'   => 'list',
+						'label'  => __( 'More ordering links (Toast, Square, ChowNow, DoorDash, Uber Eats, Grubhub…)', 'cobbleandcandle-core' ),
+						'add'    => __( 'Add ordering link', 'cobbleandcandle-core' ),
+						'fields' => array(
+							'url'   => array(
+								'type'  => 'url',
+								'label' => __( 'Link', 'cobbleandcandle-core' ),
+							),
+							'label' => array(
+								'type'  => 'text',
+								'label' => __( 'Button text (optional; named after the service when empty)', 'cobbleandcandle-core' ),
+							),
+						),
 					),
 					'cobble_menu_pdf'     => array(
 						'type'  => 'url',
