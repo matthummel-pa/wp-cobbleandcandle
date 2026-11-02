@@ -4,6 +4,15 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+### Added
+- **Works with the services owners already use:** a built-in list of booking, ordering, delivery, hotel and ticketing services (OpenTable, Resy, SevenRooms, Tock, Yelp, Tablein, Quandoo, TheFork, Eat App, ResDiary, Toast, Square, ChowNow, Olo, Slice, MenuDrive, Popmenu, Clover, Revel, DoorDash, Uber Eats, Grubhub, Cloudbeds, Little Hotelier, Lodgify, Beds24, Sirvoy, Mews, Guesty, Hostaway, Airbnb, Booking.com, Vrbo, Eventbrite, Ticket Tailor, Tripleseat). A pasted link is recognised from its host, so buttons are named after the service. No API keys. Anything not listed still works as a plain link; the `cobble_providers` filter adds more.
+- **Another booking system** as a booking mode: the booking page opens in a frame when the service allows framing and as a clear "Book on {service}" button (with the house's phone number) when it does not. The theme checks the page's headers once in the background after the link is saved.
+- **More ordering links** per location (Toast, Square, ChowNow, DoorDash, Uber Eats, Grubhub and others). The menu page shows a button for each, in the visitor's chosen house. Ordering and reservation actions are added to the Restaurant structured data.
+- Owner guide: **Booking, ordering and other services**.
+
+### Changed
+- The booking link field is now called "Booking page link". Existing OpenTable, Resy, native and call settings work as before.
+
 ## [1.0.1] — 2026-11-01
 
 ### Added

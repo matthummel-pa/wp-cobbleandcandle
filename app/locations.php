@@ -43,6 +43,7 @@ function locations_json(): string
         'tel' => $l['tel'],
         'map_url' => $l['map_url'],
         'order_url' => $l['order_url'],
+        'order_links' => array_map(fn (array $o): array => ['url' => $o['url'], 'label' => $o['label']], $l['order_links'] ?? []),
         'status' => $l['status'],
         'windows' => function_exists('cobble_status_windows') ? cobble_status_windows($l['id']) : null,
     ], locations()), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE);
@@ -111,4 +112,24 @@ function holiday_rows(int $location_id): array
     }
 
     return $rows;
+}
+
+/**
+ * The line on a location card that says how guests book there, named after the booking system when it is known.
+ *
+ * @param array<string, mixed> $l A location from locations().
+ */
+function booking_label(array $l): string
+{
+    $mode = ($l['booking_mode'] ?? '') ?: 'native';
+    $name = (string) ($l['booking_provider'] ?? '');
+
+    return match ($mode) {
+        'call' => __('Book by phone', 'cobbleandcandle'),
+        'opentable', 'resy', 'provider' => $name !== ''
+            /* translators: %s: booking system, such as OpenTable or SevenRooms. */
+            ? sprintf(__('Book via %s', 'cobbleandcandle'), $name)
+            : __('Book online', 'cobbleandcandle'),
+        default => __('Book online', 'cobbleandcandle'),
+    };
 }

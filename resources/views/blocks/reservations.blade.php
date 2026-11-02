@@ -29,7 +29,7 @@
                         :aria-pressed="($store.site.current === {{ $i }}).toString()" @click="$store.site.setLocation({{ $i }})">
                   <span class="lcard-n">{{ $l['name'] }}</span>
                   <x-status :status="$l['status']" :of="$l['slug']" size="sm" />
-                  <span class="lcard-b">{{ ['native' => __('Book online', 'cobbleandcandle'), 'opentable' => __('Book via OpenTable', 'cobbleandcandle'), 'resy' => __('Book via Resy', 'cobbleandcandle'), 'call' => __('Book by phone', 'cobbleandcandle')][$l['booking_mode'] ?: 'native'] ?? '' }}</span>
+                  <span class="lcard-b">{{ \App\booking_label($l) }}</span>
                   <x-icon name="check" class="i lcard-check" />
                 </button>
               @endforeach
@@ -45,7 +45,7 @@
               @php
                 $mode = $l['booking_mode'] ?: 'native';
                 if ($mode === 'native' && ! $choices) { $mode = 'call'; }
-                if (in_array($mode, ['opentable', 'resy'], true) && $l['booking_url'] === '') { $mode = 'call'; }
+                if (in_array($mode, ['opentable', 'resy', 'provider'], true) && ! cobble_is_web_link($l['booking_url'])) { $mode = 'call'; }
                 $fid = $uid.'-'.$i;
               @endphp
               <div class="resv-panel" @if ($l['id'] !== $current['id']) hidden @endif :hidden="$store.site.current !== {{ $i }}">
@@ -109,7 +109,18 @@
                   </div>
 
                 @else
-                  @php($provider = $mode === 'resy' ? 'Resy' : 'OpenTable')
+                  @php($provider = $l['booking_provider'] !== '' ? $l['booking_provider'] : __('our booking partner', 'cobbleandcandle'))
+                  @if (! $l['booking_frameable'])
+                    {{-- This provider does not allow its booking page inside another site, so guests go to it directly. --}}
+                    <div class="embed embed--link">
+                      <div class="embed-top"><span class="embed-logo">{{ $provider }}</span></div>
+                      <p>{{ sprintf(__('Bookings for %1$s are taken on %2$s.', 'cobbleandcandle'), $l['name'], $provider) }}</p>
+                      <x-button :href="$l['booking_url']" icon="calendar" class="btn--block" target="_blank" rel="noopener">{{ sprintf(__('Book on %s', 'cobbleandcandle'), $provider) }}</x-button>
+                      @if ($l['phone'] !== '')
+                        <p class="embed-note"><x-icon name="phone" /> {{ __('Prefer to call?', 'cobbleandcandle') }} <a href="{!! esc_url($l['tel']) !!}">{{ $l['phone'] }}</a></p>
+                      @endif
+                    </div>
+                  @else
                   {{-- Facade: the provider's widget only loads when asked, keeping the page fast and private. --}}
                   <div class="embed" x-data="{ loaded: false }">
                     <div class="embed-top"><span class="embed-logo">{{ $provider }}</span><span class="chip chip--quiet" x-show="!loaded">{{ __('Live availability', 'cobbleandcandle') }}</span></div>
@@ -122,6 +133,7 @@
                     </div>
                     <p class="embed-note"><x-icon name="info" /> {!! wp_kses(sprintf(__('Booking loads from %1$s. Trouble? <a href="%2$s">Book on %1$s</a> or call %3$s.', 'cobbleandcandle'), esc_html($provider), esc_url($l['booking_url']), esc_html($l['phone'])), ['a' => ['href' => []]]) !!}</p>
                   </div>
+                  @endif
                 @endif
               </div>
             @endforeach

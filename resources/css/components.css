@@ -382,6 +382,8 @@ input::placeholder,textarea::placeholder{color:var(--color-muted);opacity:1}
 .legend ul{list-style:none;padding:0;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:var(--text-sm)}
 .order-card{display:grid;grid-template-columns:auto 1fr auto;gap:24px;align-items:center;margin-top:24px}
 .order-card p{margin:6px 0 0;color:var(--color-muted)}
+.order-links,.order-links>div{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.embed--link p{margin:12px 0}
 
 /* ---------- reservations ---------- */
 .resv{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:clamp(28px,4vw,56px);align-items:start}

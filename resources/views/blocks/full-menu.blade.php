@@ -111,11 +111,23 @@
         </div>
 
         @if ($attributes['orderTitle'] !== '')
-          @php($order = $attributes['orderUrl'] !== '' ? $attributes['orderUrl'] : ($current['order_url'] ?? ''))
-          <div class="order-card card" id="order" @if ($attributes['orderUrl'] === '') x-show="$store.site.loc.order_url" @endif @if ($order === '') hidden @endif>
+          @php($links = $attributes['orderUrl'] !== '' ? [['url' => $attributes['orderUrl'], 'label' => __('Start an order', 'cobbleandcandle')]] : ($current['order_links'] ?? []))
+          <div class="order-card card" id="order" @if ($attributes['orderUrl'] === '') x-show="$store.site.loc.order_links.length" @endif @if (! $links) hidden @endif>
             <div><x-icon name="bag" class="i i--lg i--accent" /></div>
             <div><h2 class="h3">{{ $attributes['orderTitle'] }}</h2><p>{{ $attributes['orderText'] }}</p></div>
-            <a class="btn btn--primary" href="{!! esc_url($order) !!}" @if ($attributes['orderUrl'] === '') :href="$store.site.loc.order_url" @endif><span>{{ __('Start an order', 'cobbleandcandle') }}</span><x-icon name="arrow" /></a>
+            <div class="order-links">
+              {{-- Rendered on the server for the first location; the store swaps in the visitor's location in the browser. --}}
+              <div @if ($attributes['orderUrl'] === '') x-show="false" @endif>
+                @foreach ($links as $link)
+                  <a class="btn btn--primary" href="{!! esc_url($link['url']) !!}" target="_blank" rel="noopener"><span>{{ $link['label'] === __('Order online', 'cobbleandcandle') ? __('Start an order', 'cobbleandcandle') : $link['label'] }}</span><x-icon name="arrow" /></a>
+                @endforeach
+              </div>
+              @if ($attributes['orderUrl'] === '')
+                <template x-for="link in $store.site.loc.order_links" :key="link.url">
+                  <a class="btn btn--primary" :href="link.url" target="_blank" rel="noopener"><span x-text="link.label"></span><x-icon name="arrow" /></a>
+                </template>
+              @endif
+            </div>
           </div>
         @endif
       </div>

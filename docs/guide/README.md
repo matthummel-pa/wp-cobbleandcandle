@@ -7,6 +7,7 @@ Plain-language guides for running your site. New here? Start with **[Getting sta
 | [Getting started](getting-started.md) | Install, setup wizard, first hour checklist |
 | [Locations & hours](locations-and-hours.md) | Houses, opening and holiday hours, “open now”, booking mode |
 | [Menus](menus.md) | Menus, sections, dishes, diet tags, sizes, CSV import / export |
+| [Booking, ordering and other services](integrations.md) | SevenRooms, Tock, Yelp, Toast, Square, ChowNow, DoorDash and other services; how links, frames and buttons work |
 | [Reservations](reservations.md) | Table requests, OpenTable / Resy, call-to-book, Messages |
 | [Rooms & stays](rooms-and-stays.md) | Rooms, prices, calendar, bookings, Airbnb / Booking.com sync, dinner add-on |
 | [Events & private dining](events.md) | Events, tickets, add to calendar, private-dining inquiries |

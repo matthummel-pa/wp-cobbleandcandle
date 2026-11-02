@@ -189,11 +189,21 @@ function cobble_schema_restaurant( $location_id ) {
 	if ( $menu_page ) {
 		$node['hasMenu'] = add_query_arg( 'loc', $l['slug'], get_permalink( $menu_page ) );
 	}
-	if ( '' !== $l['order_url'] ) {
-		$node['potentialAction'] = array(
+	$actions = array();
+	foreach ( $l['order_links'] as $link ) {
+		$actions[] = array(
 			'@type'  => 'OrderAction',
-			'target' => $l['order_url'],
+			'target' => $link['url'],
 		);
+	}
+	if ( in_array( $l['booking_mode'], array( 'opentable', 'resy', 'provider' ), true ) && cobble_is_web_link( $l['booking_url'] ) ) {
+		$actions[] = array(
+			'@type'  => 'ReserveAction',
+			'target' => $l['booking_url'],
+		);
+	}
+	if ( $actions ) {
+		$node['potentialAction'] = 1 === count( $actions ) ? $actions[0] : $actions;
 	}
 	/**
 	 * Filter one location's Restaurant node.

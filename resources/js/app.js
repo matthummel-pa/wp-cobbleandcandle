@@ -86,7 +86,7 @@ Alpine.store('site', {
   locations: LOCATIONS,
   current: initial,
   get loc() {
-    return this.locations[this.current] || { name: '', phone: '', tel: '', map_url: '', order_url: '', status: { state: 'off', text: '' } }
+    return this.locations[this.current] || { name: '', phone: '', tel: '', map_url: '', order_url: '', order_links: [], status: { state: 'off', text: '' } }
   },
   setLocation(index) {
     if (!this.locations[index]) return
