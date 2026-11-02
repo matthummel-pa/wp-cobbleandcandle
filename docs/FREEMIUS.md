@@ -38,6 +38,16 @@ The SDK is GPL-3.0-only and the theme is GPL-2.0-or-later. Many GPL-2.0-or-later
 - Publish License, Refunds, Terms (drafts in Notion), and add Freemius as a data processor in the privacy policy (name, email, site URL, license activations).
 - Run the Lighthouse mobile pass on each demo and record the scores for the product page.
 
+## Upload limits and hosting
+
+The zip is about 8 MB. A host refuses it when its upload cap is lower; nginx answers `413 Request Entity Too Large` before WordPress sees the file. Check three settings on the server that receives the zip:
+
+- nginx `client_max_body_size` (default 1 MB). Set `client_max_body_size 64m;` in the `http` or `server` block, then `nginx -t && systemctl reload nginx`.
+- PHP `upload_max_filesize` and `post_max_size` (both at least 16M; often 2M or 8M by default on shared hosting).
+- PHP `max_execution_time` and `memory_limit` (30 s and 128 M are enough to unpack the zip).
+
+If a host will not raise them, install over SFTP or the host's file manager: unzip locally and upload the `cobbleandcandle` folder to `wp-content/themes/`. The pack step (`.github/scripts/pack-theme.sh`) fails the build if the zip grows past `MAX_ZIP_MB` (9). `screenshot.png` is 1 MB; converting it to a JPEG (`screenshot.jpg`, 1200×900) saves about 0.9 MB.
+
 ## Local testing
 
 Add these to the Studio site's `wp-config.php` (never commit the secret key; it is under Freemius → SDK Integration):
