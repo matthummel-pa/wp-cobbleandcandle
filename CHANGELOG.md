@@ -4,6 +4,8 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+## [1.0.1] — 2026-11-01
+
 ### Added
 - **Release workflow warns when the Freemius upload is skipped:** a tag pushed without `FREEMIUS_API_TOKEN` or `FREEMIUS_PRODUCT_ID` now shows a warning and a run summary instead of a quiet notice. The GitHub Release still gets the zip. `docs/FREEMIUS.md` says the workflow reads only those two settings.
 - **Documentation:** a new Patterns guide; the guides now cover the license and updates, the demo switchers, form length limits, the 10-request cap per room and the editor breakpoints; the developer page lists six more filters and the licensing action. Buyer-facing docs moved to the public repository `wp-cobbleandcandle-docs`; `SUPPORT.md` and `SECURITY.md` now point to email because this repository is private.
