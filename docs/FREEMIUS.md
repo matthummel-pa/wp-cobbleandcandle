@@ -21,7 +21,7 @@ The SDK is GPL-3.0-only and the theme is GPL-2.0-or-later. Many GPL-2.0-or-later
 2. Add the plans from the plan page: Single site (1 site), Up to 5 sites, Agency (unlimited). Annual billing, auto-renew, 30-day refund. The numbers in the Notion plan ($59 / $99 / $199) are a starting ladder, not a fact; set what you decide.
 3. Open **SDK Integration** for the product. The **ID** (`42939`) and **public key** (`pk_...`) are already in `COBBLE_FREEMIUS_ID` and `COBBLE_FREEMIUS_PUBLIC_KEY` in `functions.php`; confirm they match the dashboard. The public key is not a secret; it ships in every Freemius product. The secret key never goes in the repo.
 4. Compare the generated snippet with the one in `functions.php`. The dashboard snippet wins if they differ (for example `menu` or `is_premium_only` settings); keep the array passed literally to `fs_dynamic_init()`, never through a variable.
-5. In GitHub (Settings → Secrets and variables → Actions): secret `FREEMIUS_API_TOKEN` (product-scoped Bearer token, Developer Dashboard → Product → API & Keys) and variable `FREEMIUS_PRODUCT_ID` (the numeric ID).
+5. In GitHub (Settings → Secrets and variables → Actions): secret `FREEMIUS_API_TOKEN` (product-scoped Bearer token, Developer Dashboard → Product → API & Keys) and variable `FREEMIUS_PRODUCT_ID` (the numeric ID). The workflow reads only these two. Other `FS_*` secrets in the repository are not used by it, and without the token the upload step is skipped with a warning on the run summary (v1.0.0 was released that way).
 6. Turn on embedded checkout and add the Freemius checkout button to `/themes/cobble-and-candle/` (Freemius dashboard → Checkout / Embed). One Buy button per page.
 
 ## Releasing a version
