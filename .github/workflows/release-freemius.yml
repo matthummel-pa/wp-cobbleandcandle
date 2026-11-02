@@ -79,7 +79,13 @@ jobs:
           FREEMIUS_PRODUCT_ID: ${{ vars.FREEMIUS_PRODUCT_ID }}
         run: |
           if [[ -z "$FREEMIUS_API_TOKEN" || -z "$FREEMIUS_PRODUCT_ID" ]]; then
-            echo "::notice::FREEMIUS_API_TOKEN / FREEMIUS_PRODUCT_ID not set; skipped the Freemius upload."
+            # A notice is easy to miss, and that is how v1.0.0 went out without reaching Freemius. Make it loud.
+            echo "::warning title=Freemius upload skipped::FREEMIUS_API_TOKEN (secret) or FREEMIUS_PRODUCT_ID (variable) is not set, so this version was NOT uploaded to Freemius. The GitHub Release still has the zip."
+            {
+              echo "### Freemius upload skipped"
+              echo
+              echo "This version is on the GitHub Release but **not** in Freemius. Set the \`FREEMIUS_API_TOKEN\` secret and the \`FREEMIUS_PRODUCT_ID\` variable (docs/FREEMIUS.md), then re-run this workflow."
+            } >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           [[ "$FREEMIUS_PRODUCT_ID" =~ ^[0-9]+$ ]] || { echo "FREEMIUS_PRODUCT_ID must be numeric" >&2; exit 1; }
