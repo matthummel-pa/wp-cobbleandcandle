@@ -38,6 +38,27 @@ The SDK is GPL-3.0-only and the theme is GPL-2.0-or-later. Many GPL-2.0-or-later
 - Publish License, Refunds, Terms (drafts in Notion), and add Freemius as a data processor in the privacy policy (name, email, site URL, license activations).
 - Run the Lighthouse mobile pass on each demo and record the scores for the product page.
 
+## Upload limits and hosting
+
+The zip is about 8 MB. A host refuses it when its upload cap is lower; nginx answers `413 Request Entity Too Large` before WordPress sees the file. Check three settings on the server that receives the zip:
+
+- nginx `client_max_body_size` (default 1 MB). Set `client_max_body_size 64m;` in the `http` or `server` block, then `nginx -t && systemctl reload nginx`.
+- PHP `upload_max_filesize` and `post_max_size` (both at least 16M; often 2M or 8M by default on shared hosting).
+- PHP `max_execution_time` and `memory_limit` (30 s and 128 M are enough to unpack the zip).
+
+Which install route fits which cap (the zip is about 8 MB, or about 7 MB when the pack step can turn the screenshot into a JPEG):
+
+| Upload cap on the host | Route |
+| --- | --- |
+| 16 MB or more | Appearance → Themes → Add New → Upload Theme |
+| Under 8 MB (PHP default `post_max_size`) | Raise `upload_max_filesize` and `post_max_size` in the host panel, `.user.ini` or `php.ini`; otherwise use SFTP |
+| Under 2 MB (PHP default `upload_max_filesize`) or no way to raise it | SFTP or the host's file manager: unzip locally, upload the `cobbleandcandle` folder to `wp-content/themes/`, then activate |
+| No SSH, Composer or Node on the host | Nothing to do: the zip already contains `vendor/` and `public/build/`, so install the CI-built zip, never a git checkout |
+
+The zip cannot get under 2 MB while the theme runs on Acorn: about 7 MB of it is Acorn's Laravel and Symfony dependencies in `vendor/`.
+
+The pack step (`.github/scripts/pack-theme.sh`) converts `screenshot.png` to `screenshot.jpg` when ImageMagick is installed (it is best effort; the PNG ships if not) and fails the build if the zip grows past `MAX_ZIP_MB` (9).
+
 ## Local testing
 
 Add these to the Studio site's `wp-config.php` (never commit the secret key; it is under Freemius → SDK Integration):

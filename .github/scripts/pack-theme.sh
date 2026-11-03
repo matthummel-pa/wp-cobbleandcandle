@@ -36,9 +36,57 @@ mkdir -p "$stage/$slug/plugins"
 rm -f "$stage/$slug/public/hot"
 
 # Build-only files a buyer never needs (composer.json stays: Acorn reads it for package discovery).
-(cd "$stage/$slug" && rm -f package.json package-lock.json vite.config.js pint.json composer.lock README.md)
+(cd "$stage/$slug" && rm -f package.json package-lock.json vite.config.js pint.json composer.lock README.md BRAND.md CONTRIBUTING.md)
 # Vendor docs, tests and CI files: dead weight in a theme zip. Licence files stay.
 find "$stage/$slug/vendor" -type d \( -iname tests -o -iname test -o -iname docs -o -iname doc -o -name .github \) -prune -exec rm -rf {} +
 find "$stage/$slug/vendor" -type f \( \( -iname '*.md' ! -iname 'license*' \) -o -name 'phpunit.xml*' -o -name '.gitattributes' -o -name '.editorconfig' -o -name 'psalm*.xml' -o -name 'phpstan*.neon*' \) -delete
-(cd "$stage" && zip -rq "$out" "$slug")
-echo "Wrote $out ($(du -h "$out" | awk '{print $1}'))"
+
+# Host-compatibility pruning. Nothing below is loaded at runtime on a web host.
+# Dev scripts, placeholder files and editor/CI metadata.
+rm -rf "$stage/$slug/scripts"
+find "$stage/$slug" -type f \( -name '.gitkeep' -o -name '.DS_Store' -o -name '.deepsource.toml' -o -name '.phpstorm.meta.php' \) -delete
+# CLI-only entry points and Windows binaries. Malware scanners on shared hosts (Imunify360, Wordfence, cPanel
+# ClamAV) flag .exe files inside a theme, and a flagged upload gets quarantined.
+rm -rf "$stage/$slug/vendor/bin" "$stage/$slug/vendor/nesbot/carbon/bin"
+find "$stage/$slug/vendor/symfony" -type d -path '*/Resources/bin' -prune -exec rm -rf {} +
+find "$stage/$slug/vendor" -type f \( -name '*.exe' -o -name '*.phar' -o -name '*.bat' -o -name '*.sh' \) -delete
+# Carbon ships ~820 locale files (about 2 MB, 0.5 MB zipped). It falls back to English when a locale is missing.
+find "$stage/$slug/vendor/nesbot/carbon/src/Carbon/Lang" -type f ! -name 'en.php' ! -name 'en_*.php' -delete
+# The 1200x900 theme screenshot is a ~1 MB PNG; WordPress accepts screenshot.jpg too (~0.15 MB).
+# Best effort: needs ImageMagick (`magick` or `convert`); if it is missing or fails, the PNG ships unchanged.
+shot="$stage/$slug/screenshot.png"
+if [[ -f "$shot" ]]; then
+  im=""
+  if command -v magick >/dev/null 2>&1; then im="magick"
+  elif command -v convert >/dev/null 2>&1 && convert -version 2>/dev/null | grep -q ImageMagick; then im="convert"; fi
+  if [[ -n "$im" ]] && $im "$shot" -strip -quality 84 -sampling-factor 4:2:0 "$stage/$slug/screenshot.jpg" 2>/dev/null \
+     && [[ -s "$stage/$slug/screenshot.jpg" ]] \
+     && (( $(wc -c < "$stage/$slug/screenshot.jpg") < $(wc -c < "$shot") )); then
+    rm -f "$shot"
+  else
+    rm -f "$stage/$slug/screenshot.jpg"
+    echo "note: screenshot.png left as PNG (ImageMagick unavailable or conversion failed)" >&2
+  fi
+fi
+# Strict hosts (suPHP, some FastCGI setups) reject group/world-writable files and executable PHP.
+find "$stage/$slug" -type d -exec chmod 755 {} +
+find "$stage/$slug" -type f -exec chmod 644 {} +
+
+# Guards: fail the build instead of shipping a zip a host will refuse or quarantine.
+bad="$(find "$stage/$slug" \( -type l -o -iname '*.exe' -o -iname '*.phar' -o -iname '*.sh' -o -iname '*.mjs' -o -iname '*.map' -o -iname '.env*' -o -iname '*.sql' \) -print)"
+[[ -z "$bad" ]] || { echo "Files that must not ship:" >&2; echo "$bad" >&2; exit 1; }
+nested="$(cd "$stage/$slug" && find . -iname '*.zip' ! -path './plugins/cobbleandcandle-core.zip' -print)"
+[[ -z "$nested" ]] || { echo "Unexpected nested archive:" >&2; echo "$nested" >&2; exit 1; }
+long="$(cd "$stage/$slug" && find . -type f | awk 'length($0) > 150' | head -3)"
+[[ -z "$long" ]] || { echo "Paths over 150 characters break extraction on some Windows/shared hosts:" >&2; echo "$long" >&2; exit 1; }
+big="$(find "$stage/$slug" -type f -size +1100k -print)"
+[[ -z "$big" ]] || { echo "Single file over 1.1 MB:" >&2; echo "$big" >&2; exit 1; }
+
+(cd "$stage" && zip -rqX "$out" "$slug")
+
+# Size budget. Hosts cap uploads (nginx client_max_body_size 1 MB by default, PHP upload_max_filesize 2-64 MB).
+# Raise MAX_ZIP_MB deliberately if the theme genuinely grows; docs/FREEMIUS.md lists the host limits to check.
+max_mb="${MAX_ZIP_MB:-9}"
+bytes="$(wc -c < "$out" | tr -d ' ')"
+(( bytes <= max_mb * 1024 * 1024 )) || { echo "Zip is $((bytes / 1024)) KB, over the ${max_mb} MB budget" >&2; exit 1; }
+echo "Wrote $out ($(du -h "$out" | awk '{print $1}'), $(find "$stage/$slug" -type f | wc -l) files)"
