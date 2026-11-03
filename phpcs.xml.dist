@@ -32,6 +32,8 @@
 	<exclude-pattern>*.blade.php</exclude-pattern>
 	<exclude-pattern>*/storage/*</exclude-pattern>
 	<exclude-pattern>*/dist*/*</exclude-pattern>
+	<!-- CI helper scripts (for example the smoke-test router). They run before WordPress loads and never ship. -->
+	<exclude-pattern>*/.github/*</exclude-pattern>
 
 	<arg name="extensions" value="php"/>
 	<arg name="colors"/>
