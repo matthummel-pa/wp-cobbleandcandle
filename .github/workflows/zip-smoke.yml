@@ -144,6 +144,14 @@ jobs:
       - name: Smoke test
         run: bash .github/scripts/smoke-test.sh
 
+      # Control: a clean debug.log is only meaningful if logging works. Trigger a notice on purpose and require it
+      # to show up, so "no errors found" cannot mean "nothing is being logged".
+      - name: Check that debug.log really captures PHP notices
+        run: |
+          wp eval 'trigger_error("smoke-canary", E_USER_NOTICE);' --path="$WP_PATH" >/dev/null 2>&1 || true
+          grep -q 'smoke-canary' "$WP_PATH/wp-content/debug.log" \
+            || { echo "::error::debug.log did not capture a test notice, so the smoke test's log check proves nothing"; exit 1; }
+
       - name: Keep the logs when it fails
         if: failure()
         uses: actions/upload-artifact@v4
