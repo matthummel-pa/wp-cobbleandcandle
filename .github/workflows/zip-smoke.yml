@@ -162,3 +162,88 @@ jobs:
             ${{ runner.temp }}/server.log
           if-no-files-found: ignore
           retention-days: 7
+
+  # The other half: break an install on purpose and check that preflight.php explains it instead of crashing.
+  # Each case installs the built zip (not activated), breaks something a real host could break, then asserts on
+  # what an admin sees and on which theme is active afterwards (.github/scripts/preflight-negative.sh).
+  preflight:
+    name: Preflight, ${{ matrix.case }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        case:
+          - vendor-missing-on-activate
+          - vendor-missing-when-active
+          - extension-missing
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wp
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    env:
+      WP_PATH: ${{ github.workspace }}/wp
+      BASE: http://127.0.0.1:8080
+      ADMIN_USER: admin
+      ADMIN_PASS: smoke-test-pass
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: theme-zip
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          # extension-missing runs the site on a PHP without mbstring (a required extension some hosts leave off).
+          extensions: ${{ matrix.case == 'extension-missing' && ':mbstring' || 'mbstring' }}, mysqli, curl, zip, intl, gd, dom, xml, fileinfo
+          coverage: none
+          tools: wp-cli
+
+      - name: Install WordPress
+        run: |
+          wp core download --path="$WP_PATH" --version=latest --force
+          wp config create --path="$WP_PATH" --dbname=wp --dbuser=root --dbpass=root --dbhost=127.0.0.1 --skip-check --extra-php <<'PHP'
+          define( 'WP_DEBUG', true );
+          define( 'WP_DEBUG_LOG', true );
+          define( 'WP_DEBUG_DISPLAY', false );
+          define( 'DISABLE_WP_CRON', true );
+          PHP
+          wp core install --path="$WP_PATH" --url="$BASE" --title="Preflight" \
+            --admin_user="$ADMIN_USER" --admin_password="$ADMIN_PASS" --admin_email=smoke@example.com --skip-email
+
+      - name: Install the theme from the zip, without activating it
+        run: wp theme install "$THEME_SLUG.zip" --path="$WP_PATH"
+
+      - name: Start the site
+        run: |
+          PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8080 -t "$WP_PATH" "$GITHUB_WORKSPACE/.github/scripts/smoke-router.php" > "$RUNNER_TEMP/server.log" 2>&1 &
+          curl --retry 20 --retry-delay 1 --retry-connrefused -sS -o /dev/null "$BASE/"
+
+      - name: Run the case
+        run: bash .github/scripts/preflight-negative.sh "${{ matrix.case }}"
+
+      - name: Keep the logs when it fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: preflight-logs-${{ matrix.case }}
+          path: |
+            ${{ env.WP_PATH }}/wp-content/debug.log
+            ${{ runner.temp }}/server.log
+          if-no-files-found: ignore
+          retention-days: 7
