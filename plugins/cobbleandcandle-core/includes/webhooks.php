@@ -172,10 +172,27 @@ function cobble_webhook_send( $id, $attempt = 1 ) {
 		delete_transient( $key ); // The owner switched the webhook off while this waited.
 		return;
 	}
+	$body   = wp_json_encode( $payload );
+	$secret = cobble_setting( 'webhook_secret' );
+	if ( '' === $secret || false === $body ) {
+		// Never send with an empty key (anyone could compute that signature) or an empty body. Saving the
+		// Connections settings makes a secret; there is nothing to retry until the owner does.
+		delete_transient( $key );
+		cobble_log(
+			'error',
+			'webhook',
+			'' === $secret
+				? __( 'The webhook has no secret, so nothing was sent. Save the Connections settings to make one.', 'cobbleandcandle-core' )
+				: __( 'The webhook details could not be encoded, so nothing was sent.', 'cobbleandcandle-core' ),
+			array(
+				'event'   => $payload['event'] ?? '',
+				'attempt' => $attempt,
+			)
+		);
+		return;
+	}
 	$url       = cobble_webhook_url();
-	$body      = wp_json_encode( $payload );
 	$timestamp = (string) time();
-	$secret    = cobble_setting( 'webhook_secret' );
 	$headers   = array(
 		'Content-Type'        => 'application/json',
 		'User-Agent'          => 'CobbleAndCandle/' . COBBLE_CORE_VERSION,
@@ -261,21 +278,18 @@ function cobble_webhook_on_reservation( $r ) {
 add_action( 'cobble_reservation_requested', 'cobble_webhook_on_reservation' );
 
 /**
- * Private dining inquiries and contact messages (table requests are sent with their own details).
+ * Private dining inquiry or contact message that was accepted (emailed or kept). Fires from the form
+ * handlers, so it does not depend on the message being stored.
  *
- * @param int    $id       Message ID.
- * @param string $type     inquiry | contact.
+ * @param string $event    inquiry.received | contact.received.
  * @param string $subject  Subject.
  * @param string $body     Plain-text body.
  * @param string $email    Sender email.
  * @param int    $location House ID, or 0.
  */
-function cobble_webhook_on_message( $id, $type, $subject, $body, $email, $location ) {
-	if ( ! in_array( $type, array( 'inquiry', 'contact' ), true ) ) {
-		return;
-	}
+function cobble_webhook_on_message( $event, $subject, $body, $email, $location ) {
 	cobble_webhook_queue(
-		'inquiry' === $type ? 'inquiry.received' : 'contact.received',
+		$event,
 		array(
 			'location' => cobble_webhook_location( (int) $location ),
 			'subject'  => $subject,
@@ -284,7 +298,32 @@ function cobble_webhook_on_message( $id, $type, $subject, $body, $email, $locati
 		)
 	);
 }
-add_action( 'cobble_message_stored', 'cobble_webhook_on_message', 10, 6 );
+
+/**
+ * Private dining inquiry.
+ *
+ * @param string $subject  Subject.
+ * @param string $body     Plain-text body.
+ * @param string $email    Sender email.
+ * @param int    $location House ID, or 0.
+ */
+function cobble_webhook_on_inquiry( $subject, $body, $email, $location ) {
+	cobble_webhook_on_message( 'inquiry.received', $subject, $body, $email, $location );
+}
+add_action( 'cobble_inquiry_requested', 'cobble_webhook_on_inquiry', 10, 4 );
+
+/**
+ * Contact message.
+ *
+ * @param string $subject  Subject.
+ * @param string $body     Plain-text body.
+ * @param string $email    Sender email.
+ * @param int    $location House ID, or 0.
+ */
+function cobble_webhook_on_contact( $subject, $body, $email, $location ) {
+	cobble_webhook_on_message( 'contact.received', $subject, $body, $email, $location );
+}
+add_action( 'cobble_contact_requested', 'cobble_webhook_on_contact', 10, 4 );
 
 /**
  * Room booking request.

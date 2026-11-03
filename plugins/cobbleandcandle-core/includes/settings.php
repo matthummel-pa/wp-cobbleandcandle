@@ -208,6 +208,10 @@ function cobble_render_setting_row( $key, $label, $type, $help ) {
 				<input type="checkbox" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" value="1" <?php checked( $value, '1' ); ?>>
 			<?php elseif ( 'months' === $type ) : ?>
 				<input type="number" min="0" max="120" step="1" class="small-text" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( cobble_setting( $key, '12' ) ); ?>">
+			<?php elseif ( 'secret' === $type ) : ?>
+				<?php // Hidden by default so it is not left on screen; the owner needs to read it once to paste it into the other system. autocomplete stops password managers filling in a login password. ?>
+				<input type="password" autocomplete="new-password" spellcheck="false" class="regular-text" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>">
+				<button type="button" class="button cobble-secret-toggle" aria-controls="<?php echo esc_attr( $id ); ?>" aria-pressed="false"><?php esc_html_e( 'Show', 'cobbleandcandle-core' ); ?><span class="screen-reader-text"> <?php esc_html_e( 'secret', 'cobbleandcandle-core' ); ?></span></button>
 			<?php else : ?>
 				<input type="<?php echo in_array( $type, array( 'url', 'webhook' ), true ) ? 'url' : 'text'; ?>" class="regular-text" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>">
 			<?php endif; ?>

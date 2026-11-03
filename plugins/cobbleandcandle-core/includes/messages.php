@@ -87,21 +87,7 @@ function cobble_store_message( $type, $subject, $body, $email, $location_id, $se
 		true
 	);
 	delete_transient( 'cobble_unsent_messages' );
-	$id = is_wp_error( $id ) ? 0 : (int) $id;
-	if ( $id ) {
-		/**
-		 * Fires after a guest message is kept.
-		 *
-		 * @param int    $id       Message ID.
-		 * @param string $type     reservation | inquiry | contact.
-		 * @param string $subject  Subject.
-		 * @param string $body     Plain-text body.
-		 * @param string $email    Sender email.
-		 * @param int    $location House ID, or 0.
-		 */
-		do_action( 'cobble_message_stored', $id, sanitize_key( $type ), $subject, $body, $email, (int) $location_id );
-	}
-	return $id;
+	return is_wp_error( $id ) ? 0 : (int) $id;
 }
 
 /**

@@ -68,7 +68,13 @@ function cobble_uninstall_site() {
 }
 
 if ( is_multisite() ) {
-	foreach ( get_sites( array( 'fields' => 'ids' ) ) as $cobble_site ) {
+	$cobble_sites = get_sites(
+		array(
+			'fields' => 'ids',
+			'number' => 0, // 0 = every site; the default stops at 100.
+		)
+	);
+	foreach ( $cobble_sites as $cobble_site ) {
 		switch_to_blog( $cobble_site );
 		cobble_uninstall_site();
 		restore_current_blog();

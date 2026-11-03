@@ -95,6 +95,18 @@ function cobble_handle_inquiry() {
 	);
 	$sent    = wp_mail( $to, $subject, $body, array( 'Reply-To: ' . cobble_mail_name( $name ) . ' <' . $email . '>' ) );
 	$stored  = cobble_store_message( 'inquiry', $subject, $body, $email, $location, $sent );
+	if ( $sent || $stored ) {
+		/**
+		 * Fires after a private dining inquiry was accepted (emailed or kept). The values are sanitized plain
+		 * text, not HTML-escaped: escape them on output.
+		 *
+		 * @param string $subject  Subject.
+		 * @param string $body     Plain-text body.
+		 * @param string $email    Sender email.
+		 * @param int    $location House ID, or 0.
+		 */
+		do_action( 'cobble_inquiry_requested', $subject, $body, $email, (int) $location );
+	}
 
 	wp_safe_redirect( add_query_arg( 'inquiry', $sent || $stored ? 'sent' : 'error', $back ) . '#private-dining' );
 	exit;
