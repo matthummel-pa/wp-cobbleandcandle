@@ -45,7 +45,8 @@
               @php
                 $mode = $l['booking_mode'] ?: 'native';
                 if ($mode === 'native' && ! $choices) { $mode = 'call'; }
-                if (in_array($mode, ['opentable', 'resy', 'provider'], true) && ! cobble_is_web_link($l['booking_url'])) { $mode = 'call'; }
+                // An older Core plugin has no cobble_is_web_link(): skip the check instead of failing the page (the admin is told to update Core).
+                if (in_array($mode, ['opentable', 'resy', 'provider'], true) && function_exists('cobble_is_web_link') && ! cobble_is_web_link($l['booking_url'])) { $mode = 'call'; }
                 $fid = $uid.'-'.$i;
               @endphp
               <div class="resv-panel" @if ($l['id'] !== $current['id']) hidden @endif :hidden="$store.site.current !== {{ $i }}">

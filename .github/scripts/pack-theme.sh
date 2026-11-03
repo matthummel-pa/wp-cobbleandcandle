@@ -29,6 +29,15 @@ tar -C "$root" \
 grep -q "base: './'" "$root/vite.config.js" \
   || { echo "vite.config.js base must be './' so built CSS finds its fonts in any install path" >&2; exit 1; }
 
+# The theme tells admins to update a Core plugin older than CORE_MIN_VERSION (app/admin.php) using the plugin zip
+# bundled below. Refuse to ship a zip whose bundled plugin is itself older, or that notice could never be satisfied.
+core_min="$(sed -n "s/^const CORE_MIN_VERSION = '\([0-9][0-9.]*\)';.*/\1/p" "$root/app/admin.php")"
+core_has="$(sed -n "s/^define( 'COBBLE_CORE_VERSION', '\([0-9][0-9.]*\)' );.*/\1/p" "$root/plugins/cobbleandcandle-core/cobbleandcandle-core.php")"
+[[ -n "$core_min" && -n "$core_has" ]] \
+  || { echo "Could not read CORE_MIN_VERSION (app/admin.php) and COBBLE_CORE_VERSION (plugin) to compare" >&2; exit 1; }
+[[ "$(printf '%s\n%s\n' "$core_min" "$core_has" | sort -V | head -n1)" == "$core_min" ]] \
+  || { echo "The bundled Core plugin is $core_has but the theme expects at least $core_min (app/admin.php CORE_MIN_VERSION): bump the plugin version" >&2; exit 1; }
+
 # The companion plugin ships inside the theme; the admin notice installs it from here (app/admin.php).
 mkdir -p "$stage/$slug/plugins"
 (cd "$root/plugins" && zip -rq "$stage/$slug/plugins/cobbleandcandle-core.zip" cobbleandcandle-core -x '*.DS_Store')
