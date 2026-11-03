@@ -1,0 +1,156 @@
+# Build the install zip exactly as a release does, then install it into a clean WordPress and load real pages.
+# This is the check that the pruned, packed zip still runs: no source checkout, no dev dependencies, MySQL, the
+# bundled Core plugin installed from inside the theme, seeded demo content, front end and wp-admin.
+#
+# Matrix: PHP 8.3 and 8.4, WordPress 6.6 (the theme's minimum) and the latest release.
+# What fails the job: a non-200 page, an error message in a page, a missing theme asset or font, a failed admin
+# login, or PHP fatals, warnings or notices in debug.log. PHP deprecations are reported as a warning only.
+name: Zip smoke test
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zip-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  THEME_SLUG: cobbleandcandle
+
+jobs:
+  build:
+    name: Build the install zip
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Composer (production)
+        run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+
+      - name: Build assets
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install ImageMagick (same as the release build)
+        run: |
+          command -v convert >/dev/null || command -v magick >/dev/null || {
+            sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends imagemagick
+          }
+
+      - name: Pack theme zip
+        run: bash .github/scripts/pack-theme.sh "$THEME_SLUG" "$GITHUB_WORKSPACE/$THEME_SLUG.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: theme-zip
+          path: ${{ env.THEME_SLUG }}.zip
+          retention-days: 3
+          if-no-files-found: error
+
+  smoke:
+    name: PHP ${{ matrix.php }}, WordPress ${{ matrix.wp }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { php: '8.3', wp: '6.6.2' }
+          - { php: '8.3', wp: 'latest' }
+          - { php: '8.4', wp: 'latest' }
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wp
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    env:
+      WP_PATH: ${{ github.workspace }}/wp
+      BASE: http://127.0.0.1:8080
+      ADMIN_USER: admin
+      ADMIN_PASS: smoke-test-pass
+
+    steps:
+      # The checkout supplies only the test scripts. The theme under test comes from the zip.
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: theme-zip
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, mysqli, curl, zip, intl, gd, dom, xml, fileinfo
+          coverage: none
+          tools: wp-cli
+
+      - name: Install WordPress ${{ matrix.wp }}
+        run: |
+          wp core download --path="$WP_PATH" --version="${{ matrix.wp }}" --force
+          wp config create --path="$WP_PATH" --dbname=wp --dbuser=root --dbpass=root --dbhost=127.0.0.1 --skip-check --extra-php <<'PHP'
+          define( 'WP_DEBUG', true );
+          define( 'WP_DEBUG_LOG', true );
+          define( 'WP_DEBUG_DISPLAY', false );
+          define( 'DISABLE_WP_CRON', true );
+          PHP
+          wp core install --path="$WP_PATH" --url="$BASE" --title="Smoke" \
+            --admin_user="$ADMIN_USER" --admin_password="$ADMIN_PASS" --admin_email=smoke@example.com --skip-email
+          wp rewrite structure '/%postname%/' --path="$WP_PATH"
+
+      - name: Install the theme from the zip and activate it
+        run: wp theme install "$THEME_SLUG.zip" --activate --path="$WP_PATH"
+
+      - name: Install the bundled Core plugin from inside the theme
+        run: |
+          wp plugin install "$WP_PATH/wp-content/themes/$THEME_SLUG/plugins/cobbleandcandle-core.zip" --activate --path="$WP_PATH"
+          wp rewrite flush --path="$WP_PATH"
+
+      - name: Seed demo content
+        run: wp cobbleandcandle seed --path="$WP_PATH"
+
+      - name: Start the site
+        run: |
+          # php -S is single-threaded by default; workers stop a page that calls back into the site from hanging.
+          PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8080 -t "$WP_PATH" "$GITHUB_WORKSPACE/.github/scripts/smoke-router.php" > "$RUNNER_TEMP/server.log" 2>&1 &
+          curl --retry 20 --retry-delay 1 --retry-connrefused -sS -o /dev/null "$BASE/"
+
+      - name: Smoke test
+        run: bash .github/scripts/smoke-test.sh
+
+      - name: Keep the logs when it fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-logs-php${{ matrix.php }}-wp${{ matrix.wp }}
+          path: |
+            ${{ env.WP_PATH }}/wp-content/debug.log
+            ${{ runner.temp }}/server.log
+          if-no-files-found: ignore
+          retention-days: 7
