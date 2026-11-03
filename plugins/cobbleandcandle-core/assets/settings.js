@@ -8,7 +8,8 @@
 		const input = $( '#' + button.attr( 'aria-controls' ) );
 		const reveal = 'password' === input.attr( 'type' );
 		input.attr( 'type', reveal ? 'text' : 'password' );
-		button.attr( 'aria-pressed', reveal ? 'true' : 'false' );
+		// The labels are translated in the markup (data-show / data-hide), not here.
+		button.find( '.cobble-secret-toggle__label' ).text( reveal ? button.attr( 'data-hide' ) : button.attr( 'data-show' ) );
 	} );
 
 	$( '.cobble-image-field' ).each( function () {
