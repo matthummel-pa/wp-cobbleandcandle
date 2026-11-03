@@ -1,17 +1,27 @@
-# Tagged release: build the theme zip, attach it to a GitHub Release, and upload it to Freemius as a new
-# version. Push a tag like v1.0.1 after bumping `Version:` in style.css (the tag must match it).
+# Tagged release: run the smoke tests on the install zip, then attach that same zip to a GitHub Release and upload
+# it to Freemius as a new version. Push a tag like v1.0.1 after bumping `Version:` in style.css (the tag must
+# match it).
+#
+# The gate: zip-smoke.yml builds the zip and installs it into clean WordPress sites (healthy installs, and installs
+# broken on purpose). The release job runs only if every one of those jobs passed, and it ships the artifact those
+# jobs tested, not a second build. A failing smoke job means nothing is attached and nothing reaches Freemius.
 #
 # Freemius stores the upload as "pending": no customer sees it until you set its release mode to Released
 # (or Beta) in the Freemius Developer Dashboard → Deployment. That keeps a human between a tag and a paid update.
 #
 # Setup (docs/FREEMIUS.md): repository secret FREEMIUS_API_TOKEN (product-scoped Bearer token, Developer
 # Dashboard → Product → API & Keys) and repository variable FREEMIUS_PRODUCT_ID. Without them the job still
-# builds and attaches the zip, and skips the upload.
+# attaches the zip, and skips the upload.
+#
+# Manual run (Actions → Release → Run workflow) is a dry run: it runs the gate and checks the tested zip, and
+# publishes nothing (no GitHub Release, no Freemius upload).
 name: Release (GitHub + Freemius)
 
 on:
   push:
     tags: ['v[0-9]+.[0-9]+.[0-9]+*']
+  workflow_dispatch:
+  pull_request: # TEMPORARY: dry-run this PR's gate wiring. Remove before merge.
 
 concurrency:
   group: theme-release-${{ github.ref }}
@@ -24,13 +34,14 @@ env:
   THEME_SLUG: cobbleandcandle
 
 jobs:
-  release:
-    name: Build, attach, deploy
+  tag:
+    name: Tag matches style.css
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
       - name: Tag matches style.css Version
+        if: github.ref_type == 'tag'
         env:
           TAG: ${{ github.ref_name }}
         run: |
@@ -38,41 +49,32 @@ jobs:
           [[ -n "$version" ]] || { echo "No Version: header in style.css" >&2; exit 1; }
           [[ "v$version" == "$TAG" ]] || { echo "Tag $TAG does not match style.css Version $version" >&2; exit 1; }
 
-      - uses: shivammathur/setup-php@v2
+  smoke:
+    name: Smoke tests
+    needs: tag
+    uses: ./.github/workflows/zip-smoke.yml
+    permissions:
+      contents: read
+
+  release:
+    name: Attach and deploy the tested zip
+    needs: smoke
+    runs-on: ubuntu-latest
+    steps:
+      # The zip the smoke jobs built and tested (artifact "theme-zip", the same run).
+      - uses: actions/download-artifact@v4
         with:
-          php-version: '8.3'
-          coverage: none
-          tools: composer
+          name: theme-zip
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-
-      - name: Composer (production)
-        run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
-
-      - name: Build assets
-        run: |
-          npm ci
-          npm run build
-
-      - name: Install ImageMagick (shrinks the theme screenshot in the zip)
-        run: |
-          command -v convert >/dev/null || command -v magick >/dev/null || {
-            sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends imagemagick
-          }
-
-      - name: Pack theme zip
-        run: bash .github/scripts/pack-theme.sh "$THEME_SLUG" "$GITHUB_WORKSPACE/$THEME_SLUG.zip"
-
-      - name: Zip has the theme folder, style.css and the Freemius SDK
+      - name: Zip has the theme folder, style.css, the preflight and the Freemius SDK
         run: |
           listing="$(unzip -Z1 "$THEME_SLUG.zip")"
           grep -qx "$THEME_SLUG/style.css" <<<"$listing"
+          grep -qx "$THEME_SLUG/preflight.php" <<<"$listing"
           grep -qx "$THEME_SLUG/vendor/freemius/wordpress-sdk/start.php" <<<"$listing"
 
       - name: Attach to the GitHub Release
+        if: github.ref_type == 'tag'
         uses: softprops/action-gh-release@v2
         with:
           files: ${{ env.THEME_SLUG }}.zip
@@ -80,6 +82,7 @@ jobs:
           generate_release_notes: true
 
       - name: Upload to Freemius (pending)
+        if: github.ref_type == 'tag'
         env:
           FREEMIUS_API_TOKEN: ${{ secrets.FREEMIUS_API_TOKEN }}
           FREEMIUS_PRODUCT_ID: ${{ vars.FREEMIUS_PRODUCT_ID }}
@@ -105,3 +108,12 @@ jobs:
             exit 1
           fi
           echo "Uploaded to Freemius (HTTP $status). Release it from Developer Dashboard → Deployment."
+
+      - name: Dry run summary
+        if: github.ref_type != 'tag'
+        run: |
+          {
+            echo "### Dry run: nothing was published"
+            echo
+            echo "The smoke tests passed and the tested zip has the expected contents. A tag push would now attach it to a GitHub Release and upload it to Freemius."
+          } >> "$GITHUB_STEP_SUMMARY"
