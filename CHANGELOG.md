@@ -12,7 +12,7 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ### Changed
 - The booking link field is now called "Booking page link". Existing OpenTable, Resy, native and call settings work as before.
-- **Smaller, safer install zip:** the release zip drops the dev `scripts/` folder, Windows `.exe` and CLI `bin/` files (shared-host malware scanners quarantine these), about 800 unused Carbon locale files, and internal docs, and sets plain 644/755 permissions for strict hosts. The pack step now fails on symlinks, source maps, stray archives, paths over 150 characters, single files over 1.1 MB, or a zip over 9 MB.
+- **Smaller, safer install zip:** the release zip drops the dev `scripts/` folder, Windows `.exe` and CLI `bin/` files (shared-host malware scanners quarantine these), about 800 unused Carbon locale files, and internal docs, turns the screenshot into a JPEG when ImageMagick is available, and sets plain 644/755 permissions for strict hosts. The pack step now fails on symlinks, source maps, stray archives, paths over 150 characters, single files over 1.1 MB, or a zip over 9 MB.
 
 ## [1.0.1] — 2026-11-01
 

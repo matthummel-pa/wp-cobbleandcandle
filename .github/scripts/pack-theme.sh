@@ -52,6 +52,22 @@ find "$stage/$slug/vendor/symfony" -type d -path '*/Resources/bin' -prune -exec 
 find "$stage/$slug/vendor" -type f \( -name '*.exe' -o -name '*.phar' -o -name '*.bat' -o -name '*.sh' \) -delete
 # Carbon ships ~820 locale files (about 2 MB, 0.5 MB zipped). It falls back to English when a locale is missing.
 find "$stage/$slug/vendor/nesbot/carbon/src/Carbon/Lang" -type f ! -name 'en.php' ! -name 'en_*.php' -delete
+# The 1200x900 theme screenshot is a ~1 MB PNG; WordPress accepts screenshot.jpg too (~0.15 MB).
+# Best effort: needs ImageMagick (`magick` or `convert`); if it is missing or fails, the PNG ships unchanged.
+shot="$stage/$slug/screenshot.png"
+if [[ -f "$shot" ]]; then
+  im=""
+  if command -v magick >/dev/null 2>&1; then im="magick"
+  elif command -v convert >/dev/null 2>&1 && convert -version 2>/dev/null | grep -q ImageMagick; then im="convert"; fi
+  if [[ -n "$im" ]] && $im "$shot" -strip -quality 84 -sampling-factor 4:2:0 "$stage/$slug/screenshot.jpg" 2>/dev/null \
+     && [[ -s "$stage/$slug/screenshot.jpg" ]] \
+     && (( $(wc -c < "$stage/$slug/screenshot.jpg") < $(wc -c < "$shot") )); then
+    rm -f "$shot"
+  else
+    rm -f "$stage/$slug/screenshot.jpg"
+    echo "note: screenshot.png left as PNG (ImageMagick unavailable or conversion failed)" >&2
+  fi
+fi
 # Strict hosts (suPHP, some FastCGI setups) reject group/world-writable files and executable PHP.
 find "$stage/$slug" -type d -exec chmod 755 {} +
 find "$stage/$slug" -type f -exec chmod 644 {} +
