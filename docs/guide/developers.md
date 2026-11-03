@@ -48,7 +48,7 @@ All fields are registered post meta (REST-enabled, schema-sanitized) and drive t
 
 | Action | Fires |
 | --- | --- |
-| `cobble_reservation_requested( $request, $sent )` | After a table request (keys **and** `*_label` values) |
+| `cobble_reservation_requested( $request, $sent, $stored )` | After a table request (keys **and** `*_label` values). `$sent`: the email went out. `$stored`: a copy was kept under Messages. When both are false the guest is shown an error |
 | `cobble_room_booking_requested( $booking_id, $sent )` | After a room booking request |
 | `cobble_inquiry_requested( $subject, $body, $email, $location )` | After a private dining inquiry was accepted (emailed or kept). Plain text, not HTML-escaped: escape on output |
 | `cobble_contact_requested( $subject, $body, $email, $location )` | After a contact message was accepted. Same rules |

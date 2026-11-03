@@ -51,9 +51,9 @@ function cobble_webhook_url() {
 /**
  * Check a webhook address typed in Settings.
  *
- * Returns the address to save, or an empty string with an error shown to the owner. An address that has
- * not changed is kept without a new look-up, so a DNS hiccup during an unrelated save cannot switch a
- * working webhook off.
+ * Returns the address to save. A rejected address shows an error to the owner and the previously saved
+ * address is kept; only an empty field clears it. An address that has not changed is kept without a new
+ * look-up, so a DNS hiccup during an unrelated save cannot switch a working webhook off.
  *
  * @param string $url   The address after esc_url_raw().
  * @param string $typed What the owner typed.
@@ -76,7 +76,8 @@ function cobble_webhook_check_address( $url, $typed ) {
 	if ( function_exists( 'add_settings_error' ) ) {
 		add_settings_error( 'cobbleandcandle_brand', 'cobble_webhook_url', $problem );
 	}
-	return '';
+	// Keep what worked: a mistyped new address must not switch a working webhook off. Only an empty field clears it.
+	return cobble_setting( 'webhook_url' );
 }
 
 /**
@@ -166,7 +167,12 @@ function cobble_webhook_send( $id, $attempt = 1 ) {
 	$key     = cobble_webhook_payload_key( is_string( $id ) ? $id : '' );
 	$payload = is_string( $id ) && '' !== $id ? get_transient( $key ) : false;
 	if ( ! is_array( $payload ) || empty( $payload['id'] ) ) {
-		return; // Already delivered, expired, or not ours.
+		if ( is_string( $id ) && '' !== $id ) {
+			// A queued delivery only runs once (attempt 2 only follows a failure), so a missing payload means it
+			// expired or a persistent object cache dropped it. Say so rather than losing a guest request quietly.
+			cobble_log( 'warning', 'webhook', __( 'A queued webhook delivery had expired or was cleared from the cache, so it was not sent.', 'cobbleandcandle-core' ), array( 'attempt' => $attempt ) );
+		}
+		return;
 	}
 	if ( ! cobble_webhook_configured() ) {
 		delete_transient( $key ); // The owner switched the webhook off while this waited.
@@ -255,9 +261,17 @@ function cobble_webhook_location( $location_id ) {
 /**
  * Table request.
  *
- * @param array<string, mixed> $r Sanitized request from cobble_reservation_requested.
+ * Skipped when neither the email nor the stored copy worked: the guest is shown an error and will try
+ * again, so sending now would pass on the same request twice.
+ *
+ * @param array<string, mixed> $r      Sanitized request from cobble_reservation_requested.
+ * @param bool                 $sent   Whether wp_mail() succeeded.
+ * @param bool                 $stored Whether the request was kept under Messages.
  */
-function cobble_webhook_on_reservation( $r ) {
+function cobble_webhook_on_reservation( $r, $sent = true, $stored = true ) {
+	if ( ! $sent && ! $stored ) {
+		return;
+	}
 	cobble_webhook_queue(
 		'reservation.requested',
 		array(
@@ -275,7 +289,7 @@ function cobble_webhook_on_reservation( $r ) {
 		)
 	);
 }
-add_action( 'cobble_reservation_requested', 'cobble_webhook_on_reservation' );
+add_action( 'cobble_reservation_requested', 'cobble_webhook_on_reservation', 10, 3 );
 
 /**
  * Private dining inquiry or contact message that was accepted (emailed or kept). Fires from the form

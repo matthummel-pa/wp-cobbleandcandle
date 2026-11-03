@@ -9,7 +9,7 @@ When a guest sends a table request, a private dining inquiry, a contact message 
 3. Click **Save Changes**. A **Webhook secret** is made for you. Click **Show** to read it, and copy it into the other tool if it asks for one (see [Checking the signature](#checking-the-signature) if you build the receiver yourself).
 4. Send a test request through your own site, then open **Tools → Cobble & Candle status**. The log says **Webhook delivered** or why it failed.
 
-If the address is not allowed (for example it starts with `http://`, points at a private network address, or its host cannot be found), WordPress shows an error and does not save it.
+If the address is not allowed (for example it starts with `http://`, points at a private network address, or its host cannot be found), WordPress shows an error and keeps the address you had before. Only an empty field switches the webhook off.
 
 ## What is sent, and when
 
@@ -62,7 +62,7 @@ A webhook sends your guests' names, emails, phone numbers and messages to the to
 
 - Add the tool to your privacy policy: what it receives and why.
 - If a guest asks you to delete their data, delete it in the other tool as well. WordPress cannot reach copies held there.
-- While a delivery is waiting, its details are held in a temporary record. It is deleted as soon as the delivery succeeds or is dropped, and when you deactivate the plugin. Anything left over expires after 24 hours.
+- While a delivery is waiting, its details are held in a temporary record. It is deleted as soon as the delivery succeeds or is dropped, and when you deactivate the plugin. Anything left over expires after 24 hours. If your host uses a persistent object cache (Redis or Memcached), that record lives in the cache instead, and a cache flush or restart can remove it before it is sent; the log then says the delivery had expired or was cleared, so you can ask the guest to resend.
 
 This is a practical note, not legal advice.
 
@@ -103,6 +103,8 @@ function verify_cobble_webhook( string $secret, string $raw_body, array $headers
 // $raw_body = file_get_contents( 'php://input' );
 ```
 
+Header names arrive in different forms depending on your server and framework (`X-Cobble-Timestamp`, `x-cobble-timestamp`, or `HTTP_X_COBBLE_TIMESTAMP` in `$_SERVER`). Pass them in the form the sample expects.
+
 Node (18 or newer; header names arrive in lower case):
 
 ```js
@@ -134,5 +136,5 @@ In Node, pass the raw request body (a `Buffer` or the unparsed string), not the 
 ### Limits
 
 - One address and one secret for the whole site, and every event goes to it.
-- Requests travel over HTTPS and are signed so the receiver can check them. The address must use port 443, 80 or 8080, which are the ports WordPress allows for outgoing requests.
+- Requests travel over HTTPS and are signed so the receiver can check them. The address must use port 443, 80 or 8080, which are the ports WordPress allows for outgoing requests. A receiver you host yourself on another port (n8n on 5678, for example) is rejected unless you add that port with the `http_allowed_safe_ports` filter, or put it behind a standard port.
 - The address is checked when you save it and again when each delivery is sent, so a host that stops resolving later is logged and retried rather than lost.
