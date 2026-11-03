@@ -60,10 +60,16 @@ jobs:
     needs: smoke
     runs-on: ubuntu-latest
     steps:
-      # The zip the smoke jobs built and tested (artifact "theme-zip", the same run).
+      # Only for .github/release-install-notes.md. The zip itself comes from the smoke jobs, not from this checkout.
+      - uses: actions/checkout@v4
+
+      # The zip the smoke jobs built and tested (artifact "theme-zip", the same run), with its checksum.
       - uses: actions/download-artifact@v4
         with:
           name: theme-zip
+
+      - name: The checksum matches the zip that was tested
+        run: sha256sum -c "$THEME_SLUG.zip.sha256"
 
       - name: Zip has the theme folder, style.css, the preflight and the Freemius SDK
         run: |
@@ -76,8 +82,11 @@ jobs:
         if: github.ref_type == 'tag'
         uses: softprops/action-gh-release@v2
         with:
-          files: ${{ env.THEME_SLUG }}.zip
+          files: |
+            ${{ env.THEME_SLUG }}.zip
+            ${{ env.THEME_SLUG }}.zip.sha256
           fail_on_unmatched_files: true
+          body_path: .github/release-install-notes.md
           generate_release_notes: true
 
       - name: Upload to Freemius (pending)

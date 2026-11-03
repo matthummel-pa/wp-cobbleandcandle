@@ -94,7 +94,11 @@ long="$(cd "$stage/$slug" && find . -type f | awk 'length($0) > 150' | head -3)"
 big="$(find "$stage/$slug" -type f -size +1100k -print)"
 [[ -z "$big" ]] || { echo "Single file over 1.1 MB:" >&2; echo "$big" >&2; exit 1; }
 
-(cd "$stage" && zip -rqX "$out" "$slug")
+(cd "$stage" && zip -rqX9 "$out" "$slug")
+
+# A checksum beside the zip lets anyone check that a download, or an upload through File Manager or SFTP, arrived
+# intact. (FTP in text mode silently corrupts a zip; WordPress then reports "could not create directory" or "bad zip".)
+(cd "$(dirname "$out")" && sha256sum "$(basename "$out")" > "$out.sha256")
 
 # Size budget. Hosts cap uploads (nginx client_max_body_size 1 MB by default, PHP upload_max_filesize 2-64 MB).
 # Raise MAX_ZIP_MB deliberately if the theme genuinely grows; docs/FREEMIUS.md lists the host limits to check.

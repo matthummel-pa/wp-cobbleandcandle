@@ -65,7 +65,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: theme-zip
-          path: ${{ env.THEME_SLUG }}.zip
+          path: |
+            ${{ env.THEME_SLUG }}.zip
+            ${{ env.THEME_SLUG }}.zip.sha256
           retention-days: 3
           if-no-files-found: error
 
@@ -348,5 +350,135 @@ jobs:
           path: |
             ${{ env.WP_PATH }}/wp-content/debug.log
             ${{ runner.temp }}/server.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # A host like the one that answered "413 Request Entity Too Large": nginx with its default 1 MB request limit,
+  # PHP-FPM, no .htaccess. The php -S jobs above are not a real host; this one is much closer to one. It proves that
+  # the zip IS refused by a browser upload there, and that installing by extracting the zip (File Manager or SFTP),
+  # then using the notice's button for the Core plugin, works and serves the site correctly (.github/scripts/nginx-host-test.sh).
+  nginx-host:
+    name: nginx host (1 MB limit, no .htaccess)
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wp
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    env:
+      WP_PATH: ${{ github.workspace }}/wp
+      BASE: http://127.0.0.1:8080
+      ADMIN_USER: admin
+      ADMIN_PASS: smoke-test-pass
+      ZIP: ${{ github.workspace }}/cobbleandcandle.zip
+      CHECK_MIME: '1'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: theme-zip
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, mysqli, curl, zip, intl, gd, dom, xml, fileinfo
+          coverage: none
+          tools: wp-cli
+
+      - name: Install nginx and PHP-FPM, with the host's 1 MB limit
+        run: |
+          export DEBIAN_FRONTEND=noninteractive
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq nginx php8.3-fpm php8.3-mysql php8.3-mbstring php8.3-curl php8.3-zip php8.3-intl php8.3-gd php8.3-xml
+          for m in mysqli mbstring curl zip intl gd dom xml fileinfo ctype tokenizer simplexml xmlreader xmlwriter; do
+            sudo phpenmod -v 8.3 -s fpm "$m" 2>/dev/null || true
+          done
+          # Run both as the runner user so WordPress can write to its own folder, as it can on a real host.
+          sudo sed -i 's/^user .*/user runner;/' /etc/nginx/nginx.conf
+          sudo sed -i -e 's/^user = .*/user = runner/' -e 's/^group = .*/group = runner/' \
+            -e 's/^listen.owner = .*/listen.owner = runner/' -e 's/^listen.group = .*/listen.group = runner/' \
+            /etc/php/8.3/fpm/pool.d/www.conf
+          sudo rm -f /etc/nginx/sites-enabled/default
+          sudo tee /etc/nginx/conf.d/wp.conf >/dev/null <<NGINX
+          server {
+            listen 8080 default_server;
+            server_name _;
+            root $WP_PATH;
+            index index.php;
+            # nginx's own default. This is the limit the host enforces and does not let a site change.
+            client_max_body_size 1m;
+            location / { try_files \$uri \$uri/ /index.php?\$args; }
+            location ~ \.php\$ {
+              include fastcgi_params;
+              fastcgi_param SCRIPT_FILENAME \$document_root\$fastcgi_script_name;
+              fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+              fastcgi_read_timeout 120;
+            }
+          }
+          NGINX
+          sudo nginx -t
+
+      - name: Install WordPress
+        run: |
+          wp core download --path="$WP_PATH" --version=latest --force
+          wp config create --path="$WP_PATH" --dbname=wp --dbuser=root --dbpass=root --dbhost=127.0.0.1 --skip-check --extra-php <<'PHP'
+          define( 'WP_DEBUG', true );
+          define( 'WP_DEBUG_LOG', true );
+          define( 'WP_DEBUG_DISPLAY', false );
+          define( 'DISABLE_WP_CRON', true );
+          PHP
+          wp core install --path="$WP_PATH" --url="$BASE" --title="nginx host" \
+            --admin_user="$ADMIN_USER" --admin_password="$ADMIN_PASS" --admin_email=smoke@example.com --skip-email
+          wp rewrite structure '/%postname%/' --path="$WP_PATH"
+          sudo systemctl restart php8.3-fpm nginx
+          curl --retry 15 --retry-delay 1 --retry-connrefused -sS -o /dev/null "$BASE/"
+
+      - name: A browser upload of the theme zip is refused, as on the host
+        run: bash .github/scripts/nginx-host-test.sh refuse
+
+      - name: Install the theme by extracting it (File Manager or SFTP), then activate it
+        run: |
+          unzip -q "$ZIP" -d "$WP_PATH/wp-content/themes/"
+          wp theme activate cobbleandcandle --path="$WP_PATH"
+
+      - name: Install the Core plugin with the notice's button (runs on the server, nothing uploaded)
+        run: bash .github/scripts/nginx-host-test.sh core
+
+      - name: Demo content
+        run: |
+          wp cobbleandcandle seed --path="$WP_PATH"
+          wp rewrite flush --path="$WP_PATH"
+
+      - name: Smoke test on nginx (pages, assets with their Content-Type, fonts, wp-admin, debug.log)
+        run: bash .github/scripts/smoke-test.sh
+
+      - name: Keep the logs when it fails
+        if: failure()
+        run: |
+          mkdir -p "$RUNNER_TEMP/logs"
+          sudo cp /var/log/nginx/error.log "$RUNNER_TEMP/logs/nginx-error.log" 2>/dev/null || true
+          sudo cp /var/log/php8.3-fpm.log "$RUNNER_TEMP/logs/php-fpm.log" 2>/dev/null || true
+          cp "$WP_PATH/wp-content/debug.log" "$RUNNER_TEMP/logs/debug.log" 2>/dev/null || true
+          sudo chown -R "$USER" "$RUNNER_TEMP/logs" || true
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: nginx-host-logs
+          path: ${{ runner.temp }}/logs
           if-no-files-found: ignore
           retention-days: 7

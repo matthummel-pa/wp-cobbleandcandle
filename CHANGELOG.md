@@ -4,6 +4,9 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+### Added
+- **Install steps for hosts that refuse the upload.** Some hosts' web servers reject any upload over about 1 MB with `413 Request Entity Too Large`, before WordPress sees it, and cannot be changed from the site. The owner guide (Troubleshooting → *Install when the host refuses the upload*, linked from Getting started) now gives the File Manager, SFTP and SSH routes. Every GitHub Release carries the same instructions and a `cobbleandcandle.zip.sha256` checksum to check that an upload arrived intact. `scripts/probe-upload-limit.py` measures a host's real limit without uploading anything.
+
 ## [1.1.0] — 2026-11-03
 
 ### Added

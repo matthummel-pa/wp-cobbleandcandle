@@ -40,7 +40,11 @@ The SDK is GPL-3.0-only and the theme is GPL-2.0-or-later. Many GPL-2.0-or-later
 
 ## Upload limits and hosting
 
-The zip is about 8 MB. A host refuses it when its upload cap is lower; nginx answers `413 Request Entity Too Large` before WordPress sees the file. Check three settings on the server that receives the zip:
+The zip is about 7 MB. A host refuses it when its upload cap is lower; nginx answers `413 Request Entity Too Large` before WordPress sees the file.
+
+**Measured on a real host (Hostinger Agency, cobbleandcandle.matthummel.com, 2026-11-03).** nginx/1.24.0 answers 413 to any request over about 1 MB (accepted at 1.00 MB, refused at 1.25 MB; the same on `/` and on `/wp-admin/update.php`), which is nginx's default `client_max_body_size 1m`. PHP allows up to 12 GB, so PHP is not the cause. `.htaccess` is disabled and hPanel does not expose or change the value, so the site cannot raise it. The zip cannot get under 1 MB while it carries the Laravel libraries (about 7 MB of the zip), so shrinking it does not help: install by extracting instead (File Manager or SFTP, table below). `scripts/probe-upload-limit.py yourdomain.com` measures any host's limit by sending only request headers, so nothing is uploaded. The `nginx-host` job in `zip-smoke.yml` reproduces this host (nginx, 1 MB limit, PHP-FPM, no `.htaccess`) and checks that the zip is refused by a browser upload and that the extract-then-activate route works.
+
+If you control the server, check three settings:
 
 - nginx `client_max_body_size` (default 1 MB). Set `client_max_body_size 64m;` in the `http` or `server` block, then `nginx -t && systemctl reload nginx`.
 - PHP `upload_max_filesize` and `post_max_size` (both at least 16M; often 2M or 8M by default on shared hosting).
@@ -53,6 +57,7 @@ Which install route fits which cap (the zip is about 8 MB, or about 7 MB when th
 | 16 MB or more | Appearance → Themes → Add New → Upload Theme |
 | Under 8 MB (PHP default `post_max_size`) | Raise `upload_max_filesize` and `post_max_size` in the host panel, `.user.ini` or `php.ini`; otherwise use SFTP |
 | Under 2 MB (PHP default `upload_max_filesize`) or no way to raise it | SFTP or the host's file manager: unzip locally, upload the `cobbleandcandle` folder to `wp-content/themes/`, then activate |
+| About 1 MB, set by the host's web server (nginx's default) and not changeable from the site | File Manager or SFTP: put `cobbleandcandle.zip` in `wp-content/themes/`, extract it there, activate. Steps for customers: owner guide, Troubleshooting → *Install when the host refuses the upload* |
 | No SSH, Composer or Node on the host | Nothing to do: the zip already contains `vendor/` and `public/build/`, so install the CI-built zip, never a git checkout |
 
 The zip cannot get under 2 MB while the theme runs on Acorn: about 7 MB of it is Acorn's Laravel and Symfony dependencies in `vendor/`.
