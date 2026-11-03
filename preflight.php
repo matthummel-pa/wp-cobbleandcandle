@@ -249,6 +249,37 @@ if (! function_exists('cobbleandcandle_preflight_storage')) {
     }
 }
 
+if (! function_exists('cobbleandcandle_preflight_front')) {
+    /**
+     * The theme is active but cannot start, and its templates and patterns call functions that were never loaded.
+     * A visitor would get WordPress's "critical error" page (HTTP 500). Send a plain 503 instead: it tells search
+     * engines the outage is temporary. Site admins see the reasons; visitors see nothing technical.
+     */
+    function cobbleandcandle_preflight_front()
+    {
+        $lines = current_user_can('switch_themes') ? cobbleandcandle_preflight_messages(cobbleandcandle_preflight_problems()) : [];
+
+        $html = '<h1>'.esc_html__('This site is temporarily unavailable', 'cobbleandcandle').'</h1>';
+        if ($lines) {
+            foreach ($lines as $line) {
+                $html .= '<p>'.esc_html($line).'</p>';
+            }
+        } else {
+            $html .= '<p>'.esc_html__('Please check back soon.', 'cobbleandcandle').'</p>';
+        }
+
+        if (! headers_sent()) {
+            header('Retry-After: 3600');
+        }
+
+        wp_die(
+            wp_kses_post($html),
+            esc_html__('Temporarily unavailable', 'cobbleandcandle'),
+            ['response' => 503]
+        );
+    }
+}
+
 if (! function_exists('cobbleandcandle_preflight')) {
     /**
      * Entry point, called from functions.php.
@@ -261,6 +292,7 @@ if (! function_exists('cobbleandcandle_preflight')) {
             add_action('after_switch_theme', 'cobbleandcandle_preflight_revert', 1, 2);
             add_action('admin_notices', 'cobbleandcandle_preflight_notice');
             add_action('network_admin_notices', 'cobbleandcandle_preflight_notice');
+            add_action('template_redirect', 'cobbleandcandle_preflight_front', 0);
 
             return false;
         }

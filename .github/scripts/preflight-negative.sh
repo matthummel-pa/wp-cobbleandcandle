@@ -6,7 +6,7 @@
 #   vendor-missing-on-activate    vendor/ is gone, then an admin activates the theme. Expect: it switches back to the
 #                                 previous theme and shows "was not activated" with the reason.
 #   vendor-missing-when-active    The theme is active and working, then vendor/ disappears. Expect: wp-admin shows the
-#                                 "cannot start" notice, the front end still answers, the theme stays selected.
+#                                 "cannot start" notice, visitors get a plain 503 (not a 500 crash), the theme stays selected.
 #   extension-missing             The web server's PHP has no mbstring. Expect: activation is refused, naming mbstring.
 #
 #   WP_PATH=... BASE=... ADMIN_USER=... ADMIN_PASS=... THEME_SLUG=cobbleandcandle bash preflight-negative.sh <case>
@@ -88,9 +88,18 @@ case "$case_name" in
     has 'missing its libraries' && pass "the notice names the missing vendor folder" || fail "the notice does not explain the missing vendor folder"
     expect_clean_response "wp-admin"
 
+    # The theme's templates and patterns need functions that never loaded, so rendering is impossible. A visitor must
+    # get a plain 503 (temporary), not WordPress's "critical error" 500, and nothing technical.
+    code="$(curl -sS -L --max-time 90 -o "$work/out.html" -w '%{http_code}' "$BASE/")"
+    [[ "$code" == 503 ]] && pass "a visitor gets HTTP 503, not a 500 crash" || fail "visitor: HTTP $code, expected 503"
+    has 'temporarily unavailable' && pass "the visitor page says the site is temporarily unavailable" || fail "visitor page has no friendly message"
+    has 'vendor' && fail "the visitor page leaks technical detail ('vendor')" || pass "the visitor page shows nothing technical"
+    expect_clean_response "front end (visitor)"
+
     code="$(get "$BASE/")"
-    [[ "$code" == 200 ]] && pass "front end answers 200 without vendor/" || fail "front end: HTTP $code"
-    expect_clean_response "front end"
+    [[ "$code" == 503 ]] && pass "an admin also gets HTTP 503 on the front end" || fail "admin front end: HTTP $code, expected 503"
+    has 'missing its libraries' && pass "the admin sees the reason on the front end" || fail "the admin front end does not explain the problem"
+    expect_clean_response "front end (admin)"
 
     now="$(active_theme)"
     [[ "$now" == "$THEME_SLUG" ]] && pass "the theme stays selected, so the admin can read the notice" || fail "active theme changed to '$now'"
