@@ -4,6 +4,9 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+### Added
+- **Connect Eventbrite.** A new "Connect services" step in setup (and any time at Settings → Restaurant setup → Connect services) takes the owner's own Eventbrite private token, checks it, and brings upcoming events into Events as drafts with the Eventbrite page as the booking link. Times, link and seats refresh daily or with Sync now; the owner's title, text and price are never overwritten. Read-only: nothing is written to Eventbrite. Disconnect removes the token. Other services still connect with a pasted link.
+
 ## [1.1.1] — 2026-11-03
 
 ### Added

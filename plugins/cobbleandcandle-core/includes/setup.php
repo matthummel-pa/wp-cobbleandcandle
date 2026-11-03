@@ -31,6 +31,7 @@ function cobble_setup_steps() {
 		'look'    => __( 'Look', 'cobbleandcandle-core' ),
 		'content' => __( 'Content', 'cobbleandcandle-core' ),
 		'pages'   => __( 'Pages & menus', 'cobbleandcandle-core' ),
+		'connect' => __( 'Connect services', 'cobbleandcandle-core' ),
 		'done'    => __( 'Done', 'cobbleandcandle-core' ),
 	);
 }
@@ -84,7 +85,7 @@ function cobble_setup_notice() {
 	printf(
 		'<div class="notice notice-info"><p><strong>%1$s</strong> %2$s</p><p><a class="button button-primary" href="%3$s">%4$s</a> <a class="button-link" href="%5$s">%6$s</a></p></div>',
 		esc_html__( 'Welcome to Cobble & Candle.', 'cobbleandcandle-core' ),
-		esc_html__( 'Five short steps set up your brand, your first location, your pages and menus. You can stop at any point.', 'cobbleandcandle-core' ),
+		esc_html__( 'A few short steps set up your brand, your first location, your pages and menus, and link the services you use. You can stop at any point.', 'cobbleandcandle-core' ),
 		esc_url( cobble_setup_url() ),
 		esc_html__( 'Start setup', 'cobbleandcandle-core' ),
 		esc_url( $skip ),
@@ -482,7 +483,7 @@ function cobble_render_setup_page() {
 	$brand = is_array( $brand ) ? $brand : array();
 	?>
 	<div class="wrap cobble-admin">
-		<?php cobble_admin_header( __( 'Restaurant setup', 'cobbleandcandle-core' ), __( 'Five short steps from a fresh install to a working site. Nothing you already have is deleted or overwritten.', 'cobbleandcandle-core' ), cobble_setup_url() ); ?>
+		<?php cobble_admin_header( __( 'Restaurant setup', 'cobbleandcandle-core' ), __( 'A few short steps from a fresh install to a working site. Nothing you already have is deleted or overwritten.', 'cobbleandcandle-core' ), cobble_setup_url() ); ?>
 		<ol class="cobble-steps" aria-label="<?php esc_attr_e( 'Setup steps', 'cobbleandcandle-core' ); ?>">
 			<?php foreach ( $steps as $key => $label ) : ?>
 				<li class="<?php echo in_array( $key, $state['done'], true ) ? 'is-done' : ''; ?>"<?php echo $key === $step ? ' aria-current="step"' : ''; ?>>
@@ -602,7 +603,10 @@ function cobble_render_setup_page() {
 				<p><label><input type="checkbox" name="cobble_front" value="1" checked> <?php esc_html_e( 'Use Home as the front page', 'cobbleandcandle-core' ); ?></label></p>
 			<?php endif; ?>
 			<p><label><input type="checkbox" name="cobble_menus" value="1" checked> <?php esc_html_e( 'Set up the header and footer menus (only menus that are still empty)', 'cobbleandcandle-core' ); ?></label></p>
-			<?php cobble_setup_form_close( 'pages', __( 'Create pages and finish', 'cobbleandcandle-core' ) ); ?>
+			<?php cobble_setup_form_close( 'pages', __( 'Create pages and continue', 'cobbleandcandle-core' ) ); ?>
+
+		<?php elseif ( 'connect' === $step ) : ?>
+			<?php cobble_render_connections_panel(); ?>
 
 		<?php else : ?>
 			<h2><?php esc_html_e( 'You’re open', 'cobbleandcandle-core' ); ?></h2>

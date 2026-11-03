@@ -94,7 +94,7 @@ Marketplace restaurant themes almost always ship a page builder, static opening 
 <details>
 <summary><strong>For owners</strong></summary>
 
-- **Setup wizard** (Settings → Restaurant setup): five steps from a fresh install to a working site, with one-click demo import. No WP-CLI needed.
+- **Setup wizard** (Settings → Restaurant setup): six steps from a fresh install to a working site, including an optional Eventbrite connection, with one-click demo import. No WP-CLI needed.
 - **Branded admin screens** for Locations, Menus, Dishes, Events, Rooms, Bookings and Messages; dishes edit in the block editor with a Price & details panel.
 - **Menu CSV import and export** with a preview step; nothing is ever deleted by an import.
 - **Bookings dashboard**: dates, guests, totals, dinner add-on, status; Confirm or Cancel sends the guest email. Phone bookings can be added by hand.

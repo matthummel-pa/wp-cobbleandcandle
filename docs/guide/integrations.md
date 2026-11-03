@@ -45,6 +45,18 @@ Anything not on this list still works as a plain link.
 | Hotel and inn booking | Cloudbeds, Little Hotelier, Lodgify, Beds24, Sirvoy, Mews, Guesty, Hostaway, Airbnb, Booking.com, Vrbo |
 | Tickets and private events | Eventbrite, Ticket Tailor, Tripleseat, Tock, SevenRooms |
 
+## Connect Eventbrite
+
+Eventbrite is the one service you can connect with a key, so your events appear on the site without retyping them.
+
+1. Open **Settings → Restaurant setup → Connect services**.
+2. In your Eventbrite account, open the API keys page and copy your **private token**.
+3. Paste it and choose **Connect and import events**.
+
+Your upcoming events arrive in **Events** as **drafts**. Check each one, add a photo and menu if you like, then publish. Each event's booking link is its Eventbrite page. After that, the date, time, link and seats follow Eventbrite every day (or when you choose **Sync now**). Your title, description and price are never changed, and cancelled events are skipped.
+
+The connection is read-only: the site never creates or edits anything in Eventbrite. **Disconnect** removes the token from this site and your imported events stay. To cancel the token completely, also delete it on your Eventbrite API keys page.
+
 ## What this does not do
 
 - It does not read live availability from a service. Guests see availability on the service's own page.

@@ -52,6 +52,10 @@ function cobble_uninstall_site() {
 		}
 		delete_option( 'cobbleandcandle_brand' );
 	}
+	// A connected service's access token is a secret: always removed, whatever "Remove data" says.
+	delete_option( 'cobble_connections' );
+	wp_clear_scheduled_hook( 'cobble_connections_sync' );
+	delete_transient( 'cobble_eb_sync_lock' );
 	wp_clear_scheduled_hook( 'cobble_ical_sync' );
 	wp_unschedule_hook( 'cobble_ical_sync_room' );
 	delete_option( 'cobble_log' ); // Event log: temporary diagnostics.

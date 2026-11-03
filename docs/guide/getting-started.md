@@ -20,6 +20,7 @@
 | **Look** | Pick a style (Lampwright, Ember & Arch, Ashlar & Iron, Daylight), brand line (“Tavern & kitchen”), year established, currency and 12/24-hour clock. |
 | **Content** | **Import the demo** (3 houses, 4 menus, events, 4 rooms, plus Tavern and Bed & Breakfast home pages) to see everything working, or **start with your own location**. |
 | **Pages & menus** | Creates Home, Menu, Reservations, Gallery and Our story, sets the front page, and fills the header and footer menus. Anything you already have is kept. |
+| **Connect services** | Optional. Paste your Eventbrite token to bring in your events, or jump to Locations to paste booking and ordering links. |
 | **Done** | Links to the next steps below. |
 
 Each step saves on its own; you can stop and come back. Re-running it never duplicates pages or menu links.
