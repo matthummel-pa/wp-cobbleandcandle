@@ -4,8 +4,16 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-11-03
+
 ### Added
-- **Send requests to another system (webhook):** an optional https address and secret in Settings → Restaurant → Connections. Table requests, private dining inquiries, contact messages and room booking requests are passed on in the background as JSON signed with HMAC-SHA256, tried once more after five minutes if the first try fails, and logged without guest details. The address is checked when saved (a rejected new address keeps the old one) and again when sent. A secret you paste is kept exactly as typed. At most 200 deliveries wait at once, and waiting details are kept in a temporary record, not the cron option, and removed on delivery, on deactivation and on uninstall. New `cobble_inquiry_requested` and `cobble_contact_requested` actions and `cobble_webhook_payload` and `cobble_webhook_max_pending` filters. The existing `cobble_reservation_requested` action gets a third argument, `$stored`; listeners that take two arguments keep working. A table request is not passed on when both the email and the stored copy failed, because the guest is shown an error and will try again. Owner and developer guide: **Send requests to another system**.
+- **Send requests to another system (webhook):** an optional https address and secret in Settings → Restaurant → Connections. Table requests, private dining inquiries, contact messages and room booking requests are passed on in the background as JSON signed with HMAC-SHA256, tried once more after five minutes if the first try fails, and logged without guest details. The address is checked when saved (a rejected new address keeps the old one) and again when sent. A secret you paste is kept exactly as typed, and it is hidden in Settings behind a Show / Hide button. At most 200 deliveries wait at once, and waiting details are kept in a temporary record, not the cron option, and removed on delivery, on deactivation and on uninstall. New `cobble_inquiry_requested` and `cobble_contact_requested` actions and `cobble_webhook_payload` and `cobble_webhook_max_pending` filters. The existing `cobble_reservation_requested` action gets a third argument, `$stored`; listeners that take two arguments keep working. A table request is not passed on when both the email and the stored copy failed, because the guest is shown an error and will try again. Owner and developer guide: **Send requests to another system**.
+
+### Changed
+- **Update the Cobble & Candle Core plugin together with the theme.** The webhook lives in the Core plugin, and updating the theme does not update the plugin. After updating, go to Plugins → Add New → Upload Plugin, choose the `cobbleandcandle-core.zip` that comes with the theme, and click **Replace current with uploaded**. New installs get the right plugin from the admin notice.
+
+### Fixed
+- Uninstall now visits every site on a multisite network. It stopped at the first 100.
 
 ## [1.0.2] — 2026-11-02
 
