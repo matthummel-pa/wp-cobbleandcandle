@@ -1,5 +1,6 @@
 <?php
-/**
+
+/*
  * Install preflight for Cobble & Candle.
  *
  * Runs from the top of functions.php, before Composer's autoloader and Acorn load. If this host cannot run the
@@ -8,8 +9,6 @@
  *
  * Keep this file parseable by old PHP: no scalar or return types, no match, no arrow functions, no nullsafe.
  * A parse error here would be the white screen this file exists to prevent.
- *
- * @package cobbleandcandle
  */
 
 if (! function_exists('cobbleandcandle_preflight_problems')) {
