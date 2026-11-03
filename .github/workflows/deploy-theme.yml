@@ -44,6 +44,12 @@ jobs:
           npm ci
           npm run build
 
+      - name: Install ImageMagick (shrinks the theme screenshot in the zip)
+        run: |
+          command -v convert >/dev/null || command -v magick >/dev/null || {
+            sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends imagemagick
+          }
+
       - name: Pack theme zip
         run: bash .github/scripts/pack-theme.sh "$THEME_SLUG" "$GITHUB_WORKSPACE/$THEME_SLUG.zip"
 

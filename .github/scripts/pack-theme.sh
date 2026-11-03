@@ -59,13 +59,16 @@ if [[ -f "$shot" ]]; then
   im=""
   if command -v magick >/dev/null 2>&1; then im="magick"
   elif command -v convert >/dev/null 2>&1 && convert -version 2>/dev/null | grep -q ImageMagick; then im="convert"; fi
-  if [[ -n "$im" ]] && $im "$shot" -strip -quality 84 -sampling-factor 4:2:0 "$stage/$slug/screenshot.jpg" 2>/dev/null \
+  if [[ -z "$im" ]]; then
+    echo "note: screenshot.png left as PNG (ImageMagick not found: no 'magick', and no ImageMagick 'convert')" >&2
+  elif err="$($im "$shot" -strip -quality 84 -sampling-factor 4:2:0 "$stage/$slug/screenshot.jpg" 2>&1)" \
      && [[ -s "$stage/$slug/screenshot.jpg" ]] \
      && (( $(wc -c < "$stage/$slug/screenshot.jpg") < $(wc -c < "$shot") )); then
     rm -f "$shot"
+    echo "screenshot.png -> screenshot.jpg ($im)"
   else
     rm -f "$stage/$slug/screenshot.jpg"
-    echo "note: screenshot.png left as PNG (ImageMagick unavailable or conversion failed)" >&2
+    echo "note: screenshot.png left as PNG ($im ran but conversion failed or was not smaller): ${err:-no error output}" >&2
   fi
 fi
 # Strict hosts (suPHP, some FastCGI setups) reject group/world-writable files and executable PHP.
