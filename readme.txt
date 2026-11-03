@@ -3,7 +3,7 @@ Contributors: matthummel
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,6 +43,9 @@ Yes. Each location can use the built-in request form, an OpenTable or Resy widge
 Yes. Translation templates are in resources/lang/ (theme) and the plugin's languages/ folder. A wpml-config.xml is included for WPML and Polylang.
 
 == Changelog ==
+
+= 1.1.1 =
+* Install steps for hosts that refuse the upload (File Manager, SFTP and SSH), a checksum with every release, and a Timezone setting in setup so "Open now" and booking times are right. Full notes in CHANGELOG.md.
 
 = 1.1.0 =
 * Send table requests, private dining inquiries, contact messages and room booking requests to another system (a CRM, spreadsheet or chat tool) with a signed webhook. Update the Cobble & Candle Core plugin with the theme. Full notes in CHANGELOG.md.

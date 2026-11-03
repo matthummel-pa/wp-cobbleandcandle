@@ -3,7 +3,7 @@ Contributors: matthummel
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,6 +19,9 @@ Locations, opening hours, menus, events, reservations and restaurant structured 
 * Settings → Restaurant for logo, brand details, currency and social profiles.
 
 == Changelog ==
+
+= 1.1.1 =
+* Setup now asks for your timezone, so "Open now" and booking times are right and follow daylight saving. Full notes in CHANGELOG.md.
 
 = 1.1.0 =
 * Works with 36 built-in booking, ordering and room services, and can send table requests, inquiries, messages and room booking requests to another system with a signed webhook. Full notes in CHANGELOG.md.
