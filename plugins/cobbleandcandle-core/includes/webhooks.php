@@ -153,7 +153,12 @@ function cobble_webhook_queue( $event, array $data ) {
 	);
 	// The payload waits in a transient; the cron event carries only its id.
 	set_transient( cobble_webhook_payload_key( $payload['id'] ), $payload, DAY_IN_SECONDS );
-	wp_schedule_single_event( time(), 'cobble_send_webhook', array( $payload['id'], 1 ) );
+	if ( ! wp_schedule_single_event( time(), 'cobble_send_webhook', array( $payload['id'], 1 ) ) ) {
+		// Nothing will ever run this delivery, so do not leave the guest's details waiting for 24 hours.
+		delete_transient( cobble_webhook_payload_key( $payload['id'] ) );
+		cobble_log( 'error', 'webhook', __( 'A webhook delivery could not be scheduled, so it was not sent.', 'cobbleandcandle-core' ), array( 'event' => $event ) );
+		return;
+	}
 	spawn_cron();
 }
 

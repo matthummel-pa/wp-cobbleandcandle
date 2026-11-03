@@ -6,7 +6,7 @@ When a guest sends a table request, a private dining inquiry, a contact message 
 
 1. In the other tool, create a webhook address. Zapier, Make, n8n and many CRMs can give you one. It must start with `https://`.
 2. In WordPress, go to **Settings → Restaurant → Connections** and paste it into **Webhook address**.
-3. Click **Save Changes**. A **Webhook secret** is made for you. Click **Show** to read it, and copy it into the other tool if it asks for one (see [Checking the signature](#checking-the-signature) if you build the receiver yourself).
+3. Click **Save Changes**. A **Webhook secret** is made for you. Click **Show** to read it (the button then says **Hide**), and copy it into the other tool if it asks for one. You can also paste in a secret your other tool gave you; it is kept exactly as you type it, apart from spaces at either end. Treat the secret like a password. If you build the receiver yourself, see [Checking the signature](#checking-the-signature).
 4. Send a test request through your own site, then open **Tools → Cobble & Candle status**. The log says **Webhook delivered** or why it failed.
 
 If the address is not allowed (for example it starts with `http://`, points at a private network address, or its host cannot be found), WordPress shows an error and keeps the address you had before. Only an empty field switches the webhook off.

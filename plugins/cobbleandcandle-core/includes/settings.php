@@ -87,7 +87,11 @@ function cobble_sanitize_settings( $input ) {
 			$url         = esc_url_raw( (string) $value );
 			$out[ $key ] = 'webhook' === $type ? cobble_webhook_check_address( $url, (string) $value ) : $url;
 		} elseif ( 'secret' === $type ) {
-			$out[ $key ] = sanitize_text_field( (string) $value );
+			// Kept exactly as typed. sanitize_text_field() would strip tags and %xx sequences from a secret pasted from
+			// another tool, and every delivery would then fail its signature check with no clue why. The value is only
+			// ever used as an HMAC key and printed with esc_attr(), so the only things removed are control characters
+			// (a stray newline from copying) and surrounding spaces.
+			$out[ $key ] = trim( (string) preg_replace( '/[\x00-\x1F\x7F]/', '', $value ) );
 		} elseif ( 'currency' === $key ) {
 			$code        = strtoupper( preg_replace( '/[^A-Za-z]/', '', (string) $value ) );
 			$out[ $key ] = 3 === strlen( $code ) ? $code : '';
@@ -211,7 +215,8 @@ function cobble_render_setting_row( $key, $label, $type, $help ) {
 			<?php elseif ( 'secret' === $type ) : ?>
 				<?php // Hidden by default so it is not left on screen; the owner needs to read it once to paste it into the other system. autocomplete stops password managers filling in a login password. ?>
 				<input type="password" autocomplete="new-password" spellcheck="false" class="regular-text" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>">
-				<button type="button" class="button cobble-secret-toggle" aria-controls="<?php echo esc_attr( $id ); ?>" aria-pressed="false"><?php esc_html_e( 'Show', 'cobbleandcandle-core' ); ?><span class="screen-reader-text"> <?php esc_html_e( 'secret', 'cobbleandcandle-core' ); ?></span></button>
+				<?php // The visible word changes (Show / Hide) so sighted users can see the state, and the name read aloud changes with it ("Show secret" / "Hide secret"). No aria-pressed: a label that changes and a pressed state together would announce the state twice. ?>
+				<button type="button" class="button cobble-secret-toggle" aria-controls="<?php echo esc_attr( $id ); ?>" data-show="<?php esc_attr_e( 'Show', 'cobbleandcandle-core' ); ?>" data-hide="<?php esc_attr_e( 'Hide', 'cobbleandcandle-core' ); ?>"><span class="cobble-secret-toggle__label"><?php esc_html_e( 'Show', 'cobbleandcandle-core' ); ?></span><span class="screen-reader-text"> <?php esc_html_e( 'secret', 'cobbleandcandle-core' ); ?></span></button>
 			<?php else : ?>
 				<input type="<?php echo in_array( $type, array( 'url', 'webhook' ), true ) ? 'url' : 'text'; ?>" class="regular-text" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>">
 			<?php endif; ?>

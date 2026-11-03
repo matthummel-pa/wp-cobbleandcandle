@@ -56,7 +56,10 @@ function cobble_uninstall_site() {
 	wp_unschedule_hook( 'cobble_ical_sync_room' );
 	delete_option( 'cobble_log' ); // Event log: temporary diagnostics.
 	wp_clear_scheduled_hook( 'cobble_prune_messages' );
-	wp_unschedule_hook( 'cobble_send_webhook' ); // Pending deliveries carry guest details inside the cron option.
+	// Waiting webhook deliveries hold guest details in a transient. Delete them by id: with a persistent object cache
+	// they live only in the cache, where the prefix query below cannot reach them. Also unschedules the cron events.
+	require_once __DIR__ . '/includes/webhooks.php';
+	cobble_webhook_clear_queue();
 	delete_option( 'cobble_webhook_last' );
 	delete_option( 'cobble_mail_failures' );
 	delete_option( 'cobble_db_version' );
