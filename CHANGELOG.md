@@ -4,6 +4,9 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+### Added
+- **Send requests to another system (webhook):** an optional https address and secret in Settings → Restaurant → Connections. Table requests, private dining inquiries, contact messages and room booking requests are passed on in the background as JSON signed with HMAC-SHA256, tried once more after five minutes if the first try fails, and logged without guest details. The address is checked when saved and again when sent. At most 200 deliveries wait at once, and waiting details are kept in a temporary record, not the cron option, and removed on delivery, on deactivation and on uninstall. New `cobble_inquiry_requested` and `cobble_contact_requested` actions and `cobble_webhook_payload` and `cobble_webhook_max_pending` filters. Owner and developer guide: **Send requests to another system**.
+
 ## [1.0.2] — 2026-11-02
 
 ### Added

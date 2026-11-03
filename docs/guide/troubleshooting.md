@@ -13,6 +13,7 @@
 | Airbnb nights don’t block | Wrong link, or the platform’s feed is down | Use the platform’s **export** link; check the Status page log for “calendar feed could not be read”. |
 | Blank page or “There has been a critical error” | PHP below 8.3, or a plugin conflict | Check the Status page and the error log below; temporarily deactivate other plugins. |
 | “Cobble & Candle cannot start on this site” in wp-admin, or “was not activated” after you activate | The host runs PHP below 8.3, has a required PHP extension turned off, or the theme was installed from a GitHub “Source code” zip | Do what the message says: ask the host for PHP 8.3 or newer or to enable the listed extensions (json, mbstring, ctype, filter, tokenizer), or install the theme zip from your purchase. |
+| A [webhook](webhooks.md) delivery never arrives | The address was not saved (an error showed), WP-Cron is off, or the receiver did not answer with a success code | Check **Settings → Restaurant → Connections** still shows the address. Look for “Webhook” lines on the Status page. If the receiver rejects the signature, check it uses the raw request body. |
 | A page looks unstyled after an update | Old cached CSS | Purge the cache; hard-refresh the browser. |
 | Dish fields missing | Old version | Update Cobble & Candle Core; dishes edit in the block editor with a *Price & details* panel. |
 

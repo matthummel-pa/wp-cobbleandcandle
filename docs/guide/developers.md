@@ -25,6 +25,8 @@ All fields are registered post meta (REST-enabled, schema-sanitized) and drive t
 | `cobble_last_seating_offset` | `90` | Minutes before closing for the last table |
 | `cobble_form_rate_limit` | `5` (`3` for rooms) | Submissions per IP per 10 minutes, per form |
 | `cobble_client_ip` | `REMOTE_ADDR` | IP used for rate limits (see below) |
+| `cobble_webhook_payload( $data, $event )` | — | Change a [webhook](webhooks.md) event’s `data`, or return an empty array to skip it |
+| `cobble_webhook_max_pending` | `200` | Webhook deliveries that may wait at once |
 | `cobble_pending_hold_hours` | `48` | Hours an unanswered room request holds its nights |
 | `cobble_room_amenities` | 13 amenities | Amenity keys and labels |
 | `cobble_contact_topics` | 5 topics | Contact topics (`sanitize_key`-safe keys → labels) |
@@ -48,6 +50,8 @@ All fields are registered post meta (REST-enabled, schema-sanitized) and drive t
 | --- | --- |
 | `cobble_reservation_requested( $request, $sent )` | After a table request (keys **and** `*_label` values) |
 | `cobble_room_booking_requested( $booking_id, $sent )` | After a room booking request |
+| `cobble_inquiry_requested( $subject, $body, $email, $location )` | After a private dining inquiry was accepted (emailed or kept). Plain text, not HTML-escaped: escape on output |
+| `cobble_contact_requested( $subject, $body, $email, $location )` | After a contact message was accepted. Same rules |
 | `cobbleandcandle_fs_loaded` | After the licensing SDK has started (not fired when licensing is off) |
 | `cobble_log( $entry )` | Every logged problem; hook error trackers here ([examples](troubleshooting.md#send-errors-to-sentry-or-slack)) |
 
