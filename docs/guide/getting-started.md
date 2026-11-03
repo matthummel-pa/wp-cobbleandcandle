@@ -16,7 +16,7 @@
 
 | Step | What you do |
 | --- | --- |
-| **Your place** | Name, one-line description, and what you run: restaurant, bar or tavern, rooms. |
+| **Your place** | Name, one-line description, what you run (restaurant, bar or tavern, rooms) and your timezone. Pick your city so "Open now" and booking times are right and follow daylight saving. |
 | **Look** | Pick a style (Lampwright, Ember & Arch, Ashlar & Iron, Daylight), brand line (“Tavern & kitchen”), year established, currency and 12/24-hour clock. |
 | **Content** | **Import the demo** (3 houses, 4 menus, events, 4 rooms, plus Tavern and Bed & Breakfast home pages) to see everything working, or **start with your own location**. |
 | **Pages & menus** | Creates Home, Menu, Reservations, Gallery and Our story, sets the front page, and fills the header and footer menus. Anything you already have is kept. |
