@@ -19,7 +19,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: zip-smoke-${{ github.ref }}
+  # github.workflow is the caller's name when the release workflow calls this one, so a standalone run and a called
+  # run on the same ref no longer share a group and cancel each other.
+  group: zip-smoke-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
