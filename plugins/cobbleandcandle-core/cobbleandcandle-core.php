@@ -35,6 +35,7 @@ require_once COBBLE_CORE_DIR . 'includes/migrate.php';
 require_once COBBLE_CORE_DIR . 'includes/post-types.php';
 require_once COBBLE_CORE_DIR . 'includes/blocks.php';
 require_once COBBLE_CORE_DIR . 'includes/providers.php';
+require_once COBBLE_CORE_DIR . 'includes/webhooks.php';
 require_once COBBLE_CORE_DIR . 'includes/fields.php';
 require_once COBBLE_CORE_DIR . 'includes/hours.php';
 require_once COBBLE_CORE_DIR . 'includes/locations.php';
@@ -74,6 +75,8 @@ register_deactivation_hook(
 		wp_clear_scheduled_hook( 'cobble_ical_sync' );
 		wp_unschedule_hook( 'cobble_ical_sync_room' );
 		wp_clear_scheduled_hook( 'cobble_prune_messages' );
+		// Queued webhook deliveries hold guest details; with the plugin off nothing would ever send or clear them.
+		cobble_webhook_clear_queue();
 		flush_rewrite_rules();
 	}
 );
