@@ -29,6 +29,8 @@ function cobble_settings_fields() {
 		'tripadvisor' => array( 'Tripadvisor', 'url', '' ),
 		'yelp'        => array( 'Yelp', 'url', '' ),
 		'google'      => array( __( 'Google Business Profile', 'cobbleandcandle-core' ), 'url', '' ),
+		'webhook_url' => array( __( 'Webhook address', 'cobbleandcandle-core' ), 'webhook', __( 'Optional. An https:// address (Zapier, Make, n8n, your CRM). We send it a signed message when a guest sends a table request, an inquiry, a message or a room booking request. Leave empty to turn off.', 'cobbleandcandle-core' ) ),
+		'webhook_secret' => array( __( 'Webhook secret', 'cobbleandcandle-core' ), 'secret', __( 'Used to sign each message so the receiver can check it came from this site. Made for you when you save an address. Keep it private.', 'cobbleandcandle-core' ) ),
 		'message_months' => array( __( 'Keep guest messages for (months)', 'cobbleandcandle-core' ), 'months', __( 'Messages older than this are deleted automatically, once a day. 0 keeps them forever. Bookings are never deleted.', 'cobbleandcandle-core' ) ),
 		'remove_data' => array( __( 'Remove data on uninstall', 'cobbleandcandle-core' ), 'checkbox', __( 'Delete all locations, menus, menu items, events, rooms, bookings, messages and gallery categories when this plugin is deleted. Leave unticked to keep your content.', 'cobbleandcandle-core' ) ),
 	);
@@ -81,8 +83,11 @@ function cobble_sanitize_settings( $input ) {
 			$out[ $key ] = '1' === $value ? '1' : '';
 		} elseif ( 'months' === $type ) {
 			$out[ $key ] = '' === $value ? '12' : (string) min( 120, absint( $value ) );
-		} elseif ( 'url' === $type ) {
-			$out[ $key ] = esc_url_raw( (string) $value );
+		} elseif ( 'url' === $type || 'webhook' === $type ) {
+			$url         = esc_url_raw( (string) $value );
+			$out[ $key ] = 'webhook' === $type ? cobble_webhook_check_address( $url, (string) $value ) : $url;
+		} elseif ( 'secret' === $type ) {
+			$out[ $key ] = sanitize_text_field( (string) $value );
 		} elseif ( 'currency' === $key ) {
 			$code        = strtoupper( preg_replace( '/[^A-Za-z]/', '', (string) $value ) );
 			$out[ $key ] = 3 === strlen( $code ) ? $code : '';
@@ -91,6 +96,9 @@ function cobble_sanitize_settings( $input ) {
 		} else {
 			$out[ $key ] = sanitize_text_field( (string) $value );
 		}
+	}
+	if ( '' !== $out['webhook_url'] && '' === $out['webhook_secret'] ) {
+		$out['webhook_secret'] = wp_generate_password( 32, false );
 	}
 	return $out;
 }
@@ -140,6 +148,7 @@ function cobble_render_settings_page() {
 		array( __( 'Brand', 'cobbleandcandle-core' ), __( 'How your name and mark appear across the site.', 'cobbleandcandle-core' ), array( 'logo_id', 'tagline', 'est' ) ),
 		array( __( 'Search & currency', 'cobbleandcandle-core' ), __( 'Shown to Google and other search engines.', 'cobbleandcandle-core' ), array( 'cuisine', 'price_range', 'currency' ) ),
 		array( __( 'Social profiles', 'cobbleandcandle-core' ), __( 'Linked in the footer and in your search listing.', 'cobbleandcandle-core' ), array( 'instagram', 'facebook', 'tiktok', 'x', 'youtube', 'tripadvisor', 'yelp', 'google' ) ),
+		array( __( 'Connections', 'cobbleandcandle-core' ), __( 'Send new requests to another system. Booking and ordering links are set on each location.', 'cobbleandcandle-core' ), array( 'webhook_url', 'webhook_secret' ) ),
 		array( __( 'Data & privacy', 'cobbleandcandle-core' ), '', array( 'message_months', 'remove_data' ) ),
 	);
 	?>
@@ -199,8 +208,12 @@ function cobble_render_setting_row( $key, $label, $type, $help ) {
 				<input type="checkbox" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" value="1" <?php checked( $value, '1' ); ?>>
 			<?php elseif ( 'months' === $type ) : ?>
 				<input type="number" min="0" max="120" step="1" class="small-text" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( cobble_setting( $key, '12' ) ); ?>">
+			<?php elseif ( 'secret' === $type ) : ?>
+				<?php // Hidden by default so it is not left on screen; the owner needs to read it once to paste it into the other system. autocomplete stops password managers filling in a login password. ?>
+				<input type="password" autocomplete="new-password" spellcheck="false" class="regular-text" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>">
+				<button type="button" class="button cobble-secret-toggle" aria-controls="<?php echo esc_attr( $id ); ?>" aria-pressed="false"><?php esc_html_e( 'Show', 'cobbleandcandle-core' ); ?><span class="screen-reader-text"> <?php esc_html_e( 'secret', 'cobbleandcandle-core' ); ?></span></button>
 			<?php else : ?>
-				<input type="<?php echo 'url' === $type ? 'url' : 'text'; ?>" class="regular-text" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>">
+				<input type="<?php echo in_array( $type, array( 'url', 'webhook' ), true ) ? 'url' : 'text'; ?>" class="regular-text" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>">
 			<?php endif; ?>
 			<?php if ( '' !== $help ) : ?>
 				<p class="description"><?php echo esc_html( $help ); ?></p>

@@ -88,6 +88,18 @@ function cobble_handle_contact() {
 	);
 	$sent    = wp_mail( $to, $subject, $body, array( 'Reply-To: ' . cobble_mail_name( $name ) . ' <' . $email . '>' ) );
 	$stored  = cobble_store_message( 'contact', $subject, $body, $email, $location, $sent );
+	if ( $sent || $stored ) {
+		/**
+		 * Fires after a contact message was accepted (emailed or kept). The values are sanitized plain text,
+		 * not HTML-escaped: escape them on output.
+		 *
+		 * @param string $subject  Subject.
+		 * @param string $body     Plain-text body.
+		 * @param string $email    Sender email.
+		 * @param int    $location House ID, or 0.
+		 */
+		do_action( 'cobble_contact_requested', $subject, $body, $email, (int) $location );
+	}
 
 	$done( $sent || $stored ? 'sent' : 'error' );
 }

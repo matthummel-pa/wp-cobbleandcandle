@@ -2,7 +2,7 @@
 /**
  * Uninstall Cobble & Candle Core.
  *
- * Always removes temporary data (rate-limit counters). Content (locations, menu items, events, rooms, bookings, messages,
+ * Always removes temporary data (rate-limit counters, queued webhook deliveries). Content (locations, menu items, events, rooms, bookings, messages,
  * menus, sections, gallery categories) and the Restaurant settings are deleted only if "Remove data
  * on uninstall" was ticked in Settings → Restaurant. Runs for every site on multisite.
  *
@@ -56,16 +56,25 @@ function cobble_uninstall_site() {
 	wp_unschedule_hook( 'cobble_ical_sync_room' );
 	delete_option( 'cobble_log' ); // Event log: temporary diagnostics.
 	wp_clear_scheduled_hook( 'cobble_prune_messages' );
+	wp_unschedule_hook( 'cobble_send_webhook' ); // Pending deliveries carry guest details inside the cron option.
+	delete_option( 'cobble_webhook_last' );
 	delete_option( 'cobble_mail_failures' );
 	delete_option( 'cobble_db_version' );
 	delete_option( 'cobble_migrating' );
 	delete_option( 'cobble_flush_rewrites' );
-	// Rate-limit counters (transients named cobble_rl_*). They expire on their own; removed here for tidiness.
-	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( '_transient_cobble_rl_' ) . '%', $wpdb->esc_like( '_transient_timeout_cobble_rl_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- one-off cleanup on uninstall; no API deletes transients by prefix.
+	// Rate-limit counters (transients named cobble_rl_*) and queued webhook payloads (cobble_wh_*, which hold guest
+	// details). They expire on their own; removed here so nothing outlives the plugin.
+	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( '_transient_cobble_rl_' ) . '%', $wpdb->esc_like( '_transient_timeout_cobble_rl_' ) . '%', $wpdb->esc_like( '_transient_cobble_wh_' ) . '%', $wpdb->esc_like( '_transient_timeout_cobble_wh_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- one-off cleanup on uninstall; no API deletes transients by prefix.
 }
 
 if ( is_multisite() ) {
-	foreach ( get_sites( array( 'fields' => 'ids' ) ) as $cobble_site ) {
+	$cobble_sites = get_sites(
+		array(
+			'fields' => 'ids',
+			'number' => 0, // 0 = every site; the default stops at 100.
+		)
+	);
+	foreach ( $cobble_sites as $cobble_site ) {
 		switch_to_blog( $cobble_site );
 		cobble_uninstall_site();
 		restore_current_blog();

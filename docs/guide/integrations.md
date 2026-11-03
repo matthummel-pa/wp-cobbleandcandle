@@ -54,5 +54,5 @@ Anything not on this list still works as a plain link.
 ## For developers
 
 - `cobble_providers` filter: add, remove or rename a service. Each has a label, its kinds and the hosts that identify it.
-- `cobble_reservation_requested` action: send native table requests to a CRM or booking system.
+- `cobble_reservation_requested` action: send native table requests to a CRM or booking system. To pass requests on without code, use a [webhook](webhooks.md).
 - `cobble_provider_for_url( $url )` returns the service for a link. `cobble_order_links( $location_id )` returns a house's ordering links.

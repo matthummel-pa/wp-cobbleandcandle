@@ -1,7 +1,16 @@
 /**
- * Cobble & Candle Core: logo picker on Settings → Restaurant (WordPress media library).
+ * Cobble & Candle Core on Settings → Restaurant: the logo picker (WordPress media library) and the
+ * show/hide button for secret fields.
  */
 ( function ( $ ) {
+	$( '.cobble-secret-toggle' ).on( 'click', function () {
+		const button = $( this );
+		const input = $( '#' + button.attr( 'aria-controls' ) );
+		const reveal = 'password' === input.attr( 'type' );
+		input.attr( 'type', reveal ? 'text' : 'password' );
+		button.attr( 'aria-pressed', reveal ? 'true' : 'false' );
+	} );
+
 	$( '.cobble-image-field' ).each( function () {
 		const field = $( this );
 		const input = field.find( 'input[type=hidden]' );

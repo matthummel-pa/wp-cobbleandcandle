@@ -193,10 +193,11 @@ function cobble_handle_reservation() {
 	 *
 	 * @param array<string, mixed> $request Sanitized request. `seating`/`occasion` are stable keys; `*_label` the shown text.
 	 * @param bool                 $sent    Whether wp_mail() succeeded.
+	 * @param bool                 $stored  Whether the request was kept under Messages. When both are false the guest is shown an error.
 	 */
 	$seating_label  = $choices['seating'][ $seating ];
 	$occasion_label = $choices['occasions'][ $occasion ];
-	do_action( 'cobble_reservation_requested', compact( 'location', 'date', 'time', 'party', 'seating', 'occasion', 'seating_label', 'occasion_label', 'name', 'phone', 'email', 'requests', 'news' ), $sent );
+	do_action( 'cobble_reservation_requested', compact( 'location', 'date', 'time', 'party', 'seating', 'occasion', 'seating_label', 'occasion_label', 'name', 'phone', 'email', 'requests', 'news' ), $sent, (bool) $stored );
 
 	$done( $sent || $stored ? 'sent' : 'error' );
 }
