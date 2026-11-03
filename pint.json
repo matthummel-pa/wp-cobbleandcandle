@@ -1,4 +1,4 @@
 {
   "preset": "laravel",
-  "exclude": ["plugins", "docs"]
+  "exclude": ["plugins", "docs", ".github"]
 }
