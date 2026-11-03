@@ -4,6 +4,9 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+### Added
+- **Pick your timezone in setup.** The first setup step ("Your place") now has a Timezone dropdown. "Open now" and booking times follow it, including daylight saving, and Status → Timezone stays on "Check" until a city is set. Leaving the dropdown on "Select a city" keeps whatever is already saved.
+
 ## [1.1.0] — 2026-11-03
 
 ### Added

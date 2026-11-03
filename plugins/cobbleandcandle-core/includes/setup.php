@@ -309,6 +309,12 @@ function cobble_setup_save() {
 		$kinds = isset( $_POST['cobble_kinds'] ) ? array_map( 'sanitize_key', (array) wp_unslash( $_POST['cobble_kinds'] ) ) : array();
 		$kinds = array_values( array_intersect( $kinds, array( 'restaurant', 'bar', 'rooms' ) ) );
 		cobble_setup_update( array( 'kinds' => $kinds ? $kinds : array( 'restaurant' ) ) );
+		// "Open now" and booking times follow this timezone. Only a real city is saved, so leaving the
+		// dropdown on "Select a city" never overwrites a timezone the owner already set.
+		$timezone = isset( $_POST['cobble_timezone'] ) ? sanitize_text_field( wp_unslash( $_POST['cobble_timezone'] ) ) : '';
+		if ( '' !== $timezone && in_array( $timezone, timezone_identifiers_list(), true ) ) {
+			update_option( 'timezone_string', $timezone );
+		}
 	} elseif ( 'look' === $step ) {
 		$brand = get_option( 'cobbleandcandle_brand', array() );
 		$brand = is_array( $brand ) ? $brand : array();
@@ -515,6 +521,11 @@ function cobble_render_setup_page() {
 						<label style="display:block;margin:4px 0"><input type="checkbox" name="cobble_kinds[]" value="<?php echo esc_attr( $kind ); ?>" <?php checked( in_array( $kind, $state['kinds'], true ) ); ?>> <?php echo esc_html( $label ); ?></label>
 					<?php endforeach; ?>
 					</fieldset></td></tr>
+				<tr><th scope="row"><label for="cobble-timezone"><?php esc_html_e( 'Timezone', 'cobbleandcandle-core' ); ?></label></th>
+					<td><select id="cobble-timezone" name="cobble_timezone">
+						<?php echo wp_timezone_choice( (string) get_option( 'timezone_string' ), get_user_locale() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_timezone_choice() escapes its own option markup. ?>
+					</select>
+					<p class="description"><?php esc_html_e( 'Pick the city your place is in, so “Open now” and booking times are right and follow daylight saving.', 'cobbleandcandle-core' ); ?></p></td></tr>
 			</table>
 			<?php cobble_setup_form_close( 'place' ); ?>
 
