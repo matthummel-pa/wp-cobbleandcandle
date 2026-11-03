@@ -5,6 +5,24 @@ use Roots\Acorn\Application;
 
 /*
 |--------------------------------------------------------------------------
+| Install preflight
+|--------------------------------------------------------------------------
+|
+| Check PHP, the required extensions and the vendor folder before anything
+| below loads. On a host that cannot run the theme this explains why in
+| wp-admin and stops here, instead of a fatal error that takes the site down.
+| preflight.php stays parseable by old PHP on purpose; keep it that way.
+|
+*/
+
+require_once __DIR__.'/preflight.php';
+
+if (! cobbleandcandle_preflight()) {
+    return;
+}
+
+/*
+|--------------------------------------------------------------------------
 | Register The Auto Loader
 |--------------------------------------------------------------------------
 |
@@ -14,11 +32,7 @@ use Roots\Acorn\Application;
 |
 */
 
-if (! file_exists($composer = __DIR__.'/vendor/autoload.php')) {
-    wp_die(wp_kses(__('Error locating autoloader. Please run <code>composer install</code>.', 'cobbleandcandle'), ['code' => []]));
-}
-
-require $composer;
+require __DIR__.'/vendor/autoload.php';
 
 /*
 |--------------------------------------------------------------------------
