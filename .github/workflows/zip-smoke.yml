@@ -5,17 +5,23 @@
 # Matrix: PHP 8.3 and 8.4, WordPress 6.6 (the theme's minimum) and the latest release.
 # What fails the job: a non-200 page, an error message in a page, a missing theme asset or font, a failed admin
 # login, or PHP fatals, warnings or notices in debug.log. PHP deprecations are reported as a warning only.
+#
+# A second job group (preflight) breaks the install on purpose and checks the preflight explains it.
+# The release workflow calls this one (workflow_call) and ships the "theme-zip" artifact it built and tested.
 name: Zip smoke test
 
 on:
   pull_request:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: zip-smoke-${{ github.ref }}
+  # github.workflow is the caller's name when the release workflow calls this one, so a standalone run and a called
+  # run on the same ref no longer share a group and cancel each other.
+  group: zip-smoke-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:

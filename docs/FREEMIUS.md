@@ -28,7 +28,7 @@ The SDK is GPL-3.0-only and the theme is GPL-2.0-or-later. Many GPL-2.0-or-later
 
 1. Bump `Version:` in `style.css` and `readme.txt` (Stable tag), move the Unreleased notes in `CHANGELOG.md` under the new version.
 2. Merge to `main`, then tag: `git tag v1.0.1 && git push origin v1.0.1`.
-3. The workflow refuses a tag that does not match `style.css`. It builds, attaches `cobbleandcandle.zip` to the GitHub Release, and uploads it to Freemius.
+3. The workflow refuses a tag that does not match `style.css`. It then builds the zip and runs the smoke tests on it (install into clean WordPress sites on PHP 8.3 and 8.4, plus installs broken on purpose to check the preflight). Only if every smoke job passes does it attach that same tested `cobbleandcandle.zip` to the GitHub Release and upload it to Freemius. If a smoke job fails, nothing is published: fix it, delete the tag (`git push origin :refs/tags/v1.0.1`, `git tag -d v1.0.1`), and tag again. To rehearse without publishing, run **Actions → Release → Run workflow** on `main`: it runs the same gate and stops before the GitHub Release and the Freemius upload.
 4. In Freemius, **Deployment**: the new version is *pending*. Test it by installing the zip on staging, then set its release mode to **Released** (or **Beta**). Customers see updates only after that.
 
 ## Checks before the first paid sale
