@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks for a host like the one that answered "413 Request Entity Too Large": nginx with its default 1 MB request
-# limit, PHP-FPM, no .htaccess. Called from .github/workflows/zip-smoke.yml (job nginx-host).
+# limit and no .htaccess, with PHP behind it. Called from .github/workflows/zip-smoke.yml (job nginx-host).
 #
 #   nginx-host-test.sh refuse   The theme zip is refused by the web server before WordPress sees it, while a small body
 #                               still passes, so the limit really is in force and the checks after it prove something.
