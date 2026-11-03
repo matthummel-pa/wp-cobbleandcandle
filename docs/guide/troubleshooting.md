@@ -14,6 +14,7 @@
 | Blank page or “There has been a critical error” | PHP below 8.3, or a plugin conflict | Check the Status page and the error log below; temporarily deactivate other plugins. |
 | “Cobble & Candle cannot start on this site” in wp-admin, or “was not activated” after you activate | The host runs PHP below 8.3, has a required PHP extension turned off, or the theme was installed from a GitHub “Source code” zip | Do what the message says: ask the host for PHP 8.3 or newer or to enable the listed extensions (json, mbstring, ctype, filter, tokenizer), or install the theme zip from your purchase. |
 | A [webhook](webhooks.md) delivery never arrives | The address was not saved (an error showed), WP-Cron is off, or the receiver did not answer with a success code | Check **Settings → Restaurant → Connections** still shows the address. Look for “Webhook” lines on the Status page. If the receiver rejects the signature, check it uses the raw request body. |
+| Uploading the theme says **413 Request Entity Too Large** | The host’s web server refuses uploads over about 1 MB before WordPress sees them | Install through File Manager or SFTP instead: [steps below](#install-when-the-host-refuses-the-upload). |
 | A page looks unstyled after an update | Old cached CSS | Purge the cache; hard-refresh the browser. |
 | Dish fields missing | Old version | Update Cobble & Candle Core; dishes edit in the block editor with a *Price & details* panel. |
 
@@ -59,6 +60,26 @@ add_action( 'cobble_log', function ( array $entry ) {
 ```
 
 Each `$entry` has `time`, `level` (`error`, `warning`, `info`), `source` (`mail`, `ical`, `import`…), `message` and a small `context` array (IDs, HTTP codes). Never personal data.
+
+## Install when the host refuses the upload
+
+**413 Request Entity Too Large** means the host’s web server (usually nginx) is refusing the file before WordPress or PHP sees it. Its default limit is 1 MB and the theme zip is about 7 MB. No PHP setting and no `.htaccess` file can change that, and some hosts do not let you change it at all, so install by extracting the zip on the server instead.
+
+**File Manager (for example Hostinger’s hPanel)**
+
+1. Open your host’s File Manager and go to your site’s `wp-content/themes` folder.
+2. Upload `cobbleandcandle.zip` there.
+3. Extract it there. You should end up with `wp-content/themes/cobbleandcandle/style.css`. Then delete the zip.
+4. In WordPress, go to **Appearance → Themes** and activate **Cobble & Candle**.
+5. Click **Install & activate Cobble & Candle Core** in the notice, as in [Getting started](getting-started.md). That button installs the copy bundled inside the theme from the server, so the upload limit does not affect it.
+
+**SFTP.** Upload the zip, then extract it with the File Manager or over SSH. You can upload the unzipped folder instead, but the theme has about 5,000 small files, so it is slow. Use binary mode: FTP in text (ASCII) mode silently corrupts a zip. Each release has a `cobbleandcandle.zip.sha256` file so you can check the upload arrived intact (`sha256sum -c cobbleandcandle.zip.sha256`).
+
+**SSH.** `wp theme install /path/to/cobbleandcandle.zip --activate`.
+
+Once the theme is installed, updates are not affected: WordPress downloads them itself, server to server.
+
+**Developers:** to measure a host’s real limit without uploading anything, run `python3 scripts/probe-upload-limit.py yourdomain.com`. It sends only request headers and reports where the web server starts answering 413.
 
 ## Still stuck?
 

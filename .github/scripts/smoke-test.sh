@@ -72,8 +72,17 @@ for asset in "${assets[@]}"; do
   url="$asset"
   [[ "$url" == //* ]] && url="http:$url"
   [[ "$url" == /* ]] && url="$BASE$url"
-  code="$(curl -s --max-time 60 -o "$work/asset" -w '%{http_code}' "$url")"
+  res="$(curl -s --max-time 60 -o "$work/asset" -w '%{http_code} %{content_type}' "$url")"
+  code="${res%% *}"; ctype="${res#* }"
   if [[ "$code" == 200 ]]; then pass "asset ${asset##*/}"; else fail "asset $url: HTTP $code"; continue; fi
+  # A real web server decides the Content-Type from its own mime list (a browser refuses a stylesheet or module sent as
+  # text/plain). Checked only where CHECK_MIME=1, on the nginx job, because PHP's built-in server is not a real host.
+  if [[ "${CHECK_MIME:-}" == 1 ]]; then
+    case "$url" in
+      *.css*) [[ "$ctype" == text/css* ]] || fail "asset ${asset##*/}: Content-Type is '$ctype', expected text/css" ;;
+      *.js*) [[ "$ctype" == *javascript* ]] || fail "asset ${asset##*/}: Content-Type is '$ctype', expected JavaScript" ;;
+    esac
+  fi
 
   [[ "$url" == *.css* ]] || continue
   css_dir="${url%%\?*}"; css_dir="${css_dir%/*}/"
@@ -85,8 +94,12 @@ for asset in "${assets[@]}"; do
       *) font="$css_dir${ref#./}" ;;
     esac
     fonts_seen=$((fonts_seen + 1))
-    fcode="$(curl -s --max-time 60 -o /dev/null -w '%{http_code}' "$font")"
+    fres="$(curl -s --max-time 60 -o /dev/null -w '%{http_code} %{content_type}' "$font")"
+    fcode="${fres%% *}"; fctype="${fres#* }"
     if [[ "$fcode" == 200 ]]; then pass "font ${font##*/}"; else fail "font $font: HTTP $fcode"; fi
+    if [[ "${CHECK_MIME:-}" == 1 && "$fcode" == 200 && "$fctype" != *woff2* ]]; then
+      fail "font ${font##*/}: Content-Type is '$fctype', expected font/woff2"
+    fi
   done < <(grep -oE 'url\([^)]*\.woff2[^)]*\)' "$work/asset" | sed -E "s/^url\(['\"]?//; s/['\"]?\)\$//" | sort -u | head -12)
 done
 [[ "$fonts_seen" -gt 0 ]] || echo "::warning::no .woff2 references found in the theme CSS, so fonts were not checked"

@@ -20,7 +20,7 @@ The build spec is `docs/mockups/HANDOFF.md` (static mockups in `docs/mockups/`).
 
 ## Deploy
 
-Merging to `main` runs `.github/workflows/deploy-theme.yml`: Composer (no dev) + `npm run build`, then the GitHub Release `theme-latest` gets `cobbleandcandle.zip`. Install that zip on the site and purge the cache. `docs/`, `.claude/`, and other dev files are left out of the zip.
+Merging to `main` runs `.github/workflows/deploy-theme.yml`: Composer (no dev) + `npm run build`, then the GitHub Release `theme-latest` gets `cobbleandcandle.zip`. Install that zip on the site and purge the cache. `docs/`, `.claude/`, and other dev files are left out of the zip. If the host answers the upload with `413` (the demo site's nginx refuses bodies over about 1 MB; measure with `scripts/probe-upload-limit.py`), upload the zip with File Manager or SFTP and extract it in `wp-content/themes/` instead (docs/guide/troubleshooting.md).
 
 ## Gotchas
 
