@@ -84,3 +84,8 @@ wp cobbleandcandle seed --update   # refresh existing demo posts
 ## Build and release
 
 See [CONTRIBUTING.md](../../CONTRIBUTING.md).
+
+**The theme and the Core plugin update separately.** Freemius updates the theme; the plugin stays as it was until an admin replaces it. Two rules keep that safe:
+
+- `CORE_MIN_VERSION` in `app/admin.php` is the oldest plugin the theme works with. While the active plugin is older, wp-admin shows an update notice whose button installs the copy bundled in the theme. The pack step refuses a zip whose bundled plugin is older than `CORE_MIN_VERSION`.
+- Raise `CORE_MIN_VERSION` and bump `COBBLE_CORE_VERSION` in the plugin together whenever theme code starts to need something a released plugin lacks. Guard any call to a newer plugin function with `function_exists()` as well, so an old plugin degrades instead of failing the page.
