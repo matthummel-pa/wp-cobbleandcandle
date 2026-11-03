@@ -253,3 +253,100 @@ jobs:
             ${{ runner.temp }}/server.log
           if-no-files-found: ignore
           retention-days: 7
+
+  # The day a customer updates the theme, the Core plugin is still the old one (Freemius updates the theme only).
+  # Install the NEW theme zip with the REAL old plugin (the copy bundled in the v1.0.1 release), check pages still
+  # render, check the admin is told to update, and use the notice's own button to do it (.github/scripts/old-core-test.sh).
+  old-core:
+    name: Old Core plugin (from v1.0.1)
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wp
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    env:
+      WP_PATH: ${{ github.workspace }}/wp
+      BASE: http://127.0.0.1:8080
+      ADMIN_USER: admin
+      ADMIN_PASS: smoke-test-pass
+      PAGE_SLUG: reserve-test
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: theme-zip
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, mysqli, curl, zip, intl, gd, dom, xml, fileinfo
+          coverage: none
+          tools: wp-cli
+
+      - name: Install WordPress
+        run: |
+          wp core download --path="$WP_PATH" --version=latest --force
+          wp config create --path="$WP_PATH" --dbname=wp --dbuser=root --dbpass=root --dbhost=127.0.0.1 --skip-check --extra-php <<'PHP'
+          define( 'WP_DEBUG', true );
+          define( 'WP_DEBUG_LOG', true );
+          define( 'WP_DEBUG_DISPLAY', false );
+          define( 'DISABLE_WP_CRON', true );
+          PHP
+          wp core install --path="$WP_PATH" --url="$BASE" --title="Old Core" \
+            --admin_user="$ADMIN_USER" --admin_password="$ADMIN_PASS" --admin_email=smoke@example.com --skip-email
+          wp rewrite structure '/%postname%/' --path="$WP_PATH"
+
+      - name: Install the new theme from the zip
+        run: wp theme install "$THEME_SLUG.zip" --activate --path="$WP_PATH"
+
+      - name: Install the OLD Core plugin, the copy customers had with v1.0.1
+        run: |
+          gh release download v1.0.1 --repo "$GITHUB_REPOSITORY" --pattern "$THEME_SLUG.zip" --dir old
+          unzip -p "old/$THEME_SLUG.zip" "$THEME_SLUG/plugins/cobbleandcandle-core.zip" > old-core.zip
+          wp plugin install old-core.zip --activate --path="$WP_PATH"
+          wp rewrite flush --path="$WP_PATH"
+
+      - name: Demo content, every location in OpenTable mode, and a page with the Reservations block
+        run: |
+          wp cobbleandcandle seed --path="$WP_PATH"
+          for id in $(wp post list --post_type=cobble_location --field=ID --path="$WP_PATH"); do
+            wp post meta update "$id" cobble_booking_mode opentable --path="$WP_PATH"
+            wp post meta update "$id" cobble_booking_url https://www.opentable.com/r/example --path="$WP_PATH"
+          done
+          wp post create --post_type=page --post_status=publish --post_title="Reserve" --post_name="$PAGE_SLUG" \
+            --post_content='<!-- wp:cobbleandcandle/reservations /-->' --path="$WP_PATH"
+
+      - name: Start the site
+        run: |
+          PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8080 -t "$WP_PATH" "$GITHUB_WORKSPACE/.github/scripts/smoke-router.php" > "$RUNNER_TEMP/server.log" 2>&1 &
+          curl --retry 20 --retry-delay 1 --retry-connrefused -sS -o /dev/null "$BASE/"
+
+      - name: Old Core test
+        run: bash .github/scripts/old-core-test.sh
+
+      - name: Keep the logs when it fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: old-core-logs
+          path: |
+            ${{ env.WP_PATH }}/wp-content/debug.log
+            ${{ runner.temp }}/server.log
+          if-no-files-found: ignore
+          retention-days: 7
