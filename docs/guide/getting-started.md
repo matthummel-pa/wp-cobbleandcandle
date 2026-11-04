@@ -22,7 +22,7 @@
 | **Pages & menus** | One click. A short summary says what will happen (which pages are created, which are already there, which menu links are added), and **Create pages and menus** does it. Pages you already have are never changed, and menus only gain the links they are missing. To change anything first, open **Customize pages and menus**: tick which pages to create (Home, Menu, Reservations, Gallery, Our story, Contact, Private dining, and a Tavern or Bed & Breakfast page), choose the sections of each new page and type your own heading, intro and text, create the pages as drafts to read first, and see what each menu will get. Afterwards a summary lists what was created, kept and added, with links to edit each page. |
 | **Blocks** | Choose which of the theme's blocks show in the editor's block picker, one group at a time. Optional; see [Blocks](blocks.md). |
 | **Connect services** | Optional. Paste your Eventbrite token to bring in your events, or jump to Locations to paste booking and ordering links. |
-| **Done** | Links to the next steps below. |
+| **Done** | A live checklist of what is finished and what is still to do, with a **Fix this** link for each item. It is worked out from your site as it is now, so it stays right when you change something elsewhere. It is split into what is needed before you go live (name and description, timezone, a location with opening hours, a menu, your pages and header menu, clean links, and a clean health check) and what is worth doing (logo, a way to book or call, cuisine and price range, a social profile, https). |
 
 Each step saves on its own; you can stop and come back. Re-running it never duplicates pages or menu links.
 

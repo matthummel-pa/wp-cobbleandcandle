@@ -4,6 +4,9 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+### Added
+- **A live setup checklist on the Done tab.** It shows what is finished and what is still to do, worked out from the site as it is now (so it stays right when something is changed elsewhere), with a **Fix this** link on every open item and a progress bar. Needed before going live: name and description, timezone, a location, opening hours for every location, a menu, rooms (when you run them), a front page with Menu and Reservations pages, a header menu, clean links, and a health check with no problems. Worth doing: logo, a way to book or call at every location, cuisine and price range, a social profile, https. The heading reads "Almost open" until everything needed is done, then "You’re open".
+
 ## [1.2.0] — 2026-11-04
 
 Theme Settings is rebuilt as one guided page, setup installs itself, and events can come in from Eventbrite.
