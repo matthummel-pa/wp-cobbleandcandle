@@ -4,6 +4,9 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+### Added
+- **Back up, move or reset the Theme Settings.** At the bottom of the Brand tab: download your settings as a `.json` file, load it on another site (you tick which parts to apply), or reset the theme’s own settings to their defaults (a box must be ticked first). The file holds the place (name, description, timezone, what you run), the brand fields, the style and clock, and the block picker. It never holds content, images, the webhook address or secret, service tokens or the “remove data on uninstall” switch, and a file cannot change them, so a file from someone else cannot send your guests’ details to a new address. Files over 100 KB, from another version, or not made by this theme are refused with nothing changed. Other features can add their own part with the `cobble_backup_sections` filter.
+
 ## [1.2.0] — 2026-11-04
 
 Theme Settings is rebuilt as one guided page, setup installs itself, and events can come in from Eventbrite.

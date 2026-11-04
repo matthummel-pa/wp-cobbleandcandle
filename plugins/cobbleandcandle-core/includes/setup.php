@@ -552,6 +552,7 @@ function cobble_render_setup_page() {
 			</table>
 			<?php cobble_render_brand_fields(); ?>
 			<?php cobble_setup_form_close( 'brand' ); ?>
+			<?php cobble_render_backup_section(); ?>
 
 		<?php elseif ( 'look' === $step ) : ?>
 			<h2><?php esc_html_e( 'Choose your look', 'cobbleandcandle-core' ); ?></h2>
