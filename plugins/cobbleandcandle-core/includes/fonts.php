@@ -479,7 +479,8 @@ function cobble_font_roles() {
 		'display_weight' => 0,
 	);
 	foreach ( array( 'display', 'sans' ) as $role ) {
-		$slug           = is_scalar( $saved[ $role ] ?? '' ) ? (string) $saved[ $role ] : '';
+		$value          = $saved[ $role ] ?? '';
+		$slug           = is_scalar( $value ) ? (string) $value : '';
 		$roles[ $role ] = isset( $installed[ $slug ] ) ? $slug : '';
 	}
 	if ( '' !== $roles['display'] ) {
