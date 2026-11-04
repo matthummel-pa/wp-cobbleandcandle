@@ -291,7 +291,7 @@ function cobble_render_blocks_tab() {
 	</form>
 	<p class="cobble-actions">
 		<a class="button" href="<?php echo esc_url( cobble_setup_url( 'pages' ) ); ?>"><?php esc_html_e( 'Back', 'cobbleandcandle-core' ); ?></a>
-		<a class="button" href="<?php echo esc_url( cobble_setup_url( 'done' ) ); ?>"><?php esc_html_e( 'Continue', 'cobbleandcandle-core' ); ?></a>
+		<a class="button" href="<?php echo esc_url( cobble_setup_url( 'connect' ) ); ?>"><?php esc_html_e( 'Continue', 'cobbleandcandle-core' ); ?></a>
 	</p>
 	<?php
 }

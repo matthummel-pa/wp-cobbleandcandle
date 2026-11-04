@@ -32,6 +32,7 @@ function cobble_setup_steps() {
 		'content' => __( 'Content', 'cobbleandcandle-core' ),
 		'pages'   => __( 'Pages & menus', 'cobbleandcandle-core' ),
 		'blocks'  => __( 'Blocks', 'cobbleandcandle-core' ),
+		'connect' => __( 'Connect services', 'cobbleandcandle-core' ),
 		'done'    => __( 'Done', 'cobbleandcandle-core' ),
 	);
 }
@@ -86,7 +87,7 @@ function cobble_setup_notice() {
 	printf(
 		'<div class="notice notice-info"><p><strong>%1$s</strong> %2$s</p><p><a class="button button-primary" href="%3$s">%4$s</a> <a class="button-link" href="%5$s">%6$s</a></p></div>',
 		esc_html__( 'Welcome to Cobble & Candle.', 'cobbleandcandle-core' ),
-		esc_html__( 'A few short steps set up your brand, your first location, your pages and menus. You can stop at any point.', 'cobbleandcandle-core' ),
+		esc_html__( 'A few short steps set up your brand, your first location, your pages and menus, and link the services you use. You can stop at any point.', 'cobbleandcandle-core' ),
 		esc_url( cobble_setup_url() ),
 		esc_html__( 'Start setup', 'cobbleandcandle-core' ),
 		esc_url( $skip ),
@@ -614,6 +615,9 @@ function cobble_render_setup_page() {
 
 		<?php elseif ( 'blocks' === $step ) : ?>
 			<?php cobble_render_blocks_tab(); ?>
+
+		<?php elseif ( 'connect' === $step ) : ?>
+			<?php cobble_render_connections_panel(); ?>
 
 		<?php else : ?>
 			<h2><?php esc_html_e( 'You’re open', 'cobbleandcandle-core' ); ?></h2>
