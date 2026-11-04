@@ -101,11 +101,15 @@ add_action('wp_enqueue_scripts', function () {
  * Preload the active style's display font; print Vite dev-server tags while developing.
  */
 add_action('wp_head', function () {
-    $font = directions()[direction()]['font'];
-    printf(
-        '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>'."\n",
-        esc_url(Vite::asset('resources/fonts/'.$font))
-    );
+    // The Core plugin skips this when the owner has chosen their own headline font (Theme Settings → Fonts),
+    // so the browser does not fetch a font the page no longer uses.
+    if (! apply_filters('cobbleandcandle/skip_font_preload', false)) {
+        $font = directions()[direction()]['font'];
+        printf(
+            '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>'."\n",
+            esc_url(Vite::asset('resources/fonts/'.$font))
+        );
+    }
     if (Vite::isRunningHot()) {
         echo Vite::withEntryPoints(['resources/css/app.css', 'resources/js/app.js'])->toHtml(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Vite dev-server tags (local only).
     }
