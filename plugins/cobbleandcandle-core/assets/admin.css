@@ -218,3 +218,20 @@
 @media (prefers-reduced-motion: reduce) {
 	.cobble-admin-page *, .cobble-admin-content * { transition: none !important; }
 }
+
+/* Phone width: the Pages and Fonts tables have three or four columns, which leaves the names a sliver. Below 600px each row
+   becomes a small stack instead. */
+@media (max-width: 600px) {
+	.cobble-admin-page .cobble-pages-table thead,
+	.cobble-admin-page .cobble-fonts-table thead { display: none; }
+	.cobble-admin-page .cobble-pages-table,
+	.cobble-admin-page .cobble-pages-table tbody,
+	.cobble-admin-page .cobble-fonts-table,
+	.cobble-admin-page .cobble-fonts-table tbody { display: block; }
+	.cobble-admin-page .cobble-pages-table tr { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 4px 10px; padding: 12px; }
+	.cobble-admin-page .cobble-pages-table td { display: block; width: auto; padding: 0; border: 0; }
+	.cobble-admin-page .cobble-pages-table td:nth-child(3) { grid-column: 2; font-size: 12px; color: #50575e; }
+	.cobble-admin-page .cobble-fonts-table tr { display: block; padding: 12px; }
+	.cobble-admin-page .cobble-fonts-table td { display: block; width: auto; padding: 2px 0; border: 0; }
+	.cobble-admin-page .cobble-fonts-table td:last-child { margin-top: 6px; }
+}

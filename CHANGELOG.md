@@ -4,6 +4,12 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+### Added
+- **Google Fonts, served from your own site.** A new **Fonts** tab in Theme Settings lets the owner search the Google Fonts library (the same list WordPress's Site Editor offers), add a font with the styles they want, and choose it for headings and for text, with a heading weight. The site downloads the files once into its uploads folder (only from Google's font file server, only real WOFF2 files, all-or-nothing), so **visitors never contact Google**. The choice is applied through the theme's own font variables, so every block, template and the page editor follow it; the theme's own headline preload is skipped when it would be unused, and the chosen fonts are preloaded instead. The tab shows how much the fonts add to each page against the 120 KB aim and marks fonts that are over 100 KB on their own. Up to six fonts of up to six styles; remove one and its files go; **Go back to the theme's fonts** undoes it all. Uninstalling with "Remove data" ticked deletes them.
+
+### Fixed
+- **Phone widths.** The header name now wraps onto a second line instead of running into the menu button when a wide font is used (a long name in a wide, capitalised font could overlap it on a phone). In Theme Settings, the Pages and Fonts tables stack into rows on small screens instead of squeezing the page names into a sliver.
+
 ## [1.2.0] — 2026-11-04
 
 Theme Settings is rebuilt as one guided page, setup installs itself, and events can come in from Eventbrite.
