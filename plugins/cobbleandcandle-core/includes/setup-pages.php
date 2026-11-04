@@ -462,10 +462,84 @@ function cobble_setup_pages_apply( array $args ) {
 function cobble_render_pages_step( array $state ) {
 	$kinds = $state['kinds'];
 	$fresh = ( (int) wp_count_posts( 'page' )->publish + (int) wp_count_posts( 'post' )->publish ) <= 2; // Only WordPress's sample page and post.
+
+	// What one click does: exactly what the ticked boxes under "Customize" say, so the two can never disagree.
+	$create     = array();
+	$have       = array();
+	$home_new   = false;
+	foreach ( cobble_setup_pages() as $key => $page ) {
+		if ( 0 === cobble_setup_page_state( $page[1] )['id'] ) {
+			if ( cobble_setup_page_suggested( $key, $kinds ) ) {
+				$create[] = $page[0];
+				$home_new = $home_new || 'home' === $key;
+			}
+		} else {
+			$have[] = $page[0];
+		}
+	}
+	$menus_add = array_values( array_map( static fn( $menu ) => $menu['name'], array_filter( cobble_setup_menu_preview( $kinds ), static fn( $menu ) => (bool) $menu['add'] ) ) );
+	$has_front = 'page' === get_option( 'show_on_front' ) && get_option( 'page_on_front' );
+	$plain     = '' === (string) get_option( 'permalink_structure' );
+	$nothing   = ! $create && ! $menus_add && ! ( $plain && $fresh );
 	?>
 	<h2><?php esc_html_e( 'Pages & menus', 'cobbleandcandle-core' ); ?></h2>
-	<p><?php esc_html_e( 'Tick the pages to create. For each new page you can choose which sections it has and type your own heading, intro and text, or leave it as it is and change it later in the editor. Pages you already have are never changed.', 'cobbleandcandle-core' ); ?></p>
 	<?php cobble_setup_form_open( 'pages' ); ?>
+	<?php if ( $nothing ) : ?>
+		<p><?php esc_html_e( 'Your standard pages and menus are already in place, so there is nothing to create. You can still add other pages under Customize.', 'cobbleandcandle-core' ); ?></p>
+	<?php else : ?>
+		<p><?php esc_html_e( 'We’ll create the pages your site needs and add them to your menus. You can change any of it later.', 'cobbleandcandle-core' ); ?></p>
+		<ul style="list-style:disc;margin-left:22px">
+			<?php if ( $create ) : ?>
+				<li>
+					<?php
+					echo esc_html(
+						sprintf(
+							/* translators: %s: page names, comma separated. */
+							__( 'New pages: %s', 'cobbleandcandle-core' ),
+							implode( ', ', $create )
+						)
+					);
+					?>
+				</li>
+			<?php endif; ?>
+			<?php if ( $have ) : ?>
+				<li>
+					<?php
+					echo esc_html(
+						sprintf(
+							/* translators: %s: page names, comma separated. */
+							__( 'Already on your site, left as they are: %s', 'cobbleandcandle-core' ),
+							implode( ', ', $have )
+						)
+					);
+					?>
+				</li>
+			<?php endif; ?>
+			<?php if ( $menus_add ) : ?>
+				<li>
+					<?php
+					echo esc_html(
+						sprintf(
+							/* translators: %s: menu names, comma separated. */
+							__( 'Missing links added to your menus (%s). Nothing is removed or moved.', 'cobbleandcandle-core' ),
+							implode( ', ', $menus_add )
+						)
+					);
+					?>
+				</li>
+			<?php endif; ?>
+			<?php if ( $home_new && ! $has_front ) : ?>
+				<li><?php esc_html_e( 'Home becomes your front page.', 'cobbleandcandle-core' ); ?></li>
+			<?php endif; ?>
+			<?php if ( $plain && $fresh ) : ?>
+				<li><?php esc_html_e( 'Your links become clean ones, such as /menu/.', 'cobbleandcandle-core' ); ?></li>
+			<?php endif; ?>
+		</ul>
+	<?php endif; ?>
+
+	<details class="cobble-customize" style="margin:16px 0">
+		<summary style="cursor:pointer"><strong><?php esc_html_e( 'Customize pages and menus', 'cobbleandcandle-core' ); ?></strong></summary>
+		<p><?php esc_html_e( 'Tick the pages to create. For each new page you can choose which sections it has and type your own heading, intro and text, or leave it as it is and change it later in the editor. Pages you already have are never changed.', 'cobbleandcandle-core' ); ?></p>
 	<table class="widefat striped" style="max-width:1000px">
 		<thead><tr>
 			<th scope="col" style="width:70px"><?php esc_html_e( 'Create', 'cobbleandcandle-core' ); ?></th>
@@ -602,7 +676,8 @@ function cobble_render_pages_step( array $state ) {
 			</p>
 		<?php endforeach; ?>
 	</fieldset>
-	<?php cobble_setup_form_close( 'pages', __( 'Create pages and continue', 'cobbleandcandle-core' ) ); ?>
+	</details>
+	<?php cobble_setup_form_close( 'pages', $nothing ? __( 'Continue', 'cobbleandcandle-core' ) : __( 'Create pages and menus', 'cobbleandcandle-core' ) ); ?>
 	<?php
 }
 

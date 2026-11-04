@@ -598,13 +598,6 @@ function cobble_render_setup_page() {
 			<h2><?php esc_html_e( 'More settings', 'cobbleandcandle-core' ); ?></h2>
 			<?php cobble_render_settings_form(); ?>
 
-		<?php elseif ( 'blocks' === $step ) : ?>
-			<?php cobble_render_blocks_tab(); ?>
-
-		<?php elseif ( 'settings' === $step ) : ?>
-			<h2><?php esc_html_e( 'More settings', 'cobbleandcandle-core' ); ?></h2>
-			<?php cobble_render_settings_form(); ?>
-
 		<?php else : ?>
 			<h2><?php esc_html_e( 'You’re open', 'cobbleandcandle-core' ); ?></h2>
 			<p><?php esc_html_e( 'Your site is set up. A few good next steps:', 'cobbleandcandle-core' ); ?></p>
