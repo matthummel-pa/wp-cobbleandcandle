@@ -3,7 +3,7 @@ Contributors: matthummel
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.1.1
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,6 +43,9 @@ Yes. Each location can use the built-in request form, an OpenTable or Resy widge
 Yes. Translation templates are in resources/lang/ (theme) and the plugin's languages/ folder. A wpml-config.xml is included for WPML and Polylang.
 
 == Changelog ==
+
+= 1.2.0 =
+* Core installs itself when you activate the theme, one Theme Settings page with Brand and Blocks tabs, a one-click Pages & menus step where you can add your own page text, and an optional Eventbrite connection for your events. Update the Core plugin with the theme to get them. Full notes in CHANGELOG.md.
 
 = 1.1.1 =
 * Install steps for hosts that refuse the upload (File Manager, SFTP and SSH), a checksum with every release, and a Timezone setting in setup so "Open now" and booking times are right. Full notes in CHANGELOG.md.

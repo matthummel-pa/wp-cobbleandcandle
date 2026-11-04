@@ -4,6 +4,10 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+## [1.2.0] — 2026-11-04
+
+Theme Settings is rebuilt as one guided page, setup installs itself, and events can come in from Eventbrite.
+
 ### Added
 - **Blocks tab in Theme Settings.** Lists the blocks that come with the theme, grouped by purpose, so the owner can choose which appear in the editor's block picker, with a "Show all blocks" button. Un-ticked blocks are only hidden from the picker: blocks already on pages keep rendering and stay editable, and patterns that contain them still insert. New blocks start on. Template-only blocks (Event Details, Room Details, Site Footer) are not listed. Each card has an icon and its description, and a tile bar (All plus one per group, each showing how many blocks it holds) shows one group at a time with a short animation (none with reduced motion). Each group has its own address, and Save returns to the group you were on.
 - **A one-click Pages & menus step, with a Customize panel.** The step opens with a short summary of what it will do (new pages, pages already there, menu links to add) and one **Create pages and menus** button. Under **Customize pages and menus** every page shows whether it already exists (with Edit and View links), and each new page has a panel for your own heading and intro, tickable sections (the theme's layout, plus blocks such as the page header, hours or events) and your own text. New pages: Contact, Private dining, and Tavern and Bed & Breakfast landing pages, ticked according to what the place runs. Also: create pages as drafts, and on a new site with plain links, switch to clean links such as /menu/.
@@ -13,6 +17,12 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 - **Simpler install.** After the theme is activated, Cobble & Candle Core installs and activates itself the first time an administrator opens the dashboard, and the setup wizard opens, with no notice to click. It never replaces a plugin that is already running (an old pre-1.0 copy still waits for the notice's button), and if the host does not allow it, the notice and its button stay, now with the reason. CI checks both paths on an nginx host.
 - **One Theme Settings page, with a Brand tab.** "Restaurant setup" is now **Settings → Theme Settings**, and the separate **Settings → Restaurant** page is gone. "Your place" and the old Restaurant settings are one **Brand** tab with one Save button: name, description, what you run and timezone, then logo, brand line, year, search, currency, social profiles, connections and privacy. Look keeps the style and the clock, and no longer repeats the brand line, year and currency. The tabs are Brand, Look, Content, Pages & menus, Blocks and Done, in one row (the quick links to Menus, Bookings and the rest stay on the other screens). Old Restaurant and Your place bookmarks open the Brand tab. A webhook address that is rejected is explained on the same page after Save.
 - **Menus are topped up, not only filled.** The menu step shows what each menu has and what it would add, and adds only the missing links (so a page made later joins the menus), never removing or reordering anything. Before, only an empty menu was filled. A summary of what was created, kept and added is shown afterwards.
+
+### Upgrading
+- **Update the Cobble & Candle Core plugin with the theme.** The new Theme Settings screens, the Eventbrite connection and the Blocks tab all live in the Core plugin. The theme now expects Core 1.2.0, so a notice in wp-admin offers the bundled update on sites that run 1.1.x. Until it is updated, the new features are missing.
+- **Where things moved.** Settings → Restaurant and Settings → Restaurant setup are now **Settings → Theme Settings**. Old bookmarks open its **Brand** tab. The brand line, year established and currency moved from Look to Brand, and Look keeps the style and the clock.
+- **Menus.** Running the Pages & menus step again now adds the links a menu is missing. It never removes, renames or reorders links, and it only links published pages.
+- **Eventbrite.** The token is stored on your site until you press Disconnect, which removes it from the site only. To cancel it completely, also delete it on Eventbrite's API keys page. The connection is read-only.
 
 ## [1.1.1] — 2026-11-03
 
