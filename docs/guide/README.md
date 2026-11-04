@@ -14,6 +14,7 @@ Plain-language guides for running your site. New here? Start with **[Getting sta
 | [Events & private dining](events.md) | Events, tickets, add to calendar, private-dining inquiries |
 | [Branding & styles](branding-and-styles.md) | Logo, brand line, the four styles, Site Editor, demo switchers |
 | [Patterns](patterns.md) | Home pages, page layouts and the inn and B&B sections |
+| [Blocks](blocks.md) | The blocks that come with the theme, and choosing which appear in the block picker |
 | [SEO](seo.md) | What Google sees, Yoast / Rank Math, sharing |
 | [Troubleshooting](troubleshooting.md) | Status page, emails, logs, error tracking |
 | [FAQ](faq.md) | Short answers to common questions |

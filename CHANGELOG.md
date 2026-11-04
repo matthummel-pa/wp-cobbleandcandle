@@ -4,6 +4,9 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+### Added
+- **Blocks tab in Theme Settings.** Lists the blocks that come with the theme, grouped by purpose, so the owner can choose which appear in the editor's block picker, with a "Show all blocks" button. Un-ticked blocks are only hidden from the picker: blocks already on pages keep rendering and stay editable, and patterns that contain them still insert. New blocks start on. Template-only blocks (Event Details, Room Details, Site Footer) are not listed.
+
 ### Changed
 - **Simpler install.** After the theme is activated, Cobble & Candle Core installs and activates itself the first time an administrator opens the dashboard, and the setup wizard opens, with no notice to click. It never replaces a plugin that is already running (an old pre-1.0 copy still waits for the notice's button), and if the host does not allow it, the notice and its button stay, now with the reason. CI checks both paths on an nginx host.
 - **One Theme Settings page.** "Restaurant setup" is now **Settings → Theme Settings**, and the separate **Settings → Restaurant** page is gone: its brand, search, social, connection and privacy settings are the last tab, **More settings**, of the same page. The page shows one row of buttons (the steps, then More settings) instead of two; the quick links to Menus, Bookings and the rest stay on the other screens. Old Restaurant bookmarks open the More settings tab.

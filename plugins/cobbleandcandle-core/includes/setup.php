@@ -477,7 +477,7 @@ function cobble_render_setup_page() {
 	$step   = isset( $_GET['step'] ) ? sanitize_key( wp_unslash( $_GET['step'] ) ) : 'place';
 	$notice = isset( $_GET['notice'] ) ? sanitize_key( wp_unslash( $_GET['notice'] ) ) : '';
 	// phpcs:enable
-	$step  = array_key_exists( $step, $steps ) || 'settings' === $step ? $step : 'place';
+	$step  = array_key_exists( $step, $steps ) || in_array( $step, array( 'blocks', 'settings' ), true ) ? $step : 'place';
 	$brand = get_option( 'cobbleandcandle_brand', array() );
 	$brand = is_array( $brand ) ? $brand : array();
 	?>
@@ -489,6 +489,7 @@ function cobble_render_setup_page() {
 					<a href="<?php echo esc_url( cobble_setup_url( $key ) ); ?>"><?php echo esc_html( $label ); ?></a>
 				</li>
 			<?php endforeach; ?>
+			<li<?php echo 'blocks' === $step ? ' aria-current="step"' : ''; ?>><a href="<?php echo esc_url( cobble_setup_url( 'blocks' ) ); ?>"><?php esc_html_e( 'Blocks', 'cobbleandcandle-core' ); ?></a></li>
 			<li<?php echo 'settings' === $step ? ' aria-current="step"' : ''; ?>><a href="<?php echo esc_url( cobble_setup_url( 'settings' ) ); ?>"><?php esc_html_e( 'More settings', 'cobbleandcandle-core' ); ?></a></li>
 		</ol>
 
@@ -604,6 +605,9 @@ function cobble_render_setup_page() {
 			<?php endif; ?>
 			<p><label><input type="checkbox" name="cobble_menus" value="1" checked> <?php esc_html_e( 'Set up the header and footer menus (only menus that are still empty)', 'cobbleandcandle-core' ); ?></label></p>
 			<?php cobble_setup_form_close( 'pages', __( 'Create pages and finish', 'cobbleandcandle-core' ) ); ?>
+
+		<?php elseif ( 'blocks' === $step ) : ?>
+			<?php cobble_render_blocks_tab(); ?>
 
 		<?php elseif ( 'settings' === $step ) : ?>
 			<h2><?php esc_html_e( 'More settings', 'cobbleandcandle-core' ); ?></h2>

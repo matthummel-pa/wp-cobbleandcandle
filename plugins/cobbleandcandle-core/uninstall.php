@@ -51,6 +51,7 @@ function cobble_uninstall_site() {
 			}
 		}
 		delete_option( 'cobbleandcandle_brand' );
+		delete_option( 'cobble_blocks_disabled' );
 	}
 	wp_clear_scheduled_hook( 'cobble_ical_sync' );
 	wp_unschedule_hook( 'cobble_ical_sync_room' );
