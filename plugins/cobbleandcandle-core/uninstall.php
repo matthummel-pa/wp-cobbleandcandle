@@ -52,6 +52,7 @@ function cobble_uninstall_site() {
 		}
 		delete_option( 'cobbleandcandle_brand' );
 		delete_option( 'cobble_blocks_disabled' );
+		delete_option( 'cobble_accent' );
 		// Fonts the owner added: the choice, the list and the downloaded files.
 		delete_option( 'cobble_fonts' );
 		delete_option( 'cobble_font_roles' );

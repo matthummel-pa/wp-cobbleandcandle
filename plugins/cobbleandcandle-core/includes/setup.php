@@ -366,6 +366,14 @@ function cobble_setup_save() {
 		if ( '' !== $direction && cobble_setup_current_direction() !== $direction && current_user_can( 'edit_theme_options' ) ) {
 			cobble_setup_apply_direction( $direction );
 		}
+		// The accent colour is checked against the style that is now active. A colour that is too faint is not saved.
+		if ( isset( $_POST['cobble_accent'] ) && is_scalar( $_POST['cobble_accent'] ) && current_user_can( 'edit_theme_options' ) ) {
+			$problem = cobble_accent_save( sanitize_text_field( wp_unslash( $_POST['cobble_accent'] ) ), '' !== $direction ? $direction : cobble_setup_current_direction() );
+			if ( '' !== $problem ) {
+				set_transient( 'cobble_setup_errors_' . get_current_user_id(), array( $problem ), MINUTE_IN_SECONDS );
+				$stay = true;
+			}
+		}
 	} elseif ( 'content' === $step ) {
 		$mode = isset( $_POST['cobble_content'] ) ? sanitize_key( wp_unslash( $_POST['cobble_content'] ) ) : '';
 		if ( 'demo' === $mode ) {
@@ -564,7 +572,7 @@ function cobble_render_setup_page() {
 						<td><fieldset class="cobble-styles"><legend class="screen-reader-text"><?php esc_html_e( 'Style', 'cobbleandcandle-core' ); ?></legend>
 						<?php foreach ( $directions as $slug => $dir ) : ?>
 							<label class="cobble-style">
-								<input type="radio" name="cobble_direction" value="<?php echo esc_attr( $slug ); ?>" <?php checked( $slug, cobble_setup_current_direction() ); ?>>
+								<input type="radio" name="cobble_direction" value="<?php echo esc_attr( $slug ); ?>" data-bg="<?php echo esc_attr( cobble_accent_surfaces( $slug )['page'] ); ?>" <?php checked( $slug, cobble_setup_current_direction() ); ?>>
 								<span class="cobble-style-sw" style="background:linear-gradient(135deg,<?php echo esc_attr( (string) sanitize_hex_color( $dir['sw'][0] ) ); ?> 55%,<?php echo esc_attr( (string) sanitize_hex_color( $dir['sw'][1] ) ); ?> 55%)"></span>
 								<strong><?php echo esc_html( $dir['label'] ); ?></strong> <span class="description"><?php echo esc_html( $dir['title'] ); ?></span>
 							</label>
@@ -572,6 +580,7 @@ function cobble_render_setup_page() {
 						<p class="description"><?php esc_html_e( 'Changing style replaces colour and font changes made in the Site Editor (earlier versions stay in Appearance → Editor → Styles → Revisions). Keep the current style to leave them as they are.', 'cobbleandcandle-core' ); ?></p>
 						</fieldset></td></tr>
 				<?php endif; ?>
+				<?php cobble_render_accent_row(); ?>
 				<tr><th scope="row"><?php esc_html_e( 'Clock', 'cobbleandcandle-core' ); ?></th>
 					<td><fieldset><legend class="screen-reader-text"><?php esc_html_e( 'Clock', 'cobbleandcandle-core' ); ?></legend>
 					<?php $is24 = (bool) preg_match( '/[GH]/', (string) get_option( 'time_format' ) ); ?>
