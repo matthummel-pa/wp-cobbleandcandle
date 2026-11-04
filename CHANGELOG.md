@@ -4,6 +4,9 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+### Added
+- **Announcement bar on the Look tab.** One short line above the header for holiday hours, a special or a closure, with an optional link (web address, page on the site, phone or email), optional start and end dates in the site’s timezone, and a close button that stays closed for that visitor until the message changes. A status line shows whether it is off, scheduled, showing or ended. It hides itself after the end date even on a cached page, uses the accent colour, and needs no script file or style sheet when it is off. Nothing is saved unless every field is valid.
+
 ## [1.2.0] — 2026-11-04
 
 Theme Settings is rebuilt as one guided page, setup installs itself, and events can come in from Eventbrite.
