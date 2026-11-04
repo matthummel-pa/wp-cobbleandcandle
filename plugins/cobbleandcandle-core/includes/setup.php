@@ -27,10 +27,11 @@ function cobble_setup_url( $step = '' ) {
  */
 function cobble_setup_steps() {
 	return array(
-		'place'   => __( 'Your place', 'cobbleandcandle-core' ),
+		'brand'   => __( 'Brand', 'cobbleandcandle-core' ),
 		'look'    => __( 'Look', 'cobbleandcandle-core' ),
 		'content' => __( 'Content', 'cobbleandcandle-core' ),
 		'pages'   => __( 'Pages & menus', 'cobbleandcandle-core' ),
+		'blocks'  => __( 'Blocks', 'cobbleandcandle-core' ),
 		'done'    => __( 'Done', 'cobbleandcandle-core' ),
 	);
 }
@@ -45,7 +46,8 @@ function cobble_setup_state() {
 	$state = is_array( $state ) ? $state : array();
 	return array(
 		'kinds'    => array_values( array_intersect( (array) ( $state['kinds'] ?? array( 'restaurant' ) ), array( 'restaurant', 'bar', 'rooms' ) ) ),
-		'done'     => array_values( array_intersect( (array) ( $state['done'] ?? array() ), array_keys( cobble_setup_steps() ) ) ),
+		// "Your place" became the Brand tab: progress saved under the old name still counts.
+		'done'     => array_values( array_intersect( array_map( static fn( $key ) => 'place' === $key ? 'brand' : $key, (array) ( $state['done'] ?? array() ) ), array_keys( cobble_setup_steps() ) ) ),
 		'complete' => ! empty( $state['complete'] ),
 	);
 }
@@ -84,7 +86,7 @@ function cobble_setup_notice() {
 	printf(
 		'<div class="notice notice-info"><p><strong>%1$s</strong> %2$s</p><p><a class="button button-primary" href="%3$s">%4$s</a> <a class="button-link" href="%5$s">%6$s</a></p></div>',
 		esc_html__( 'Welcome to Cobble & Candle.', 'cobbleandcandle-core' ),
-		esc_html__( 'Five short steps set up your brand, your first location, your pages and menus. You can stop at any point.', 'cobbleandcandle-core' ),
+		esc_html__( 'A few short steps set up your brand, your first location, your pages and menus. You can stop at any point.', 'cobbleandcandle-core' ),
 		esc_url( cobble_setup_url() ),
 		esc_html__( 'Start setup', 'cobbleandcandle-core' ),
 		esc_url( $skip ),
@@ -319,8 +321,9 @@ function cobble_setup_save() {
 	check_admin_referer( 'cobble_setup_' . $step );
 	$state  = cobble_setup_state();
 	$notice = '';
+	$stay   = false; // Stay on this step (and say why) instead of moving on.
 
-	if ( 'place' === $step ) {
+	if ( 'brand' === $step ) {
 		$name = isset( $_POST['cobble_name'] ) ? sanitize_text_field( wp_unslash( $_POST['cobble_name'] ) ) : '';
 		if ( '' !== $name ) {
 			update_option( 'blogname', $name );
@@ -337,15 +340,19 @@ function cobble_setup_save() {
 		if ( '' !== $timezone && in_array( $timezone, timezone_identifiers_list(), true ) ) {
 			update_option( 'timezone_string', $timezone );
 		}
-	} elseif ( 'look' === $step ) {
-		$brand = get_option( 'cobbleandcandle_brand', array() );
-		$brand = is_array( $brand ) ? $brand : array();
-		foreach ( array( 'tagline', 'est', 'currency' ) as $key ) {
-			if ( isset( $_POST[ 'cobble_' . $key ] ) ) {
-				$brand[ $key ] = sanitize_text_field( wp_unslash( $_POST[ 'cobble_' . $key ] ) );
+		// The brand fields (logo, brand line, year, search, currency, social, connections, privacy): the same fields and the
+		// same rules as the old Settings → Restaurant page. Only when they were sent, so an old form cannot blank them.
+		if ( isset( $_POST['cobbleandcandle_brand'] ) && is_array( $_POST['cobbleandcandle_brand'] ) ) { // Anything but a list of fields is ignored, so a broken request cannot blank them.
+			$posted = (array) wp_unslash( $_POST['cobbleandcandle_brand'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every field is sanitized by cobble_sanitize_settings().
+			update_option( 'cobbleandcandle_brand', cobble_sanitize_settings( $posted ) );
+			// A rejected webhook address keeps the old one: say so here, on the same page, so it is not missed.
+			$problems = array_values( array_unique( wp_list_pluck( get_settings_errors( 'cobbleandcandle_brand' ), 'message' ) ) );
+			if ( $problems ) {
+				set_transient( 'cobble_setup_errors_' . get_current_user_id(), $problems, MINUTE_IN_SECONDS );
+				$stay = true;
 			}
 		}
-		update_option( 'cobbleandcandle_brand', cobble_sanitize_settings( $brand ) );
+	} elseif ( 'look' === $step ) {
 		$clock = isset( $_POST['cobble_clock'] ) ? sanitize_key( wp_unslash( $_POST['cobble_clock'] ) ) : '';
 		$is24  = (bool) preg_match( '/[GH]/', (string) get_option( 'time_format' ) );
 		if ( '24' === $clock && ! $is24 ) { // Only when the clock actually changes: a custom format is kept.
@@ -423,7 +430,7 @@ function cobble_setup_save() {
 	}
 
 	$keys = array_keys( cobble_setup_steps() );
-	$next = $keys[ min( count( $keys ) - 1, (int) array_search( $step, $keys, true ) + 1 ) ];
+	$next = $stay ? $step : $keys[ min( count( $keys ) - 1, (int) array_search( $step, $keys, true ) + 1 ) ];
 	cobble_setup_update(
 		array(
 			'done'     => array_values( array_unique( array_merge( cobble_setup_state()['done'], array( $step ) ) ) ),
@@ -474,26 +481,37 @@ function cobble_render_setup_page() {
 	$steps = cobble_setup_steps();
 	$state = cobble_setup_state();
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- navigation and status flags only.
-	$step   = isset( $_GET['step'] ) ? sanitize_key( wp_unslash( $_GET['step'] ) ) : 'place';
+	$step   = isset( $_GET['step'] ) ? sanitize_key( wp_unslash( $_GET['step'] ) ) : 'brand';
 	$notice = isset( $_GET['notice'] ) ? sanitize_key( wp_unslash( $_GET['notice'] ) ) : '';
 	// phpcs:enable
-	$step  = array_key_exists( $step, $steps ) || in_array( $step, array( 'blocks', 'settings' ), true ) ? $step : 'place';
-	$brand = get_option( 'cobbleandcandle_brand', array() );
-	$brand = is_array( $brand ) ? $brand : array();
+	$step  = array( 'place' => 'brand', 'settings' => 'brand' )[ $step ] ?? $step; // Links to the old Your place and More settings tabs.
+	$step  = array_key_exists( $step, $steps ) ? $step : 'brand';
 	?>
 	<div class="wrap cobble-admin">
-		<?php cobble_admin_header( __( 'Theme Settings', 'cobbleandcandle-core' ), __( 'Set up your site step by step, then change your brand details and connections any time under More settings. Nothing you already have is deleted or overwritten.', 'cobbleandcandle-core' ), cobble_setup_url(), false ); ?>
+		<?php cobble_admin_header( __( 'Theme Settings', 'cobbleandcandle-core' ), __( 'Set up your site step by step. Every step can be changed again later. Nothing you already have is deleted or overwritten.', 'cobbleandcandle-core' ), cobble_setup_url(), false ); ?>
 		<ol class="cobble-steps" aria-label="<?php esc_attr_e( 'Setup steps', 'cobbleandcandle-core' ); ?>">
 			<?php foreach ( $steps as $key => $label ) : ?>
 				<li class="<?php echo in_array( $key, $state['done'], true ) ? 'is-done' : ''; ?>"<?php echo $key === $step ? ' aria-current="step"' : ''; ?>>
 					<a href="<?php echo esc_url( cobble_setup_url( $key ) ); ?>"><?php echo esc_html( $label ); ?></a>
 				</li>
 			<?php endforeach; ?>
-			<li<?php echo 'blocks' === $step ? ' aria-current="step"' : ''; ?>><a href="<?php echo esc_url( cobble_setup_url( 'blocks' ) ); ?>"><?php esc_html_e( 'Blocks', 'cobbleandcandle-core' ); ?></a></li>
-			<li<?php echo 'settings' === $step ? ' aria-current="step"' : ''; ?>><a href="<?php echo esc_url( cobble_setup_url( 'settings' ) ); ?>"><?php esc_html_e( 'More settings', 'cobbleandcandle-core' ); ?></a></li>
 		</ol>
 
 		<?php cobble_render_setup_summary(); ?>
+		<?php
+		$problems = get_transient( 'cobble_setup_errors_' . get_current_user_id() );
+		if ( is_array( $problems ) && $problems ) :
+			delete_transient( 'cobble_setup_errors_' . get_current_user_id() );
+			?>
+			<div class="notice notice-error inline" role="alert">
+				<p><strong><?php esc_html_e( 'Saved, except for this:', 'cobbleandcandle-core' ); ?></strong></p>
+				<ul style="list-style:disc;margin-left:20px">
+					<?php foreach ( $problems as $problem ) : ?>
+						<li><?php echo esc_html( (string) $problem ); ?></li>
+					<?php endforeach; ?>
+				</ul>
+			</div>
+		<?php endif; ?>
 		<?php if ( 'demo' === $notice ) : ?>
 			<div class="notice notice-success inline"><p><?php esc_html_e( 'Demo locations, menus, events and rooms are in. Replace them with your own whenever you like.', 'cobbleandcandle-core' ); ?></p></div>
 		<?php elseif ( 'demo-failed' === $notice ) : ?>
@@ -503,9 +521,10 @@ function cobble_render_setup_page() {
 		<?php endif; ?>
 
 		<section class="cobble-card">
-		<?php if ( 'place' === $step ) : ?>
-			<h2><?php esc_html_e( 'Tell us about your place', 'cobbleandcandle-core' ); ?></h2>
-			<?php cobble_setup_form_open( 'place' ); ?>
+		<?php if ( 'brand' === $step ) : ?>
+			<h2><?php esc_html_e( 'Your brand', 'cobbleandcandle-core' ); ?></h2>
+			<?php cobble_setup_form_open( 'brand' ); ?>
+			<h3><?php esc_html_e( 'Your place', 'cobbleandcandle-core' ); ?></h3>
 			<table class="form-table" role="presentation">
 				<tr><th scope="row"><label for="cobble-name"><?php esc_html_e( 'Name', 'cobbleandcandle-core' ); ?></label></th>
 					<td><input type="text" class="regular-text" id="cobble-name" name="cobble_name" value="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" required></td></tr>
@@ -530,7 +549,8 @@ function cobble_render_setup_page() {
 					</select>
 					<p class="description"><?php esc_html_e( 'Pick the city your place is in, so “Open now” and booking times are right and follow daylight saving.', 'cobbleandcandle-core' ); ?></p></td></tr>
 			</table>
-			<?php cobble_setup_form_close( 'place' ); ?>
+			<?php cobble_render_brand_fields(); ?>
+			<?php cobble_setup_form_close( 'brand' ); ?>
 
 		<?php elseif ( 'look' === $step ) : ?>
 			<h2><?php esc_html_e( 'Choose your look', 'cobbleandcandle-core' ); ?></h2>
@@ -550,13 +570,6 @@ function cobble_render_setup_page() {
 						<p class="description"><?php esc_html_e( 'Changing style replaces colour and font changes made in the Site Editor (earlier versions stay in Appearance → Editor → Styles → Revisions). Keep the current style to leave them as they are.', 'cobbleandcandle-core' ); ?></p>
 						</fieldset></td></tr>
 				<?php endif; ?>
-				<tr><th scope="row"><label for="cobble-brandline"><?php esc_html_e( 'Brand line', 'cobbleandcandle-core' ); ?></label></th>
-					<td><input type="text" class="regular-text" id="cobble-brandline" name="cobble_tagline" value="<?php echo esc_attr( (string) ( $brand['tagline'] ?? '' ) ); ?>" placeholder="<?php esc_attr_e( 'Tavern & kitchen', 'cobbleandcandle-core' ); ?>"></td></tr>
-				<tr><th scope="row"><label for="cobble-est"><?php esc_html_e( 'Established (year)', 'cobbleandcandle-core' ); ?></label></th>
-					<td><input type="text" inputmode="numeric" class="small-text" id="cobble-est" name="cobble_est" value="<?php echo esc_attr( (string) ( $brand['est'] ?? '' ) ); ?>"></td></tr>
-				<tr><th scope="row"><label for="cobble-currency"><?php esc_html_e( 'Currency', 'cobbleandcandle-core' ); ?></label></th>
-					<td><input type="text" class="small-text" id="cobble-currency" name="cobble_currency" maxlength="3" value="<?php echo esc_attr( (string) ( $brand['currency'] ?? 'USD' ) ); ?>">
-					<p class="description"><?php esc_html_e( 'Three-letter code: USD, GBP, EUR, CAD, AUD…', 'cobbleandcandle-core' ); ?></p></td></tr>
 				<tr><th scope="row"><?php esc_html_e( 'Clock', 'cobbleandcandle-core' ); ?></th>
 					<td><fieldset><legend class="screen-reader-text"><?php esc_html_e( 'Clock', 'cobbleandcandle-core' ); ?></legend>
 					<?php $is24 = (bool) preg_match( '/[GH]/', (string) get_option( 'time_format' ) ); ?>
@@ -564,7 +577,15 @@ function cobble_render_setup_page() {
 					<label><input type="radio" name="cobble_clock" value="24" <?php checked( $is24 ); ?>> <?php esc_html_e( '24-hour (19:30)', 'cobbleandcandle-core' ); ?></label>
 					</fieldset></td></tr>
 			</table>
-			<p class="description"><?php esc_html_e( 'Upload your logo and add social profiles under More settings.', 'cobbleandcandle-core' ); ?></p>
+			<p class="description">
+				<?php
+				printf(
+					/* translators: %s: link to the Brand tab. */
+					esc_html__( 'Your logo, brand line, year and currency are on the %s tab.', 'cobbleandcandle-core' ),
+					'<a href="' . esc_url( cobble_setup_url( 'brand' ) ) . '">' . esc_html__( 'Brand', 'cobbleandcandle-core' ) . '</a>'
+				);
+				?>
+			</p>
 			<?php cobble_setup_form_close( 'look' ); ?>
 
 		<?php elseif ( 'content' === $step ) : ?>
@@ -594,17 +615,13 @@ function cobble_render_setup_page() {
 		<?php elseif ( 'blocks' === $step ) : ?>
 			<?php cobble_render_blocks_tab(); ?>
 
-		<?php elseif ( 'settings' === $step ) : ?>
-			<h2><?php esc_html_e( 'More settings', 'cobbleandcandle-core' ); ?></h2>
-			<?php cobble_render_settings_form(); ?>
-
 		<?php else : ?>
 			<h2><?php esc_html_e( 'You’re open', 'cobbleandcandle-core' ); ?></h2>
 			<p><?php esc_html_e( 'Your site is set up. A few good next steps:', 'cobbleandcandle-core' ); ?></p>
 			<ul style="list-style:disc;margin-left:20px">
 				<li><a href="<?php echo esc_url( admin_url( 'edit.php?post_type=cobble_location' ) ); ?>"><?php esc_html_e( 'Set opening hours and holiday hours for each location', 'cobbleandcandle-core' ); ?></a></li>
 				<li><a href="<?php echo esc_url( admin_url( 'edit.php?post_type=cobble_menu_item&page=cobble-menu-import' ) ); ?>"><?php esc_html_e( 'Import your menu from a spreadsheet', 'cobbleandcandle-core' ); ?></a></li>
-				<li><a href="<?php echo esc_url( cobble_setup_url( 'settings' ) ); ?>"><?php esc_html_e( 'Upload your logo and add social profiles', 'cobbleandcandle-core' ); ?></a></li>
+				<li><a href="<?php echo esc_url( cobble_setup_url( 'brand' ) ); ?>"><?php esc_html_e( 'Upload your logo and add social profiles', 'cobbleandcandle-core' ); ?></a></li>
 				<?php if ( in_array( 'rooms', $state['kinds'], true ) ) : ?>
 					<li><a href="<?php echo esc_url( admin_url( 'edit.php?post_type=cobble_room' ) ); ?>"><?php esc_html_e( 'Add your rooms, prices and calendar links (Airbnb, Booking.com)', 'cobbleandcandle-core' ); ?></a></li>
 				<?php endif; ?>
