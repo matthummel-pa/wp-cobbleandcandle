@@ -29,6 +29,7 @@ function cobble_setup_steps() {
 	return array(
 		'brand'   => __( 'Brand', 'cobbleandcandle-core' ),
 		'look'    => __( 'Look', 'cobbleandcandle-core' ),
+		'fonts'   => __( 'Fonts', 'cobbleandcandle-core' ),
 		'content' => __( 'Content', 'cobbleandcandle-core' ),
 		'pages'   => __( 'Pages & menus', 'cobbleandcandle-core' ),
 		'blocks'  => __( 'Blocks', 'cobbleandcandle-core' ),
@@ -612,6 +613,9 @@ function cobble_render_setup_page() {
 
 		<?php elseif ( 'pages' === $step ) : ?>
 			<?php cobble_render_pages_step( $state ); ?>
+
+		<?php elseif ( 'fonts' === $step ) : ?>
+			<?php cobble_render_fonts_step(); ?>
 
 		<?php elseif ( 'blocks' === $step ) : ?>
 			<?php cobble_render_blocks_tab(); ?>
