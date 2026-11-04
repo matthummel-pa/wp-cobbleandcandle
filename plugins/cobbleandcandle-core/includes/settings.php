@@ -21,6 +21,10 @@ function cobble_settings_fields() {
 		'cuisine'     => array( __( 'Cuisine', 'cobbleandcandle-core' ), 'text', __( 'For search engines, e.g. “Modern British, Seafood”.', 'cobbleandcandle-core' ) ),
 		'price_range' => array( __( 'Price range', 'cobbleandcandle-core' ), 'text', __( 'For search engines, e.g. “$$$”.', 'cobbleandcandle-core' ) ),
 		'currency'    => array( __( 'Currency (ISO code)', 'cobbleandcandle-core' ), 'text', __( 'Used for menu and ticket prices in search results, e.g. USD, GBP, EUR.', 'cobbleandcandle-core' ) ),
+		'creator_photo'        => array( __( 'Your photo or logo', 'cobbleandcandle-core' ), 'image', __( 'A small round picture in the demo strip. Square works best.', 'cobbleandcandle-core' ) ),
+		'creator_tagline'      => array( __( 'Tagline', 'cobbleandcandle-core' ), 'text', __( 'One short line about you, e.g. “Built by Jane Smith, WordPress developer in Gettysburg”. Up to 120 characters.', 'cobbleandcandle-core' ) ),
+		'creator_button_label' => array( __( 'Button text', 'cobbleandcandle-core' ), 'text', __( 'e.g. “Hire me” or “Get in touch”. Up to 30 characters. Leave the link empty to hide the button.', 'cobbleandcandle-core' ) ),
+		'creator_button_url'   => array( __( 'Button link', 'cobbleandcandle-core' ), 'url', __( 'Your contact page or booking link. Opens in a new tab.', 'cobbleandcandle-core' ) ),
 		'instagram'   => array( 'Instagram', 'url', '' ),
 		'facebook'    => array( 'Facebook', 'url', '' ),
 		'tiktok'      => array( 'TikTok', 'url', '' ),
@@ -97,6 +101,8 @@ function cobble_sanitize_settings( $input ) {
 			$out[ $key ] = 3 === strlen( $code ) ? $code : '';
 		} elseif ( 'est' === $key ) {
 			$out[ $key ] = substr( preg_replace( '/[^0-9]/', '', (string) $value ), 0, 4 );
+		} elseif ( 'creator_tagline' === $key || 'creator_button_label' === $key ) {
+			$out[ $key ] = mb_substr( trim( sanitize_text_field( (string) $value ) ), 0, 'creator_tagline' === $key ? 120 : 30 );
 		} else {
 			$out[ $key ] = sanitize_text_field( (string) $value );
 		}
@@ -154,6 +160,7 @@ function cobble_render_brand_fields() {
 		array( __( 'Brand', 'cobbleandcandle-core' ), __( 'How your name and mark appear across the site.', 'cobbleandcandle-core' ), array( 'logo_id', 'tagline', 'est' ) ),
 		array( __( 'Search & currency', 'cobbleandcandle-core' ), __( 'Shown to Google and other search engines.', 'cobbleandcandle-core' ), array( 'cuisine', 'price_range', 'currency' ) ),
 		array( __( 'Social profiles', 'cobbleandcandle-core' ), __( 'Linked in the footer and in your search listing.', 'cobbleandcandle-core' ), array( 'instagram', 'facebook', 'tiktok', 'x', 'youtube', 'tripadvisor', 'yelp', 'google' ) ),
+		array( __( 'Demo strip', 'cobbleandcandle-core' ), __( 'For showing the theme off. A strip under the demo bar says demo content is included and introduces you. The demo bar only shows while the header’s demo switchers are on, never on a live site.', 'cobbleandcandle-core' ), array( 'creator_photo', 'creator_tagline', 'creator_button_label', 'creator_button_url' ) ),
 		array( __( 'Connections', 'cobbleandcandle-core' ), __( 'Send new requests to another system. Booking and ordering links are set on each location.', 'cobbleandcandle-core' ), array( 'webhook_url', 'webhook_secret' ) ),
 		array( __( 'Data & privacy', 'cobbleandcandle-core' ), '', array( 'message_months', 'remove_data' ) ),
 	);
@@ -192,7 +199,7 @@ function cobble_render_setting_row( $key, $label, $type, $help ) {
 				<div class="cobble-image-field">
 					<div class="cobble-image-preview"><?php echo $value ? wp_get_attachment_image( (int) $value, 'medium', false, array( 'style' => 'max-height:80px;width:auto' ) ) : ''; ?></div>
 					<input type="hidden" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>">
-					<button type="button" class="button cobble-image-choose"><?php esc_html_e( 'Choose logo', 'cobbleandcandle-core' ); ?></button>
+					<button type="button" class="button cobble-image-choose"><?php 'creator_photo' === $key ? esc_html_e( 'Choose photo', 'cobbleandcandle-core' ) : esc_html_e( 'Choose logo', 'cobbleandcandle-core' ); ?></button>
 					<button type="button" class="button-link cobble-image-remove"<?php echo $value ? '' : ' hidden'; ?>><?php esc_html_e( 'Remove', 'cobbleandcandle-core' ); ?></button>
 				</div>
 			<?php elseif ( 'checkbox' === $type ) : ?>
