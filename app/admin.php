@@ -25,7 +25,7 @@ function core_plugin_package(): string
  * Raise this whenever theme code starts to need something a released plugin lacks, and bump the plugin's
  * version in the same release. The pack step refuses a zip whose bundled plugin is older than this.
  */
-const CORE_MIN_VERSION = '1.2.0';
+const CORE_MIN_VERSION = '1.3.0';
 
 /**
  * Whether the active Core plugin is older than this theme expects.
