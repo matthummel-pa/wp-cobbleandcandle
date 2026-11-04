@@ -12,7 +12,7 @@
 <!-- wp:cobbleandcandle/hero {"align": "full"} -->
 <!-- wp:paragraph {"className": "eyebrow eyebrow\u002d\u002dhero"} -->
 <p class="eyebrow eyebrow--hero"><?php echo esc_html(\App\brand('est') !== ''
-    /* translators: %s: year established (Settings → Restaurant) */
+    /* translators: %s: year established (Settings → Theme Settings → More settings) */
     ? sprintf(__('Supper by candlelight · Since %s', 'cobbleandcandle'), \App\brand('est'))
     : __('Supper by candlelight', 'cobbleandcandle')); ?></p>
 <!-- /wp:paragraph -->

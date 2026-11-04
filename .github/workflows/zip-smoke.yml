@@ -447,7 +447,16 @@ jobs:
           unzip -q "$ZIP" -d "$WP_PATH/wp-content/themes/"
           wp theme activate cobbleandcandle --path="$WP_PATH"
 
-      - name: Install the Core plugin with the notice's button (runs on the server, nothing uploaded)
+      - name: Core installs itself the first time an administrator opens wp-admin, and lands in setup
+        run: bash .github/scripts/nginx-host-test.sh core-auto
+
+      - name: Remove Core again, to test the fallback
+        run: |
+          wp plugin deactivate cobbleandcandle-core --path="$WP_PATH"
+          wp plugin delete cobbleandcandle-core --path="$WP_PATH"
+          wp option delete cobbleandcandle_autoinstall_core --path="$WP_PATH" || true
+
+      - name: Install the Core plugin with the notice's button (the fallback; runs on the server, nothing uploaded)
         run: bash .github/scripts/nginx-host-test.sh core
 
       - name: Demo content

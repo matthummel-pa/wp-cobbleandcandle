@@ -9,10 +9,10 @@
 ## Install
 
 1. **Appearance → Themes → Add New → Upload Theme** → choose `cobbleandcandle.zip` → **Install** → **Activate**. If the upload fails with **413 Request Entity Too Large**, your host’s web server refuses big uploads: follow [Install when the host refuses the upload](troubleshooting.md#install-when-the-host-refuses-the-upload) instead.
-2. A notice appears: **Install & activate Cobble & Candle Core**. Click it. The plugin is bundled inside the theme; it holds your locations, menus, events, rooms and bookings so they survive a theme change.
+2. Cobble & Candle Core installs itself the first time you open the dashboard after activating, and takes you to the setup wizard. The plugin is bundled inside the theme; it holds your locations, menus, events, rooms and bookings so they survive a theme change. If your host does not let WordPress install it automatically, a notice appears instead: click **Install & activate Cobble & Candle Core**.
 3. You land in the **setup wizard**.
 
-## The setup wizard (Settings → Restaurant setup)
+## The setup wizard (Settings → Theme Settings)
 
 | Step | What you do |
 | --- | --- |
@@ -28,7 +28,7 @@ Each step saves on its own; you can stop and come back. Re-running it never dupl
 
 - [ ] **Locations**: set opening hours and holiday hours for each house ([guide](locations-and-hours.md)).
 - [ ] **Menus**: import your menu from a spreadsheet: Food & drink → Import / export ([guide](menus.md)).
-- [ ] **Settings → Restaurant**: upload your logo, add social profiles, check currency.
+- [ ] **Settings → Theme Settings → More settings**: upload your logo, add social profiles, check currency.
 - [ ] **Tools → Cobble & Candle status**: send a test email; fix anything marked *Problem*.
 - [ ] **Rooms** (if you have them): set prices and paste your Airbnb / Booking.com calendar links ([guide](rooms-and-stays.md)).
 - [ ] Replace demo photos with your own (Media → Add New, then set each dish, room or page photo).

@@ -1,6 +1,6 @@
 <?php
 /**
- * Setup wizard (Settings → Restaurant setup): five short steps from a fresh install to a working
+ * Setup wizard (Settings → Theme Settings): five short steps from a fresh install to a working
  * site, with no WP-CLI. Each step saves on its own, so owners can stop and come back. It never
  * deletes or overwrites content: pages, menus and posts that already exist are kept.
  *
@@ -63,7 +63,7 @@ function cobble_setup_update( array $changes ) {
  * Register the wizard screen.
  */
 function cobble_setup_menu() {
-	add_options_page( __( 'Restaurant setup', 'cobbleandcandle-core' ), __( 'Restaurant setup', 'cobbleandcandle-core' ), 'manage_options', 'cobble-setup', 'cobble_render_setup_page' );
+	add_options_page( __( 'Theme Settings', 'cobbleandcandle-core' ), __( 'Theme Settings', 'cobbleandcandle-core' ), 'manage_options', 'cobble-setup', 'cobble_render_setup_page' );
 }
 add_action( 'admin_menu', 'cobble_setup_menu' );
 
@@ -477,18 +477,19 @@ function cobble_render_setup_page() {
 	$step   = isset( $_GET['step'] ) ? sanitize_key( wp_unslash( $_GET['step'] ) ) : 'place';
 	$notice = isset( $_GET['notice'] ) ? sanitize_key( wp_unslash( $_GET['notice'] ) ) : '';
 	// phpcs:enable
-	$step  = array_key_exists( $step, $steps ) ? $step : 'place';
+	$step  = array_key_exists( $step, $steps ) || 'settings' === $step ? $step : 'place';
 	$brand = get_option( 'cobbleandcandle_brand', array() );
 	$brand = is_array( $brand ) ? $brand : array();
 	?>
 	<div class="wrap cobble-admin">
-		<?php cobble_admin_header( __( 'Restaurant setup', 'cobbleandcandle-core' ), __( 'Five short steps from a fresh install to a working site. Nothing you already have is deleted or overwritten.', 'cobbleandcandle-core' ), cobble_setup_url() ); ?>
+		<?php cobble_admin_header( __( 'Theme Settings', 'cobbleandcandle-core' ), __( 'Set up your site step by step, then change your brand details and connections any time under More settings. Nothing you already have is deleted or overwritten.', 'cobbleandcandle-core' ), cobble_setup_url(), false ); ?>
 		<ol class="cobble-steps" aria-label="<?php esc_attr_e( 'Setup steps', 'cobbleandcandle-core' ); ?>">
 			<?php foreach ( $steps as $key => $label ) : ?>
 				<li class="<?php echo in_array( $key, $state['done'], true ) ? 'is-done' : ''; ?>"<?php echo $key === $step ? ' aria-current="step"' : ''; ?>>
 					<a href="<?php echo esc_url( cobble_setup_url( $key ) ); ?>"><?php echo esc_html( $label ); ?></a>
 				</li>
 			<?php endforeach; ?>
+			<li<?php echo 'settings' === $step ? ' aria-current="step"' : ''; ?>><a href="<?php echo esc_url( cobble_setup_url( 'settings' ) ); ?>"><?php esc_html_e( 'More settings', 'cobbleandcandle-core' ); ?></a></li>
 		</ol>
 
 		<?php if ( 'demo' === $notice ) : ?>
@@ -561,7 +562,7 @@ function cobble_render_setup_page() {
 					<label><input type="radio" name="cobble_clock" value="24" <?php checked( $is24 ); ?>> <?php esc_html_e( '24-hour (19:30)', 'cobbleandcandle-core' ); ?></label>
 					</fieldset></td></tr>
 			</table>
-			<p class="description"><?php esc_html_e( 'Upload your logo and add social profiles under Settings → Restaurant.', 'cobbleandcandle-core' ); ?></p>
+			<p class="description"><?php esc_html_e( 'Upload your logo and add social profiles under More settings.', 'cobbleandcandle-core' ); ?></p>
 			<?php cobble_setup_form_close( 'look' ); ?>
 
 		<?php elseif ( 'content' === $step ) : ?>
@@ -604,13 +605,17 @@ function cobble_render_setup_page() {
 			<p><label><input type="checkbox" name="cobble_menus" value="1" checked> <?php esc_html_e( 'Set up the header and footer menus (only menus that are still empty)', 'cobbleandcandle-core' ); ?></label></p>
 			<?php cobble_setup_form_close( 'pages', __( 'Create pages and finish', 'cobbleandcandle-core' ) ); ?>
 
+		<?php elseif ( 'settings' === $step ) : ?>
+			<h2><?php esc_html_e( 'More settings', 'cobbleandcandle-core' ); ?></h2>
+			<?php cobble_render_settings_form(); ?>
+
 		<?php else : ?>
 			<h2><?php esc_html_e( 'You’re open', 'cobbleandcandle-core' ); ?></h2>
 			<p><?php esc_html_e( 'Your site is set up. A few good next steps:', 'cobbleandcandle-core' ); ?></p>
 			<ul style="list-style:disc;margin-left:20px">
 				<li><a href="<?php echo esc_url( admin_url( 'edit.php?post_type=cobble_location' ) ); ?>"><?php esc_html_e( 'Set opening hours and holiday hours for each location', 'cobbleandcandle-core' ); ?></a></li>
 				<li><a href="<?php echo esc_url( admin_url( 'edit.php?post_type=cobble_menu_item&page=cobble-menu-import' ) ); ?>"><?php esc_html_e( 'Import your menu from a spreadsheet', 'cobbleandcandle-core' ); ?></a></li>
-				<li><a href="<?php echo esc_url( admin_url( 'options-general.php?page=cobbleandcandle' ) ); ?>"><?php esc_html_e( 'Upload your logo and add social profiles', 'cobbleandcandle-core' ); ?></a></li>
+				<li><a href="<?php echo esc_url( cobble_setup_url( 'settings' ) ); ?>"><?php esc_html_e( 'Upload your logo and add social profiles', 'cobbleandcandle-core' ); ?></a></li>
 				<?php if ( in_array( 'rooms', $state['kinds'], true ) ) : ?>
 					<li><a href="<?php echo esc_url( admin_url( 'edit.php?post_type=cobble_room' ) ); ?>"><?php esc_html_e( 'Add your rooms, prices and calendar links (Airbnb, Booking.com)', 'cobbleandcandle-core' ); ?></a></li>
 				<?php endif; ?>

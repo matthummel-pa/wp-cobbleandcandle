@@ -16,7 +16,7 @@ Locations, opening hours, menus, events, reservations and restaurant structured 
 * Events with dates, prices, availability, courses and Add to calendar (.ics).
 * Table requests, private dining inquiries and contact messages, emailed to the right location (nonce, honeypot and rate limit protected).
 * Restaurant, Menu, Event and Breadcrumb structured data; meta and share tags when no SEO plugin is active.
-* Settings → Restaurant for logo, brand details, currency and social profiles.
+* Settings → Theme Settings → More settings for logo, brand details, currency and social profiles.
 
 == Changelog ==
 

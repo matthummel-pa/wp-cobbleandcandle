@@ -287,7 +287,7 @@ add_filter(
 );
 
 /**
- * Daily: delete messages older than the retention setting (Settings → Restaurant, default 12 months;
+ * Daily: delete messages older than the retention setting (Settings → Theme Settings → More settings, default 12 months;
  * 0 keeps them forever). Only Messages: bookings and content are never touched.
  */
 function cobble_prune_messages() {

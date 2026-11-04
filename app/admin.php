@@ -36,6 +36,114 @@ function core_plugin_is_outdated(): bool
 }
 
 /**
+ * Install the bundled plugin (replacing an older copy when asked) and activate it.
+ *
+ * Used by the notice's button and by the automatic install after the theme is activated.
+ */
+function install_core_plugin(bool $overwrite = false): true|\WP_Error
+{
+    require_once ABSPATH.'wp-admin/includes/file.php';
+    require_once ABSPATH.'wp-admin/includes/class-wp-upgrader.php';
+    require_once ABSPATH.'wp-admin/includes/plugin.php';
+
+    if ($overwrite || ! file_exists(WP_PLUGIN_DIR.'/'.CORE_PLUGIN)) {
+        if ($overwrite && is_plugin_active(CORE_PLUGIN)) {
+            // Silent, as WordPress does before it updates a plugin: skip the plugin's deactivation hooks, which would
+            // clear its webhook queue and rewrite rules. It is activated again below.
+            deactivate_plugins(CORE_PLUGIN, true);
+        }
+        $upgrader = new \Plugin_Upgrader(new \Automatic_Upgrader_Skin);
+        $result = $upgrader->install(core_plugin_package(), ['overwrite_package' => $overwrite]);
+        if (is_wp_error($result)) {
+            return $result;
+        }
+        if (! $result) {
+            return new \WP_Error('cobbleandcandle_core_install', __('The plugin could not be installed. Upload cobbleandcandle-core.zip from Plugins → Add New → Upload.', 'cobbleandcandle'));
+        }
+    }
+
+    $activated = activate_plugin(CORE_PLUGIN);
+
+    return is_wp_error($activated) ? $activated : true;
+}
+
+/**
+ * Why the theme should not install Core by itself right now, or '' when it can.
+ *
+ * It never replaces or switches on a plugin that is already there: an old pre-1.0 copy, or one the owner turned
+ * off, is left to the notice's button, so the owner chooses. Hosts that ask for FTP details cannot be written to from here, so they also
+ * fall back to the notice.
+ */
+function core_autoinstall_blocker(): string
+{
+    if (function_exists('cobble_get_locations')) {
+        return 'active';
+    }
+    if (function_exists('cc_get_locations')) {
+        return 'legacy';
+    }
+    // The wizard it lands in needs manage_options too, so a custom role without it waits for an administrator.
+    if (! current_user_can('install_plugins') || ! current_user_can('activate_plugins') || ! current_user_can('manage_options')) {
+        return 'caps';
+    }
+    // Installed but switched off: the owner turned it off, so leave it to the notice's Activate button.
+    if (file_exists(WP_PLUGIN_DIR.'/'.CORE_PLUGIN)) {
+        return 'installed';
+    }
+    if (! is_readable(core_plugin_package())) {
+        return 'package';
+    }
+    require_once ABSPATH.'wp-admin/includes/file.php';
+
+    return get_filesystem_method() === 'direct' ? '' : 'filesystem';
+}
+
+/**
+ * Activating the theme queues the install. It runs on the next admin page an administrator opens, not here: this
+ * hook can fire on a request with nobody logged in (for example after `wp theme activate`).
+ */
+add_action('after_switch_theme', function () {
+    update_option('cobbleandcandle_autoinstall_core', time(), false);
+});
+
+/**
+ * Install and activate Core once after the theme is activated, then go straight to the setup wizard.
+ * Any failure falls back to the notice below, which shows the reason and keeps its button.
+ */
+add_action('admin_init', function () {
+    $queued = (int) get_option('cobbleandcandle_autoinstall_core', 0);
+    $method = strtoupper(sanitize_text_field(wp_unslash($_SERVER['REQUEST_METHOD'] ?? '')));
+    // Ordinary dashboard pages only: not admin-post.php, downloads, iframes or the block editor.
+    $pages = ['index.php', 'themes.php', 'plugins.php', 'options-general.php', 'edit.php'];
+    if ($queued === 0 || wp_doing_ajax() || wp_doing_cron() || $method !== 'GET' || ! in_array($GLOBALS['pagenow'] ?? '', $pages, true)) {
+        return;
+    }
+    if ($queued < time() - DAY_IN_SECONDS) {
+        delete_option('cobbleandcandle_autoinstall_core'); // Stale: the theme was activated long ago.
+
+        return;
+    }
+    $blocker = core_autoinstall_blocker();
+    if ($blocker === 'caps') {
+        return; // Wait for an administrator.
+    }
+    // Once only: a failure shows the notice, it does not retry on every page. delete_option() is true for just one of
+    // two requests that arrive together (two tabs), so only one of them installs.
+    if (! delete_option('cobbleandcandle_autoinstall_core') || $blocker !== '') {
+        return;
+    }
+    $result = install_core_plugin();
+    if (is_wp_error($result)) {
+        set_transient('cobbleandcandle_autoinstall_error', $result->get_error_message(), 5 * MINUTE_IN_SECONDS);
+
+        return;
+    }
+    delete_transient('cobbleandcandle_autoinstall_error');
+    wp_safe_redirect(admin_url('options-general.php?page=cobble-setup'));
+    exit;
+});
+
+/**
  * Notice on admin screens while the plugin is missing or inactive.
  */
 add_action('admin_notices', function () {
@@ -73,10 +181,18 @@ add_action('admin_notices', function () {
         $url = '';
         $label = '';
     }
+    $error = get_transient('cobbleandcandle_autoinstall_error');
     ?>
     <div class="notice notice-warning">
         <p><strong><?php esc_html_e('Cobble & Candle needs its companion plugin.', 'cobbleandcandle'); ?></strong>
         <?php esc_html_e('Cobble & Candle Core adds locations, opening hours, menus, events and bookings. Until it is active, those pages stay empty.', 'cobbleandcandle'); ?></p>
+        <?php if (is_string($error) && $error !== '') { ?>
+            <p><?php echo esc_html(sprintf(
+                /* translators: %s: the reason the automatic install failed. */
+                __('It could not be installed automatically (%s). The button below tries again.', 'cobbleandcandle'),
+                $error
+            )); ?></p>
+        <?php } ?>
         <?php if ($url !== '') { ?>
             <p><a class="button button-primary" href="<?php echo esc_url($url); ?>"><?php echo esc_html($label); ?></a></p>
         <?php } else { ?>
@@ -119,7 +235,7 @@ add_action('admin_notices', function () {
 });
 
 /**
- * Install the bundled plugin, activate it, and return to the dashboard.
+ * The notice's button: install the bundled plugin, activate it, and go to the setup wizard.
  */
 add_action('admin_post_cobbleandcandle_install_core', function () {
     if (! current_user_can('install_plugins') || ! current_user_can('activate_plugins')) {
@@ -129,29 +245,11 @@ add_action('admin_post_cobbleandcandle_install_core', function () {
 
     // A pre-1.0 Core, or one older than this theme expects: replace it with the bundled copy.
     $outdated = function_exists('cc_get_locations') || core_plugin_is_outdated();
-    if ($outdated || ! file_exists(WP_PLUGIN_DIR.'/'.CORE_PLUGIN)) {
-        require_once ABSPATH.'wp-admin/includes/class-wp-upgrader.php';
-        require_once ABSPATH.'wp-admin/includes/plugin.php';
-        if ($outdated && is_plugin_active(CORE_PLUGIN)) {
-            // Silent, as WordPress does before it updates a plugin: skip the plugin's deactivation hooks, which would
-            // clear its webhook queue and rewrite rules. It is activated again below.
-            deactivate_plugins(CORE_PLUGIN, true);
-        }
-        $upgrader = new \Plugin_Upgrader(new \Automatic_Upgrader_Skin);
-        $result = $upgrader->install(core_plugin_package(), ['overwrite_package' => $outdated]);
-        if (is_wp_error($result) || ! $result) {
-            wp_die(
-                esc_html(is_wp_error($result) ? $result->get_error_message() : __('The plugin could not be installed. Upload cobbleandcandle-core.zip from Plugins → Add New → Upload.', 'cobbleandcandle')),
-                '',
-                ['back_link' => true]
-            );
-        }
+    $result = install_core_plugin($outdated);
+    if (is_wp_error($result)) {
+        wp_die(esc_html($result->get_error_message()), '', ['back_link' => true]);
     }
-
-    $activated = activate_plugin(CORE_PLUGIN);
-    if (is_wp_error($activated)) {
-        wp_die(esc_html($activated->get_error_message()), '', ['back_link' => true]);
-    }
+    delete_transient('cobbleandcandle_autoinstall_error');
     wp_safe_redirect(admin_url('options-general.php?page=cobble-setup')); // Straight into the setup wizard.
     exit;
 });

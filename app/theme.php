@@ -46,7 +46,7 @@ function direction(): string
 }
 
 /**
- * Brand settings (logo, brand line, est. year, cuisine, price range) from Settings → Restaurant
+ * Brand settings (logo, brand line, est. year, cuisine, price range) from Settings → Theme Settings → More settings
  * (Core plugin). Empty by default; filter `cobbleandcandle/brand` to override.
  */
 function brand(string $key, string $default = ''): string
@@ -62,7 +62,7 @@ function brand(string $key, string $default = ''): string
 }
 
 /**
- * The logo attachment: Settings → Restaurant, else the core Site Logo (custom-logo).
+ * The logo attachment: Settings → Theme Settings → More settings, else the core Site Logo (custom-logo).
  */
 function logo_id(): int
 {
