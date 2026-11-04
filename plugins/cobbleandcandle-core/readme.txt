@@ -3,7 +3,7 @@ Contributors: matthummel
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.1.1
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -17,8 +17,12 @@ Locations, opening hours, menus, events, reservations and restaurant structured 
 * Table requests, private dining inquiries and contact messages, emailed to the right location (nonce, honeypot and rate limit protected).
 * Restaurant, Menu, Event and Breadcrumb structured data; meta and share tags when no SEO plugin is active.
 * Settings → Theme Settings → Brand for logo, brand details, currency and social profiles.
+* Optional Eventbrite connection: your upcoming events arrive as drafts, with the Eventbrite page as the booking link.
 
 == Changelog ==
+
+= 1.2.0 =
+* Theme Settings is one guided page: a Brand tab, a Blocks tab to choose which blocks show in the editor, a one-click Pages & menus step with your own page text, and an optional Eventbrite connection that brings your events in as drafts. Full notes in CHANGELOG.md.
 
 = 1.1.1 =
 * Setup now asks for your timezone, so "Open now" and booking times are right and follow daylight saving. Full notes in CHANGELOG.md.
