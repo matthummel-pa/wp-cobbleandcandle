@@ -29,6 +29,7 @@ function cobble_setup_steps() {
 	return array(
 		'brand'   => __( 'Brand', 'cobbleandcandle-core' ),
 		'look'    => __( 'Look', 'cobbleandcandle-core' ),
+		'fonts'   => __( 'Fonts', 'cobbleandcandle-core' ),
 		'content' => __( 'Content', 'cobbleandcandle-core' ),
 		'pages'   => __( 'Pages & menus', 'cobbleandcandle-core' ),
 		'blocks'  => __( 'Blocks', 'cobbleandcandle-core' ),
@@ -622,6 +623,9 @@ function cobble_render_setup_page() {
 		<?php elseif ( 'pages' === $step ) : ?>
 			<?php cobble_render_pages_step( $state ); ?>
 
+		<?php elseif ( 'fonts' === $step ) : ?>
+			<?php cobble_render_fonts_step(); ?>
+
 		<?php elseif ( 'blocks' === $step ) : ?>
 			<?php cobble_render_blocks_tab(); ?>
 
@@ -629,16 +633,11 @@ function cobble_render_setup_page() {
 			<?php cobble_render_connections_panel(); ?>
 
 		<?php else : ?>
-			<h2><?php esc_html_e( 'You’re open', 'cobbleandcandle-core' ); ?></h2>
-			<p><?php esc_html_e( 'Your site is set up. A few good next steps:', 'cobbleandcandle-core' ); ?></p>
+			<?php cobble_render_setup_checklist( $state ); ?>
+			<h3><?php esc_html_e( 'More to explore', 'cobbleandcandle-core' ); ?></h3>
 			<ul style="list-style:disc;margin-left:20px">
-				<li><a href="<?php echo esc_url( admin_url( 'edit.php?post_type=cobble_location' ) ); ?>"><?php esc_html_e( 'Set opening hours and holiday hours for each location', 'cobbleandcandle-core' ); ?></a></li>
-				<li><a href="<?php echo esc_url( admin_url( 'edit.php?post_type=cobble_menu_item&page=cobble-menu-import' ) ); ?>"><?php esc_html_e( 'Import your menu from a spreadsheet', 'cobbleandcandle-core' ); ?></a></li>
-				<li><a href="<?php echo esc_url( cobble_setup_url( 'brand' ) ); ?>"><?php esc_html_e( 'Upload your logo and add social profiles', 'cobbleandcandle-core' ); ?></a></li>
-				<?php if ( in_array( 'rooms', $state['kinds'], true ) ) : ?>
-					<li><a href="<?php echo esc_url( admin_url( 'edit.php?post_type=cobble_room' ) ); ?>"><?php esc_html_e( 'Add your rooms, prices and calendar links (Airbnb, Booking.com)', 'cobbleandcandle-core' ); ?></a></li>
-				<?php endif; ?>
 				<li><a href="<?php echo esc_url( admin_url( 'site-editor.php' ) ); ?>"><?php esc_html_e( 'Fine-tune pages in the Site Editor', 'cobbleandcandle-core' ); ?></a></li>
+				<li><a href="<?php echo esc_url( admin_url( 'tools.php?page=cobble-status' ) ); ?>"><?php esc_html_e( 'Check your site’s health and send a test email', 'cobbleandcandle-core' ); ?></a></li>
 			</ul>
 			<p><a class="button button-primary" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'View your site', 'cobbleandcandle-core' ); ?></a></p>
 		<?php endif; ?>

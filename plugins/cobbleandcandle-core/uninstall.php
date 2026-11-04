@@ -53,6 +53,21 @@ function cobble_uninstall_site() {
 		delete_option( 'cobbleandcandle_brand' );
 		delete_option( 'cobble_blocks_disabled' );
 		delete_option( 'cobble_accent' );
+		// Fonts the owner added: the choice, the list and the downloaded files.
+		delete_option( 'cobble_fonts' );
+		delete_option( 'cobble_font_roles' );
+		$cobble_fonts_dir = trailingslashit( wp_upload_dir( null, false )['basedir'] ) . 'cobbleandcandle-fonts';
+		foreach ( (array) glob( $cobble_fonts_dir . '/*.woff2' ) as $cobble_font_file ) {
+			wp_delete_file( $cobble_font_file );
+		}
+		if ( is_dir( $cobble_fonts_dir ) && ! is_link( $cobble_fonts_dir ) ) { // Never follow a link out of the uploads folder.
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+			WP_Filesystem();
+			global $wp_filesystem;
+			if ( $wp_filesystem ) {
+				$wp_filesystem->rmdir( $cobble_fonts_dir, true );
+			}
+		}
 	}
 	// A connected service's access token is a secret: always removed, whatever "Remove data" says.
 	delete_option( 'cobble_connections' );
@@ -60,6 +75,7 @@ function cobble_uninstall_site() {
 	delete_transient( 'cobble_eb_sync_lock' );
 	wp_clear_scheduled_hook( 'cobble_ical_sync' );
 	wp_unschedule_hook( 'cobble_ical_sync_room' );
+	delete_transient( 'cobble_gfonts_index' ); // The cached Google Fonts list.
 	delete_option( 'cobble_log' ); // Event log: temporary diagnostics.
 	wp_clear_scheduled_hook( 'cobble_prune_messages' );
 	// Waiting webhook deliveries hold guest details in a transient. Delete them by id: with a persistent object cache
