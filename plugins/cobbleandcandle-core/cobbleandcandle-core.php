@@ -60,6 +60,7 @@ require_once COBBLE_CORE_DIR . 'includes/seo.php';
 require_once COBBLE_CORE_DIR . 'includes/seed.php';
 require_once COBBLE_CORE_DIR . 'includes/setup.php';
 require_once COBBLE_CORE_DIR . 'includes/setup-pages.php';
+require_once COBBLE_CORE_DIR . 'includes/checklist.php';
 
 register_activation_hook(
 	__FILE__,
