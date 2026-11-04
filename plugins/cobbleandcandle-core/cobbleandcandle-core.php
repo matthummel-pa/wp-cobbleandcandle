@@ -35,6 +35,7 @@ require_once COBBLE_CORE_DIR . 'includes/migrate.php';
 require_once COBBLE_CORE_DIR . 'includes/post-types.php';
 require_once COBBLE_CORE_DIR . 'includes/blocks.php';
 require_once COBBLE_CORE_DIR . 'includes/block-picker.php';
+require_once COBBLE_CORE_DIR . 'includes/fonts.php';
 require_once COBBLE_CORE_DIR . 'includes/providers.php';
 require_once COBBLE_CORE_DIR . 'includes/webhooks.php';
 require_once COBBLE_CORE_DIR . 'includes/connections.php';
@@ -59,6 +60,8 @@ require_once COBBLE_CORE_DIR . 'includes/seo.php';
 require_once COBBLE_CORE_DIR . 'includes/seed.php';
 require_once COBBLE_CORE_DIR . 'includes/setup.php';
 require_once COBBLE_CORE_DIR . 'includes/setup-pages.php';
+require_once COBBLE_CORE_DIR . 'includes/colors.php';
+require_once COBBLE_CORE_DIR . 'includes/checklist.php';
 require_once COBBLE_CORE_DIR . 'includes/announcement.php';
 
 register_activation_hook(

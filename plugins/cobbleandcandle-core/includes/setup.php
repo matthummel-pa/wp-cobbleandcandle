@@ -29,6 +29,7 @@ function cobble_setup_steps() {
 	return array(
 		'brand'   => __( 'Brand', 'cobbleandcandle-core' ),
 		'look'    => __( 'Look', 'cobbleandcandle-core' ),
+		'fonts'   => __( 'Fonts', 'cobbleandcandle-core' ),
 		'content' => __( 'Content', 'cobbleandcandle-core' ),
 		'pages'   => __( 'Pages & menus', 'cobbleandcandle-core' ),
 		'blocks'  => __( 'Blocks', 'cobbleandcandle-core' ),
@@ -365,13 +366,21 @@ function cobble_setup_save() {
 		if ( '' !== $direction && cobble_setup_current_direction() !== $direction && current_user_can( 'edit_theme_options' ) ) {
 			cobble_setup_apply_direction( $direction );
 		}
+		// The accent colour is checked against the style that is now active. A colour that is too faint is not saved.
+		$look_problems = array();
+		if ( isset( $_POST['cobble_accent'] ) && is_scalar( $_POST['cobble_accent'] ) && current_user_can( 'edit_theme_options' ) ) {
+			$problem = cobble_accent_save( sanitize_text_field( wp_unslash( $_POST['cobble_accent'] ) ), '' !== $direction ? $direction : cobble_setup_current_direction() );
+			if ( '' !== $problem ) {
+				$look_problems[] = $problem;
+			}
+		}
 		// The announcement bar: all of it is saved, or none of it and the reasons are shown.
 		if ( isset( $_POST['cobble_ann'] ) && is_array( $_POST['cobble_ann'] ) && current_user_can( 'edit_theme_options' ) ) { // Anything but a list of fields is ignored.
-			$problems = cobble_announcement_save( wp_unslash( $_POST['cobble_ann'] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every field is cleaned in cobble_announcement_save().
-			if ( $problems ) {
-				set_transient( 'cobble_setup_errors_' . get_current_user_id(), $problems, MINUTE_IN_SECONDS );
-				$stay = true;
-			}
+			$look_problems = array_merge( $look_problems, cobble_announcement_save( wp_unslash( $_POST['cobble_ann'] ) ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every field is cleaned in cobble_announcement_save().
+		}
+		if ( $look_problems ) {
+			set_transient( 'cobble_setup_errors_' . get_current_user_id(), $look_problems, MINUTE_IN_SECONDS );
+			$stay = true;
 		}
 	} elseif ( 'content' === $step ) {
 		$mode = isset( $_POST['cobble_content'] ) ? sanitize_key( wp_unslash( $_POST['cobble_content'] ) ) : '';
@@ -571,7 +580,7 @@ function cobble_render_setup_page() {
 						<td><fieldset class="cobble-styles"><legend class="screen-reader-text"><?php esc_html_e( 'Style', 'cobbleandcandle-core' ); ?></legend>
 						<?php foreach ( $directions as $slug => $dir ) : ?>
 							<label class="cobble-style">
-								<input type="radio" name="cobble_direction" value="<?php echo esc_attr( $slug ); ?>" <?php checked( $slug, cobble_setup_current_direction() ); ?>>
+								<input type="radio" name="cobble_direction" value="<?php echo esc_attr( $slug ); ?>" data-bg="<?php echo esc_attr( cobble_accent_surfaces( $slug )['page'] ); ?>" <?php checked( $slug, cobble_setup_current_direction() ); ?>>
 								<span class="cobble-style-sw" style="background:linear-gradient(135deg,<?php echo esc_attr( (string) sanitize_hex_color( $dir['sw'][0] ) ); ?> 55%,<?php echo esc_attr( (string) sanitize_hex_color( $dir['sw'][1] ) ); ?> 55%)"></span>
 								<strong><?php echo esc_html( $dir['label'] ); ?></strong> <span class="description"><?php echo esc_html( $dir['title'] ); ?></span>
 							</label>
@@ -579,6 +588,7 @@ function cobble_render_setup_page() {
 						<p class="description"><?php esc_html_e( 'Changing style replaces colour and font changes made in the Site Editor (earlier versions stay in Appearance → Editor → Styles → Revisions). Keep the current style to leave them as they are.', 'cobbleandcandle-core' ); ?></p>
 						</fieldset></td></tr>
 				<?php endif; ?>
+				<?php cobble_render_accent_row(); ?>
 				<?php cobble_render_announcement_rows(); ?>
 				<tr><th scope="row"><?php esc_html_e( 'Clock', 'cobbleandcandle-core' ); ?></th>
 					<td><fieldset><legend class="screen-reader-text"><?php esc_html_e( 'Clock', 'cobbleandcandle-core' ); ?></legend>
@@ -622,6 +632,9 @@ function cobble_render_setup_page() {
 		<?php elseif ( 'pages' === $step ) : ?>
 			<?php cobble_render_pages_step( $state ); ?>
 
+		<?php elseif ( 'fonts' === $step ) : ?>
+			<?php cobble_render_fonts_step(); ?>
+
 		<?php elseif ( 'blocks' === $step ) : ?>
 			<?php cobble_render_blocks_tab(); ?>
 
@@ -629,16 +642,11 @@ function cobble_render_setup_page() {
 			<?php cobble_render_connections_panel(); ?>
 
 		<?php else : ?>
-			<h2><?php esc_html_e( 'You’re open', 'cobbleandcandle-core' ); ?></h2>
-			<p><?php esc_html_e( 'Your site is set up. A few good next steps:', 'cobbleandcandle-core' ); ?></p>
+			<?php cobble_render_setup_checklist( $state ); ?>
+			<h3><?php esc_html_e( 'More to explore', 'cobbleandcandle-core' ); ?></h3>
 			<ul style="list-style:disc;margin-left:20px">
-				<li><a href="<?php echo esc_url( admin_url( 'edit.php?post_type=cobble_location' ) ); ?>"><?php esc_html_e( 'Set opening hours and holiday hours for each location', 'cobbleandcandle-core' ); ?></a></li>
-				<li><a href="<?php echo esc_url( admin_url( 'edit.php?post_type=cobble_menu_item&page=cobble-menu-import' ) ); ?>"><?php esc_html_e( 'Import your menu from a spreadsheet', 'cobbleandcandle-core' ); ?></a></li>
-				<li><a href="<?php echo esc_url( cobble_setup_url( 'brand' ) ); ?>"><?php esc_html_e( 'Upload your logo and add social profiles', 'cobbleandcandle-core' ); ?></a></li>
-				<?php if ( in_array( 'rooms', $state['kinds'], true ) ) : ?>
-					<li><a href="<?php echo esc_url( admin_url( 'edit.php?post_type=cobble_room' ) ); ?>"><?php esc_html_e( 'Add your rooms, prices and calendar links (Airbnb, Booking.com)', 'cobbleandcandle-core' ); ?></a></li>
-				<?php endif; ?>
 				<li><a href="<?php echo esc_url( admin_url( 'site-editor.php' ) ); ?>"><?php esc_html_e( 'Fine-tune pages in the Site Editor', 'cobbleandcandle-core' ); ?></a></li>
+				<li><a href="<?php echo esc_url( admin_url( 'tools.php?page=cobble-status' ) ); ?>"><?php esc_html_e( 'Check your site’s health and send a test email', 'cobbleandcandle-core' ); ?></a></li>
 			</ul>
 			<p><a class="button button-primary" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'View your site', 'cobbleandcandle-core' ); ?></a></p>
 		<?php endif; ?>

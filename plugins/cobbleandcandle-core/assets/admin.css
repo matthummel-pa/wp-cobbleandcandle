@@ -184,6 +184,12 @@
 .cobble-styles { display: grid; gap: 10px; }
 .cobble-style { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--cobble-line); border-radius: 8px; cursor: pointer; max-width: 460px; }
 .cobble-style:has(input:checked) { border-color: var(--cobble-gold); box-shadow: 0 0 0 1px var(--cobble-gold); background: var(--cobble-paper); }
+.cobble-accent-field { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 6px; }
+.cobble-accent-field input[type="color"] { width: 44px; height: 44px; padding: 2px; }
+.cobble-accent-check { margin: 8px 0 0; max-width: 640px; padding-inline-start: 10px; border-inline-start: 4px solid transparent; }
+.cobble-accent-check[data-level="good"] { border-color: #1a7f37; }
+.cobble-accent-check[data-level="ui"] { border-color: #b26a00; }
+.cobble-accent-check[data-level="low"] { border-color: #b32d2e; }
 .cobble-style-sw { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.15); }
 .cobble-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 24px; }
 
@@ -217,4 +223,30 @@
 }
 @media (prefers-reduced-motion: reduce) {
 	.cobble-admin-page *, .cobble-admin-content * { transition: none !important; }
+}
+
+/* Phone width: the Pages and Fonts tables have three or four columns, which leaves the names a sliver. Below 600px each row
+   becomes a small stack instead. */
+@media (max-width: 600px) {
+	.cobble-admin-page .cobble-pages-table thead,
+	.cobble-admin-page .cobble-fonts-table thead { display: none; }
+	.cobble-admin-page .cobble-pages-table,
+	.cobble-admin-page .cobble-pages-table tbody,
+	.cobble-admin-page .cobble-fonts-table,
+	.cobble-admin-page .cobble-fonts-table tbody { display: block; }
+	.cobble-admin-page .cobble-pages-table tr { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 4px 10px; padding: 12px; }
+	.cobble-admin-page .cobble-pages-table td { display: block; width: auto; padding: 0; border: 0; }
+	.cobble-admin-page .cobble-pages-table td:nth-child(3) { grid-column: 2; font-size: 12px; color: #50575e; }
+	.cobble-admin-page .cobble-fonts-table tr { display: block; padding: 12px; }
+	.cobble-admin-page .cobble-fonts-table td { display: block; width: auto; padding: 2px 0; border: 0; }
+	.cobble-admin-page .cobble-fonts-table td:last-child { margin-top: 6px; }
+}
+
+/* Tap targets: a label around a checkbox or radio button is at least 24px tall (WCAG 2.2 AA target size). :where() keeps this at
+   the lowest specificity, so cards and other layouts that set their own display or height still win. */
+.cobble-admin-page :where(label:has(> input[type="checkbox"]), label:has(> input[type="radio"])) {
+	display: inline-block;
+	box-sizing: border-box;
+	min-height: 28px;
+	padding-block: 3px;
 }

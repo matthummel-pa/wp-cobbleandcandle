@@ -665,8 +665,10 @@ input::placeholder,textarea::placeholder{color:var(--color-muted);opacity:1}
 
 @media (max-width:1179px){
   .nav--l,.nav--r,.hdr-order{display:none}
-  .hdr-in{grid-template-columns:1fr auto}
-  .brand{justify-self:start}
+  .hdr-in{grid-template-columns:minmax(0,1fr) auto}
+  /* A wide heading font (chosen in Theme Settings → Fonts) must not push the name into the menu button: let it wrap. */
+  .brand{justify-self:start;min-width:0}
+  .brand-n{white-space:normal;line-height:1.15}
   .hdr-burger{display:inline-grid}
   .util-phone{display:none}
   .menu-teaser,.split--board{grid-template-columns:minmax(0,1fr) 340px}

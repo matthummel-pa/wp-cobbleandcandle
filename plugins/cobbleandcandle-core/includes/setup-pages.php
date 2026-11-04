@@ -540,7 +540,7 @@ function cobble_render_pages_step( array $state ) {
 	<details class="cobble-customize" style="margin:16px 0">
 		<summary style="cursor:pointer"><strong><?php esc_html_e( 'Customize pages and menus', 'cobbleandcandle-core' ); ?></strong></summary>
 		<p><?php esc_html_e( 'Tick the pages to create. For each new page you can choose which sections it has and type your own heading, intro and text, or leave it as it is and change it later in the editor. Pages you already have are never changed.', 'cobbleandcandle-core' ); ?></p>
-	<table class="widefat striped" style="max-width:1000px">
+	<table class="widefat striped cobble-pages-table" style="max-width:1000px">
 		<thead><tr>
 			<th scope="col" style="width:70px"><?php esc_html_e( 'Create', 'cobbleandcandle-core' ); ?></th>
 			<th scope="col"><?php esc_html_e( 'Page', 'cobbleandcandle-core' ); ?></th>
