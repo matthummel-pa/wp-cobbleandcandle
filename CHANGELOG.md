@@ -5,6 +5,12 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 ## [Unreleased]
 
 ### Added
+- **A more useful Pages & menus step.** Every page shows whether it already exists (with Edit and View links). Each new page has a **Choose sections and add your text** panel: your own heading and intro, tickable sections (the theme's layout, plus blocks such as the page header, hours or events), and your own text under the header. New pages: Contact, Private dining, and Tavern and Bed & Breakfast landing pages, ticked according to what the place runs. New options to create pages as drafts and, on a new site with plain links, to switch to clean links such as /menu/.
+
+### Changed
+- **Menus are topped up, not only filled.** The menu step shows what each menu has and what it would add, and adds only the missing links (so a page made later joins the menus), never removing or reordering anything. Before, only an empty menu was filled. A summary of what was created, kept and added is shown afterwards.
+
+### Added
 - **Blocks tab in Theme Settings.** Lists the blocks that come with the theme, grouped by purpose, so the owner can choose which appear in the editor's block picker, with a "Show all blocks" button. Un-ticked blocks are only hidden from the picker: blocks already on pages keep rendering and stay editable, and patterns that contain them still insert. New blocks start on. Template-only blocks (Event Details, Room Details, Site Footer) are not listed.
 
 ### Changed
