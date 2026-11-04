@@ -46,6 +46,52 @@ function direction(): string
 }
 
 /**
+ * A style's colour tokens as written in tokens.css (name without the leading dashes => #RRGGBB), so the plugin's
+ * colour pickers start from the real values instead of a copy that could drift. Lampwright is the base; every other
+ * style overrides some of it. Only plain hex values are returned (computed colours such as color-mix() are skipped).
+ *
+ * @return array<string, string>
+ */
+function direction_tokens(string $direction): array
+{
+    static $cache = [];
+    if (! array_key_exists($direction, directions())) {
+        return [];
+    }
+    if (isset($cache[$direction])) {
+        return $cache[$direction];
+    }
+
+    $css = (string) file_get_contents(get_theme_file_path('resources/css/tokens.css')); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local theme file.
+    $read = static function (string $pattern) use ($css): array {
+        $found = [];
+        if (preg_match_all($pattern, $css, $blocks)) {
+            foreach ($blocks[1] as $block) {
+                if (preg_match_all('/--([a-z0-9-]+)\s*:\s*(#[0-9A-Fa-f]{6})\s*;/', $block, $pairs, PREG_SET_ORDER)) {
+                    foreach ($pairs as $pair) {
+                        $found[$pair[1]] = strtoupper($pair[2]);
+                    }
+                }
+            }
+        }
+
+        return $found;
+    };
+
+    // Lampwright: the default values in @theme, then its own block. Other styles replace what they define.
+    $tokens = $read('/@theme static \{(.*?)
+\}/s') + [];
+    $tokens = array_merge($tokens, $read('/:root, \[data-theme="lampwright"\]\s*\{(.*?)
+\}/s'));
+    if ($direction !== 'lampwright') {
+        $tokens = array_merge($tokens, $read('/\[data-theme="'.preg_quote($direction, '/').'"\]\s*\{(.*?)
+\}/s'));
+    }
+
+    return $cache[$direction] = $tokens;
+}
+
+/**
  * Brand settings (logo, brand line, est. year, cuisine, price range) from Settings → Theme Settings → Brand
  * (Core plugin). Empty by default; filter `cobbleandcandle/brand` to override.
  */
