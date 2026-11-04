@@ -235,3 +235,12 @@
 	.cobble-admin-page .cobble-fonts-table td { display: block; width: auto; padding: 2px 0; border: 0; }
 	.cobble-admin-page .cobble-fonts-table td:last-child { margin-top: 6px; }
 }
+
+/* Tap targets: a label around a checkbox or radio button is at least 24px tall (WCAG 2.2 AA target size). :where() keeps this at
+   the lowest specificity, so cards and other layouts that set their own display or height still win. */
+.cobble-admin-page :where(label:has(> input[type="checkbox"]), label:has(> input[type="radio"])) {
+	display: inline-block;
+	box-sizing: border-box;
+	min-height: 28px;
+	padding-block: 3px;
+}
