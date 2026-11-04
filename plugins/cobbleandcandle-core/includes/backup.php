@@ -40,7 +40,7 @@ function cobble_backup_sections() {
 			'reset'  => 'cobble_backup_reset_brand',
 		),
 		'look'   => array(
-			'label'  => __( 'Look: style and 12 or 24-hour clock', 'cobbleandcandle-core' ),
+			'label'  => __( 'Look: style, colours and 12 or 24-hour clock', 'cobbleandcandle-core' ),
 			'export' => 'cobble_backup_export_look',
 			'import' => 'cobble_backup_import_look',
 			'reset'  => 'cobble_backup_reset_look',
@@ -184,6 +184,7 @@ function cobble_backup_export_look() {
 	return array(
 		'direction' => cobble_setup_current_direction(),
 		'clock'     => preg_match( '/[GH]/', (string) get_option( 'time_format' ) ) ? '24' : '12',
+		'colors'    => cobble_style_colors(), // The colours chosen for each style (only what differs from the style's own).
 	);
 }
 
@@ -201,6 +202,12 @@ function cobble_backup_import_look( array $data ) {
 			$done[] = __( 'style (colour and font changes made in the Site Editor were replaced)', 'cobbleandcandle-core' );
 		}
 	}
+	// Colours go through the same checks as the Look tab: all of them or none, and nothing too faint to read.
+	if ( is_array( $data['colors'] ?? null ) && current_user_can( 'edit_theme_options' ) ) {
+		$done[] = array() === cobble_style_colors_save( $data['colors'] )
+			? __( 'colours', 'cobbleandcandle-core' )
+			: __( 'no colours (some would be too faint to read, so none were applied)', 'cobbleandcandle-core' );
+	}
 	$clock = is_scalar( $data['clock'] ?? null ) ? (string) $data['clock'] : '';
 	$is24  = (bool) preg_match( '/[GH]/', (string) get_option( 'time_format' ) );
 	if ( '24' === $clock && ! $is24 ) {
@@ -214,16 +221,21 @@ function cobble_backup_import_look( array $data ) {
 }
 
 /**
- * Part: look. Back to the default style. The clock is a site setting and is left alone.
+ * Part: look. Back to the default style and the style's own colours. The clock is a site setting and is left alone.
  *
  * @return array<int, string> What changed.
  */
 function cobble_backup_reset_look() {
+	$lines = array();
+	if ( cobble_style_colors() && current_user_can( 'edit_theme_options' ) ) {
+		cobble_style_colors_save( array() );
+		$lines[] = __( 'colours (every style is back to its own)', 'cobbleandcandle-core' );
+	}
 	$default = 'lampwright';
 	if ( current_user_can( 'edit_theme_options' ) && array_key_exists( $default, cobble_setup_directions() ) && cobble_setup_current_direction() !== $default && cobble_setup_apply_direction( $default ) ) {
-		return array( __( 'style (colour and font changes made in the Site Editor were replaced)', 'cobbleandcandle-core' ) );
+		$lines[] = __( 'style (colour and font changes made in the Site Editor were replaced)', 'cobbleandcandle-core' );
 	}
-	return array();
+	return $lines;
 }
 
 /**

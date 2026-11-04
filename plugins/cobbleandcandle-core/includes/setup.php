@@ -366,13 +366,10 @@ function cobble_setup_save() {
 		if ( '' !== $direction && cobble_setup_current_direction() !== $direction && current_user_can( 'edit_theme_options' ) ) {
 			cobble_setup_apply_direction( $direction );
 		}
-		// The accent colour is checked against the style that is now active. A colour that is too faint is not saved.
+		// Colours for each style: all of them are saved, or none and the reasons are shown.
 		$look_problems = array();
-		if ( isset( $_POST['cobble_accent'] ) && is_scalar( $_POST['cobble_accent'] ) && current_user_can( 'edit_theme_options' ) ) {
-			$problem = cobble_accent_save( sanitize_text_field( wp_unslash( $_POST['cobble_accent'] ) ), '' !== $direction ? $direction : cobble_setup_current_direction() );
-			if ( '' !== $problem ) {
-				$look_problems[] = $problem;
-			}
+		if ( isset( $_POST['cobble_colors'] ) && is_array( $_POST['cobble_colors'] ) && current_user_can( 'edit_theme_options' ) ) { // Anything but a list of styles is ignored.
+			$look_problems = cobble_style_colors_save( wp_unslash( $_POST['cobble_colors'] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every value is cleaned in cobble_style_colors_save().
 		}
 		// The announcement bar: all of it is saved, or none of it and the reasons are shown.
 		if ( isset( $_POST['cobble_ann'] ) && is_array( $_POST['cobble_ann'] ) && current_user_can( 'edit_theme_options' ) ) { // Anything but a list of fields is ignored.
@@ -580,16 +577,18 @@ function cobble_render_setup_page() {
 					<tr><th scope="row"><?php esc_html_e( 'Style', 'cobbleandcandle-core' ); ?></th>
 						<td><fieldset class="cobble-styles"><legend class="screen-reader-text"><?php esc_html_e( 'Style', 'cobbleandcandle-core' ); ?></legend>
 						<?php foreach ( $directions as $slug => $dir ) : ?>
-							<label class="cobble-style">
-								<input type="radio" name="cobble_direction" value="<?php echo esc_attr( $slug ); ?>" data-bg="<?php echo esc_attr( cobble_accent_surfaces( $slug )['page'] ); ?>" <?php checked( $slug, cobble_setup_current_direction() ); ?>>
+							<div class="cobble-style-card">
+								<label class="cobble-style">
+								<input type="radio" name="cobble_direction" value="<?php echo esc_attr( $slug ); ?>" <?php checked( $slug, cobble_setup_current_direction() ); ?>>
 								<span class="cobble-style-sw" style="background:linear-gradient(135deg,<?php echo esc_attr( (string) sanitize_hex_color( $dir['sw'][0] ) ); ?> 55%,<?php echo esc_attr( (string) sanitize_hex_color( $dir['sw'][1] ) ); ?> 55%)"></span>
 								<strong><?php echo esc_html( $dir['label'] ); ?></strong> <span class="description"><?php echo esc_html( $dir['title'] ); ?></span>
-							</label>
+								</label>
+								<?php cobble_render_style_colors( $slug, $dir['label'] ); ?>
+							</div>
 						<?php endforeach; ?>
 						<p class="description"><?php esc_html_e( 'Changing style replaces colour and font changes made in the Site Editor (earlier versions stay in Appearance → Editor → Styles → Revisions). Keep the current style to leave them as they are.', 'cobbleandcandle-core' ); ?></p>
 						</fieldset></td></tr>
 				<?php endif; ?>
-				<?php cobble_render_accent_row(); ?>
 				<?php cobble_render_announcement_rows(); ?>
 				<tr><th scope="row"><?php esc_html_e( 'Clock', 'cobbleandcandle-core' ); ?></th>
 					<td><fieldset><legend class="screen-reader-text"><?php esc_html_e( 'Clock', 'cobbleandcandle-core' ); ?></legend>
