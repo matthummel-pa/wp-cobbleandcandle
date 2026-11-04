@@ -4,7 +4,7 @@ The theme comes with ready-made blocks for the parts of a restaurant, tavern or 
 
 ## Choose which blocks you see
 
-Open **Settings → Theme Settings → Blocks**. Blocks are grouped by what they do (Page sections, Menus and food, Locations and hours, Events, Rooms and stays, Gallery, Site frame).
+Open **Settings → Theme Settings → Blocks**. Blocks are grouped by what they do (Page sections, Menus and food, Locations and hours, Events, Rooms and stays, Gallery, Site frame). Each group is a tile with the number of blocks under its name: pick a tile to see only that group, or **All** to see everything. The address changes with the tile, so you can bookmark or share a group. The arrow keys, Home and End move between tiles.
 
 - **Tick** a block to keep it in the block picker.
 - **Un-tick** a block to hide it from the picker. Use this to keep the list short for the people who edit your pages.

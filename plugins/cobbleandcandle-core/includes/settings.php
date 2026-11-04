@@ -124,15 +124,21 @@ function cobble_register_settings() {
 add_action( 'admin_init', 'cobble_register_settings' );
 
 /**
- * The logo picker script, on the "More settings" tab of Settings → Theme Settings only.
+ * Scripts for Settings → Theme Settings: the logo picker on More settings, the section tabs on Blocks.
  *
  * @param string $hook Current admin page hook.
  */
 function cobble_enqueue_settings_assets( $hook ) {
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- reading which tab is open.
-	if ( 'settings_page_cobble-setup' === $hook && isset( $_GET['step'] ) && 'settings' === sanitize_key( wp_unslash( $_GET['step'] ) ) ) {
+	if ( 'settings_page_cobble-setup' !== $hook || ! isset( $_GET['step'] ) ) {
+		return;
+	}
+	$step = sanitize_key( wp_unslash( $_GET['step'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- reading which tab is open, nothing is changed.
+	if ( 'settings' === $step ) {
 		wp_enqueue_media();
 		wp_enqueue_script( 'cobble-settings', COBBLE_CORE_URL . 'assets/settings.js', array( 'jquery' ), COBBLE_CORE_VERSION, true );
+	} elseif ( 'blocks' === $step ) {
+		wp_enqueue_script( 'cobble-block-tabs', COBBLE_CORE_URL . 'assets/block-tabs.js', array(), COBBLE_CORE_VERSION, true );
 	}
 }
 add_action( 'admin_enqueue_scripts', 'cobble_enqueue_settings_assets' );

@@ -5,17 +5,13 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 ## [Unreleased]
 
 ### Added
+- **Blocks tab in Theme Settings.** Lists the blocks that come with the theme, grouped by purpose, so the owner can choose which appear in the editor's block picker, with a "Show all blocks" button. Un-ticked blocks are only hidden from the picker: blocks already on pages keep rendering and stay editable, and patterns that contain them still insert. New blocks start on. Template-only blocks (Event Details, Room Details, Site Footer) are not listed. Each card has an icon and its description, and a tile bar (All plus one per group, each showing how many blocks it holds) shows one group at a time with a short animation (none with reduced motion). Each group has its own address, and Save returns to the group you were on.
 - **A more useful Pages & menus step.** Every page shows whether it already exists (with Edit and View links). Each new page has a **Choose sections and add your text** panel: your own heading and intro, tickable sections (the theme's layout, plus blocks such as the page header, hours or events), and your own text under the header. New pages: Contact, Private dining, and Tavern and Bed & Breakfast landing pages, ticked according to what the place runs. New options to create pages as drafts and, on a new site with plain links, to switch to clean links such as /menu/.
-
-### Changed
-- **Menus are topped up, not only filled.** The menu step shows what each menu has and what it would add, and adds only the missing links (so a page made later joins the menus), never removing or reordering anything. Before, only an empty menu was filled. A summary of what was created, kept and added is shown afterwards.
-
-### Added
-- **Blocks tab in Theme Settings.** Lists the blocks that come with the theme, grouped by purpose, so the owner can choose which appear in the editor's block picker, with a "Show all blocks" button. Un-ticked blocks are only hidden from the picker: blocks already on pages keep rendering and stay editable, and patterns that contain them still insert. New blocks start on. Template-only blocks (Event Details, Room Details, Site Footer) are not listed.
 
 ### Changed
 - **Simpler install.** After the theme is activated, Cobble & Candle Core installs and activates itself the first time an administrator opens the dashboard, and the setup wizard opens, with no notice to click. It never replaces a plugin that is already running (an old pre-1.0 copy still waits for the notice's button), and if the host does not allow it, the notice and its button stay, now with the reason. CI checks both paths on an nginx host.
 - **One Theme Settings page.** "Restaurant setup" is now **Settings → Theme Settings**, and the separate **Settings → Restaurant** page is gone: its brand, search, social, connection and privacy settings are the last tab, **More settings**, of the same page. The page shows one row of buttons (the steps, then More settings) instead of two; the quick links to Menus, Bookings and the rest stay on the other screens. Old Restaurant bookmarks open the More settings tab.
+- **Menus are topped up, not only filled.** The menu step shows what each menu has and what it would add, and adds only the missing links (so a page made later joins the menus), never removing or reordering anything. Before, only an empty menu was filled. A summary of what was created, kept and added is shown afterwards.
 
 ## [1.1.1] — 2026-11-03
 
