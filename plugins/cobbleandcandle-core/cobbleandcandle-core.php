@@ -63,6 +63,7 @@ require_once COBBLE_CORE_DIR . 'includes/setup-pages.php';
 require_once COBBLE_CORE_DIR . 'includes/colors.php';
 require_once COBBLE_CORE_DIR . 'includes/checklist.php';
 require_once COBBLE_CORE_DIR . 'includes/announcement.php';
+require_once COBBLE_CORE_DIR . 'includes/backup.php';
 
 register_activation_hook(
 	__FILE__,
