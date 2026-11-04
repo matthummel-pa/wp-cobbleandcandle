@@ -4,6 +4,9 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+### Added
+- **Accent colour on the Look tab.** Pick one brand colour for buttons, links and highlights, with a colour picker and a live readability check against the page background (easy to read, fine for buttons only, or too faint). A colour that is too faint is not saved, and a “Use #xxxxxx” button offers the closest readable shade. Button text switches between black and white by itself, and the hero and footer get a matching shade that stays readable on their backgrounds. Also applied in the block editor. Clearing it returns to the style’s own colour. Removed with the other settings when the plugin is deleted with “Remove data on uninstall” ticked.
+
 ## [1.2.0] — 2026-11-04
 
 Theme Settings is rebuilt as one guided page, setup installs itself, and events can come in from Eventbrite.

@@ -20,10 +20,10 @@ use Illuminate\Support\Facades\Vite;
 function directions(): array
 {
     return [
-        'lampwright' => ['label' => 'Lampwright', 'title' => __('Candlelit Old Town', 'cobbleandcandle'), 'sw' => ['#15110D', '#C79A55'], 'font' => 'BodoniModa-400-normal.woff2'],
-        'ember-arch' => ['label' => 'Ember & Arch', 'title' => __('Brick & Ember', 'cobbleandcandle'), 'sw' => ['#1F1410', '#E2692A'], 'font' => 'EBGaramond-500-normal.woff2'],
-        'ashlar-iron' => ['label' => 'Ashlar & Iron', 'title' => __('Limestone & Iron', 'cobbleandcandle'), 'sw' => ['#EFE6D6', '#7A2A2E'], 'font' => 'Marcellus-400-normal.woff2'],
-        'daylight' => ['label' => 'Daylight', 'title' => __('Café & Brunch', 'cobbleandcandle'), 'sw' => ['#FBF7F0', '#B14E25'], 'font' => 'Outfit-var.woff2'],
+        'lampwright' => ['label' => 'Lampwright', 'title' => __('Candlelit Old Town', 'cobbleandcandle'), 'sw' => ['#15110D', '#C79A55'], 'surfaces' => ['#15110D', '#15110D', '#0F0C09'], 'font' => 'BodoniModa-400-normal.woff2'],
+        'ember-arch' => ['label' => 'Ember & Arch', 'title' => __('Brick & Ember', 'cobbleandcandle'), 'sw' => ['#1F1410', '#E2692A'], 'surfaces' => ['#1F1410', '#1F1410', '#170F0C'], 'font' => 'EBGaramond-500-normal.woff2'],
+        'ashlar-iron' => ['label' => 'Ashlar & Iron', 'title' => __('Limestone & Iron', 'cobbleandcandle'), 'sw' => ['#EFE6D6', '#7A2A2E'], 'surfaces' => ['#EFE6D6', '#231C17', '#231C17'], 'font' => 'Marcellus-400-normal.woff2'],
+        'daylight' => ['label' => 'Daylight', 'title' => __('Café & Brunch', 'cobbleandcandle'), 'sw' => ['#FBF7F0', '#B14E25'], 'surfaces' => ['#FBF7F0', '#F6EFE3', '#2B2622'], 'font' => 'Outfit-var.woff2'],
     ];
 }
 

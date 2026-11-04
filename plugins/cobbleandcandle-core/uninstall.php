@@ -52,6 +52,7 @@ function cobble_uninstall_site() {
 		}
 		delete_option( 'cobbleandcandle_brand' );
 		delete_option( 'cobble_blocks_disabled' );
+		delete_option( 'cobble_accent' );
 	}
 	// A connected service's access token is a secret: always removed, whatever "Remove data" says.
 	delete_option( 'cobble_connections' );
