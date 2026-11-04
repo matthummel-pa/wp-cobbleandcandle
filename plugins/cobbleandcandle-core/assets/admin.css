@@ -111,6 +111,75 @@
 .cobble-admin-page .cobble-steps li.is-done { border-color: var(--cobble-gold); }
 
 .cobble-admin-page .cobble-steps a { color: inherit; text-decoration: none; }
+
+/* Blocks tab: cards in a grid. The checkbox is a real, visible control inside each card, so it works with a keyboard
+   and a screen reader; the card also says "In picker" or "Hidden" in words, not only in colour. */
+.cobble-admin-page .cobble-block-summary { margin: 0 0 18px; font-weight: 600; }
+.cobble-admin-page .cobble-block-group { max-width: 1100px; margin: 0 0 26px; padding: 0; border: 0; }
+.cobble-admin-page .cobble-block-group legend { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; width: 100%; padding: 0; margin: 0 0 10px; }
+.cobble-admin-page .cobble-block-group-title { font-family: var(--cobble-display); font-size: 20px; color: var(--cobble-ink); }
+.cobble-admin-page .cobble-block-group-count { font-size: 12px; color: #50575e; }
+.cobble-admin-page .cobble-block-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.cobble-admin-page .cobble-block-card {
+	position: relative;
+	display: grid;
+	grid-template-columns: 40px 1fr;
+	grid-template-rows: 1fr auto; /* the status line sits at the bottom, so cards in a row line up */
+	gap: 4px 12px;
+	align-items: start;
+	min-height: 44px;
+	padding: 14px 14px 12px 40px;
+	background: var(--cobble-paper);
+	border: 1px solid var(--cobble-line);
+	border-radius: 8px;
+	cursor: pointer;
+}
+.cobble-admin-page .cobble-block-card:hover { border-color: var(--cobble-gold); }
+.cobble-admin-page .cobble-block-card:has(.cobble-block-check:checked) { background: #fff; border-color: var(--cobble-gold-dark); box-shadow: inset 3px 0 0 var(--cobble-gold); }
+.cobble-admin-page .cobble-block-card:focus-within { outline: 2px solid var(--cobble-gold); outline-offset: 2px; }
+.cobble-admin-page .cobble-block-check { position: absolute; top: 14px; left: 12px; margin: 0; }
+.cobble-admin-page .cobble-block-icon { grid-column: 1; grid-row: 1; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 8px; background: var(--cobble-ink); color: var(--cobble-gold); font-size: 20px; line-height: 1; }
+.cobble-admin-page .cobble-block-icon::before { width: 20px; height: 20px; font-size: 20px; }
+.cobble-admin-page .cobble-block-body { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cobble-admin-page .cobble-block-title { font-weight: 600; color: var(--cobble-ink); }
+.cobble-admin-page .cobble-block-desc { font-size: 12px; line-height: 1.45; color: #50575e; }
+.cobble-admin-page .cobble-block-state { grid-column: 1 / -1; margin-top: 6px; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.cobble-admin-page .cobble-block-state-on { color: #1d6b3a; }
+.cobble-admin-page .cobble-block-state-off { color: #8a2d2d; }
+.cobble-admin-page .cobble-block-check:checked ~ .cobble-block-state .cobble-block-state-off,
+.cobble-admin-page .cobble-block-check:not(:checked) ~ .cobble-block-state .cobble-block-state-on { display: none; }
+.cobble-admin-page .cobble-block-check:not(:checked) ~ .cobble-block-icon { background: #dcdcde; color: #50575e; }
+@media (max-width: 600px) { .cobble-admin-page .cobble-block-grid { grid-template-columns: 1fr; } }
+
+/* Blocks tab: section tabs (shown by block-tabs.js) as equal-height tiles, the name on top and the number of blocks
+   under it, and the animation between sections. Tiles share one grid, so every tile is as tall as the tallest and as
+   wide as the others. With reduced motion the sections change with no movement. */
+.cobble-admin-page .cobble-block-tabs { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); grid-auto-rows: 1fr; gap: 8px; margin: 0 0 22px; padding: 0; }
+.cobble-admin-page .cobble-block-tabs[hidden] { display: none; }
+.cobble-admin-page .cobble-block-tab {
+	display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 6px; /* name at the top, count at the bottom: counts line up across tiles */
+	min-height: 68px; margin: 0; padding: 10px 14px;
+	background: var(--cobble-paper); border: 1px solid var(--cobble-line); border-radius: 8px;
+	font: inherit; text-align: left; color: var(--cobble-ink); cursor: pointer;
+}
+.cobble-admin-page .cobble-block-tab:hover { border-color: var(--cobble-gold); background: #fff; }
+.cobble-admin-page .cobble-block-tab[aria-selected="true"] { background: var(--cobble-ink); border-color: var(--cobble-ink); box-shadow: inset 0 -3px 0 var(--cobble-gold); color: var(--cobble-cream); }
+.cobble-admin-page .cobble-block-tab:focus-visible { outline: 2px solid var(--cobble-gold); outline-offset: 2px; }
+.cobble-admin-page .cobble-block-tab-label { font-weight: 600; line-height: 1.25; }
+.cobble-admin-page .cobble-block-tab-count { font-size: 12px; color: #50575e; }
+.cobble-admin-page .cobble-block-tab[aria-selected="true"] .cobble-block-tab-count { color: var(--cobble-muted); }
+.cobble-admin-page .cobble-block-group[hidden] { display: none; }
+@keyframes cobble-block-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.cobble-admin-page .cobble-block-group.is-entering { animation: cobble-block-in .28s ease-out both; }
+.cobble-admin-page .cobble-block-group.is-entering .cobble-block-card { animation: cobble-block-in .32s ease-out both; }
+.cobble-admin-page .cobble-block-group.is-entering .cobble-block-card:nth-child(2) { animation-delay: .03s; }
+.cobble-admin-page .cobble-block-group.is-entering .cobble-block-card:nth-child(3) { animation-delay: .06s; }
+.cobble-admin-page .cobble-block-group.is-entering .cobble-block-card:nth-child(4) { animation-delay: .09s; }
+.cobble-admin-page .cobble-block-group.is-entering .cobble-block-card:nth-child(n+5) { animation-delay: .12s; }
+@media (prefers-reduced-motion: reduce) {
+	.cobble-admin-page .cobble-block-group.is-entering,
+	.cobble-admin-page .cobble-block-group.is-entering .cobble-block-card { animation: none; }
+}
 .cobble-admin-page .cobble-steps a:focus-visible { outline: 2px solid var(--cobble-gold); outline-offset: 3px; }
 .cobble-styles { display: grid; gap: 10px; }
 .cobble-style { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--cobble-line); border-radius: 8px; cursor: pointer; max-width: 460px; }
