@@ -191,17 +191,23 @@ function cobble_setup_pages() {
 		'reservations' => array( __( 'Reservations', 'cobbleandcandle-core' ), 'reservations', 'cobbleandcandle/page-reservations', __( 'Choose a house, then a time. For larger groups, ask about private dining.', 'cobbleandcandle-core' ) ),
 		'gallery'      => array( __( 'Gallery', 'cobbleandcandle-core' ), 'gallery', 'cobbleandcandle/page-gallery', __( 'Rooms, plates and people. Tap any image to enlarge.', 'cobbleandcandle-core' ) ),
 		'story'        => array( __( 'Our story', 'cobbleandcandle-core' ), 'story', 'cobbleandcandle/page-about', __( 'Who we are and how we cook.', 'cobbleandcandle-core' ) ),
+		'contact'      => array( __( 'Contact', 'cobbleandcandle-core' ), 'contact', '', __( 'Write to the house you mean, or find its number.', 'cobbleandcandle-core' ) ),
+		'private'      => array( __( 'Private dining', 'cobbleandcandle-core' ), 'private-dining', '', __( 'Tell us about your evening and we will reply by email.', 'cobbleandcandle-core' ) ),
+		'tavern'       => array( __( 'Tavern', 'cobbleandcandle-core' ), 'tavern', 'cobbleandcandle/home-tavern', __( 'Good ale, long tables and a fire that never goes out.', 'cobbleandcandle-core' ) ),
+		'bnb'          => array( __( 'Bed & Breakfast', 'cobbleandcandle-core' ), 'bnb', 'cobbleandcandle/home-bnb', __( 'Sleep above the supper room, wake to the harbour.', 'cobbleandcandle-core' ) ),
 	);
 }
 
 /**
- * Find a page by slug, or create it from the theme pattern.
+ * Find a page by slug, or create it from the theme pattern (or from the owner's own choices).
  *
- * @param string                                   $key  Page key.
- * @param array{0: string, 1: string, 2: string, 3: string} $page Page definition.
+ * @param string                                   $key    Page key.
+ * @param array{0: string, 1: string, 2: string, 3: string} $page   Page definition.
+ * @param string                                   $status publish or draft.
+ * @param array{title: string, excerpt: string, content: string}|null $build The owner's title, intro and content, or null for the usual page.
  * @return array{id: int, created: bool}
  */
-function cobble_setup_page( $key, array $page ) {
+function cobble_setup_page( $key, array $page, $status = 'publish', $build = null ) {
 	list( $title, $slug, $pattern, $excerpt ) = $page;
 	$found = get_page_by_path( $slug, OBJECT, 'page' );
 	if ( $found && 'trash' !== $found->post_status ) {
@@ -210,15 +216,31 @@ function cobble_setup_page( $key, array $page ) {
 			'created' => false,
 		);
 	}
+	$content = '' !== $pattern ? cobble_setup_pattern( $pattern ) : '';
+	if ( ! is_array( $build ) && '' === $pattern && 'home' !== $key ) {
+		// Contact and Private dining have no theme layout: start from their built-in sections.
+		$on    = array_column( array_filter( cobble_setup_page_sections( $key ), static fn( $section ) => $section['on'] ), 'id' );
+		$build = cobble_setup_page_build(
+			$key,
+			$page,
+			array(
+				'custom'   => true,
+				'sections' => $on,
+			)
+		);
+	}
+	if ( is_array( $build ) ) {
+		list( $title, $excerpt, $content ) = array( $build['title'], $build['excerpt'], $build['content'] );
+	}
 	$id = wp_insert_post(
 		wp_slash(
 			array(
 				'post_type'    => 'page',
-				'post_status'  => 'publish',
+				'post_status'  => 'draft' === $status ? 'draft' : 'publish',
 				'post_title'   => $title,
 				'post_name'    => $slug,
 				'post_excerpt' => $excerpt,
-				'post_content' => '' !== $pattern ? cobble_setup_pattern( $pattern ) : '',
+				'post_content' => $content,
 			)
 		),
 		true
@@ -373,53 +395,31 @@ function cobble_setup_save() {
 			}
 		}
 	} elseif ( 'pages' === $step ) {
-		$wanted = isset( $_POST['cobble_pages'] ) ? array_map( 'sanitize_key', (array) wp_unslash( $_POST['cobble_pages'] ) ) : array();
-		$ids    = array();
-		foreach ( cobble_setup_pages() as $key => $page ) {
-			if ( in_array( $key, $wanted, true ) ) {
-				$ids[ $key ] = cobble_setup_page( $key, $page )['id'];
-			}
+		$text   = static fn( $value ) => is_scalar( $value ) ? (string) $value : '';
+		$custom = array();
+		$rows   = isset( $_POST['cobble_page'] ) ? (array) wp_unslash( $_POST['cobble_page'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nested fields: each one is sanitized individually in the loop below.
+		foreach ( $rows as $key => $row ) {
+			$row                        = is_array( $row ) ? $row : array();
+			$custom[ sanitize_key( $key ) ] = array(
+				'custom'   => ! empty( $row['custom'] ),
+				'title'    => sanitize_text_field( $text( $row['title'] ?? '' ) ),
+				'intro'    => sanitize_textarea_field( $text( $row['intro'] ?? '' ) ),
+				'text'     => sanitize_textarea_field( $text( $row['text'] ?? '' ) ),
+				'sections' => array_map( 'sanitize_key', (array) ( $row['sections'] ?? array() ) ),
+			);
 		}
-		$has_front = 'page' === get_option( 'show_on_front' ) && get_option( 'page_on_front' );
-		if ( ! empty( $ids['home'] ) && ! empty( $_POST['cobble_front'] ) && ! $has_front && current_user_can( 'edit_theme_options' ) ) {
-			update_option( 'show_on_front', 'page' );
-			update_option( 'page_on_front', $ids['home'] );
-		}
-		if ( ! empty( $_POST['cobble_menus'] ) && current_user_can( 'edit_theme_options' ) ) {
-			$registered = get_registered_nav_menus();
-			$events     = post_type_exists( 'cobble_event' ) ? (string) get_post_type_archive_link( 'cobble_event' ) : '';
-			$rooms      = in_array( 'rooms', $state['kinds'], true ) && post_type_exists( 'cobble_room' ) ? (string) get_post_type_archive_link( 'cobble_room' ) : '';
-			$locations  = post_type_exists( 'cobble_location' ) ? (string) get_post_type_archive_link( 'cobble_location' ) : '';
-			if ( isset( $registered['primary_navigation'] ) ) {
-				list( $menu, $empty ) = cobble_setup_nav_menu( __( 'Primary', 'cobbleandcandle-core' ), 'primary_navigation' );
-				if ( $menu && $empty ) { // Only fill empty menus: re-running setup never duplicates links.
-					cobble_setup_menu_item( $menu, __( 'Menu', 'cobbleandcandle-core' ), $ids['menu'] ?? 0 );
-					cobble_setup_menu_item( $menu, __( 'Rooms', 'cobbleandcandle-core' ), 0, $rooms );
-					cobble_setup_menu_item( $menu, __( 'Events', 'cobbleandcandle-core' ), 0, $events );
-					cobble_setup_menu_item( $menu, __( 'Gallery', 'cobbleandcandle-core' ), $ids['gallery'] ?? 0 );
-					cobble_setup_menu_item( $menu, __( 'Story', 'cobbleandcandle-core' ), $ids['story'] ?? 0 );
-				}
-			}
-			if ( isset( $registered['secondary_navigation'] ) ) {
-				list( $menu, $empty ) = cobble_setup_nav_menu( __( 'Right', 'cobbleandcandle-core' ), 'secondary_navigation' );
-				if ( $menu && $empty ) {
-					cobble_setup_menu_item( $menu, __( 'Locations', 'cobbleandcandle-core' ), 0, $locations );
-				}
-			}
-			if ( isset( $registered['footer_navigation'] ) ) {
-				list( $menu, $empty ) = cobble_setup_nav_menu( __( 'Footer', 'cobbleandcandle-core' ), 'footer_navigation' );
-				if ( $menu && $empty ) {
-					cobble_setup_menu_item( $menu, __( 'Menu', 'cobbleandcandle-core' ), $ids['menu'] ?? 0 );
-					cobble_setup_menu_item( $menu, __( 'Reservations', 'cobbleandcandle-core' ), $ids['reservations'] ?? 0 );
-					cobble_setup_menu_item( $menu, __( 'Rooms', 'cobbleandcandle-core' ), 0, $rooms );
-					cobble_setup_menu_item( $menu, __( 'Events', 'cobbleandcandle-core' ), 0, $events );
-					cobble_setup_menu_item( $menu, __( 'Locations', 'cobbleandcandle-core' ), 0, $locations );
-					cobble_setup_menu_item( $menu, __( 'Gallery', 'cobbleandcandle-core' ), $ids['gallery'] ?? 0 );
-					cobble_setup_menu_item( $menu, __( 'Our story', 'cobbleandcandle-core' ), $ids['story'] ?? 0 );
-				}
-			}
-		}
-		flush_rewrite_rules( false );
+		$summary = cobble_setup_pages_apply(
+			array(
+				'pages'      => isset( $_POST['cobble_pages'] ) ? array_map( 'sanitize_key', (array) wp_unslash( $_POST['cobble_pages'] ) ) : array(),
+				'custom'     => $custom,
+				'draft'      => ! empty( $_POST['cobble_draft'] ),
+				'front'      => ! empty( $_POST['cobble_front'] ),
+				'menus'      => isset( $_POST['cobble_menus'] ) ? array_map( 'sanitize_key', (array) wp_unslash( $_POST['cobble_menus'] ) ) : array(),
+				'permalinks' => ! empty( $_POST['cobble_permalinks'] ),
+				'kinds'      => $state['kinds'],
+			)
+		);
+		set_transient( 'cobble_setup_summary_' . get_current_user_id(), $summary, 10 * MINUTE_IN_SECONDS );
 	}
 
 	$keys = array_keys( cobble_setup_steps() );
@@ -493,6 +493,7 @@ function cobble_render_setup_page() {
 			<li<?php echo 'settings' === $step ? ' aria-current="step"' : ''; ?>><a href="<?php echo esc_url( cobble_setup_url( 'settings' ) ); ?>"><?php esc_html_e( 'More settings', 'cobbleandcandle-core' ); ?></a></li>
 		</ol>
 
+		<?php cobble_render_setup_summary(); ?>
 		<?php if ( 'demo' === $notice ) : ?>
 			<div class="notice notice-success inline"><p><?php esc_html_e( 'Demo locations, menus, events and rooms are in. Replace them with your own whenever you like.', 'cobbleandcandle-core' ); ?></p></div>
 		<?php elseif ( 'demo-failed' === $notice ) : ?>
@@ -588,23 +589,7 @@ function cobble_render_setup_page() {
 			<?php cobble_setup_form_close( 'content' ); ?>
 
 		<?php elseif ( 'pages' === $step ) : ?>
-			<h2><?php esc_html_e( 'Pages & menus', 'cobbleandcandle-core' ); ?></h2>
-			<?php cobble_setup_form_open( 'pages' ); ?>
-			<fieldset>
-				<legend><?php esc_html_e( 'Create these pages (ones you already have are kept):', 'cobbleandcandle-core' ); ?></legend>
-				<?php foreach ( cobble_setup_pages() as $key => list( $title, $slug ) ) : ?>
-					<?php $exists = get_page_by_path( $slug, OBJECT, 'page' ); ?>
-					<label style="display:block;margin:6px 0"><input type="checkbox" name="cobble_pages[]" value="<?php echo esc_attr( $key ); ?>" checked> <?php echo esc_html( $title ); ?>
-					<?php if ( $exists ) : ?><span class="description">— <?php esc_html_e( 'already exists, kept as is', 'cobbleandcandle-core' ); ?></span><?php endif; ?></label>
-				<?php endforeach; ?>
-			</fieldset>
-			<?php if ( 'page' === get_option( 'show_on_front' ) && get_option( 'page_on_front' ) ) : ?>
-				<p class="description"><?php esc_html_e( 'Your site already has a front page, so it is kept.', 'cobbleandcandle-core' ); ?></p>
-			<?php else : ?>
-				<p><label><input type="checkbox" name="cobble_front" value="1" checked> <?php esc_html_e( 'Use Home as the front page', 'cobbleandcandle-core' ); ?></label></p>
-			<?php endif; ?>
-			<p><label><input type="checkbox" name="cobble_menus" value="1" checked> <?php esc_html_e( 'Set up the header and footer menus (only menus that are still empty)', 'cobbleandcandle-core' ); ?></label></p>
-			<?php cobble_setup_form_close( 'pages', __( 'Create pages and finish', 'cobbleandcandle-core' ) ); ?>
+			<?php cobble_render_pages_step( $state ); ?>
 
 		<?php elseif ( 'blocks' === $step ) : ?>
 			<?php cobble_render_blocks_tab(); ?>

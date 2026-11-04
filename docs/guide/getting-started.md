@@ -19,7 +19,7 @@
 | **Your place** | Name, one-line description, what you run (restaurant, bar or tavern, rooms) and your timezone. Pick your city so "Open now" and booking times are right and follow daylight saving. |
 | **Look** | Pick a style (Lampwright, Ember & Arch, Ashlar & Iron, Daylight), brand line (“Tavern & kitchen”), year established, currency and 12/24-hour clock. |
 | **Content** | **Import the demo** (3 houses, 4 menus, events, 4 rooms, plus Tavern and Bed & Breakfast home pages) to see everything working, or **start with your own location**. |
-| **Pages & menus** | Creates Home, Menu, Reservations, Gallery and Our story, sets the front page, and fills the header and footer menus. Anything you already have is kept. |
+| **Pages & menus** | One click. A short summary says what will happen (which pages are created, which are already there, which menu links are added), and **Create pages and menus** does it. Pages you already have are never changed, and menus only gain the links they are missing. To change anything first, open **Customize pages and menus**: tick which pages to create (Home, Menu, Reservations, Gallery, Our story, Contact, Private dining, and a Tavern or Bed & Breakfast page), choose the sections of each new page and type your own heading, intro and text, create the pages as drafts to read first, and see what each menu will get. Afterwards a summary lists what was created, kept and added, with links to edit each page. |
 | **Done** | Links to the next steps below. |
 
 Each step saves on its own; you can stop and come back. Re-running it never duplicates pages or menu links.
