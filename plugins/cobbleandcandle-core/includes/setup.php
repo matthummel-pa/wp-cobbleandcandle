@@ -367,12 +367,20 @@ function cobble_setup_save() {
 			cobble_setup_apply_direction( $direction );
 		}
 		// The accent colour is checked against the style that is now active. A colour that is too faint is not saved.
+		$look_problems = array();
 		if ( isset( $_POST['cobble_accent'] ) && is_scalar( $_POST['cobble_accent'] ) && current_user_can( 'edit_theme_options' ) ) {
 			$problem = cobble_accent_save( sanitize_text_field( wp_unslash( $_POST['cobble_accent'] ) ), '' !== $direction ? $direction : cobble_setup_current_direction() );
 			if ( '' !== $problem ) {
-				set_transient( 'cobble_setup_errors_' . get_current_user_id(), array( $problem ), MINUTE_IN_SECONDS );
-				$stay = true;
+				$look_problems[] = $problem;
 			}
+		}
+		// The announcement bar: all of it is saved, or none of it and the reasons are shown.
+		if ( isset( $_POST['cobble_ann'] ) && is_array( $_POST['cobble_ann'] ) && current_user_can( 'edit_theme_options' ) ) { // Anything but a list of fields is ignored.
+			$look_problems = array_merge( $look_problems, cobble_announcement_save( wp_unslash( $_POST['cobble_ann'] ) ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every field is cleaned in cobble_announcement_save().
+		}
+		if ( $look_problems ) {
+			set_transient( 'cobble_setup_errors_' . get_current_user_id(), $look_problems, MINUTE_IN_SECONDS );
+			$stay = true;
 		}
 	} elseif ( 'content' === $step ) {
 		$mode = isset( $_POST['cobble_content'] ) ? sanitize_key( wp_unslash( $_POST['cobble_content'] ) ) : '';
@@ -581,6 +589,7 @@ function cobble_render_setup_page() {
 						</fieldset></td></tr>
 				<?php endif; ?>
 				<?php cobble_render_accent_row(); ?>
+				<?php cobble_render_announcement_rows(); ?>
 				<tr><th scope="row"><?php esc_html_e( 'Clock', 'cobbleandcandle-core' ); ?></th>
 					<td><fieldset><legend class="screen-reader-text"><?php esc_html_e( 'Clock', 'cobbleandcandle-core' ); ?></legend>
 					<?php $is24 = (bool) preg_match( '/[GH]/', (string) get_option( 'time_format' ) ); ?>

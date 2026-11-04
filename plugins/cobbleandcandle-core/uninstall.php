@@ -68,6 +68,7 @@ function cobble_uninstall_site() {
 				$wp_filesystem->rmdir( $cobble_fonts_dir, true );
 			}
 		}
+		delete_option( 'cobble_announcement' );
 	}
 	// A connected service's access token is a secret: always removed, whatever "Remove data" says.
 	delete_option( 'cobble_connections' );
