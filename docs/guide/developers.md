@@ -19,7 +19,7 @@ All fields are registered post meta (REST-enabled, schema-sanitized) and drive t
 
 | Filter | Default | Purpose |
 | --- | --- | --- |
-| `cobble_currency` | Settings → Theme Settings → More settings or `USD` | ISO currency for prices and schema |
+| `cobble_currency` | Settings → Theme Settings → Brand or `USD` | ISO currency for prices and schema |
 | `cobble_money` | — | Format a price string |
 | `cobble_booking_slot_step` | `30` | Minutes between table slots |
 | `cobble_last_seating_offset` | `90` | Minutes before closing for the last table |
@@ -41,7 +41,7 @@ All fields are registered post meta (REST-enabled, schema-sanitized) and drive t
 | `cobble_menu_page_id( $id )` | detected menu page | Page used for Restaurant `hasMenu` links (`0` when none) |
 | `cobble_seo_plugin_active( $active )` | detected | Treat an SEO plugin as active, which skips the fallback meta tags |
 | `cobble_render_block( $html, $name, $attributes, $content, $block )` | `null` | Return a string to replace a Cobble & Candle block’s output; return `null` to let the theme’s Blade view render it |
-| `cobbleandcandle/brand` | Settings → Theme Settings → More settings | Theme brand values |
+| `cobbleandcandle/brand` | Settings → Theme Settings → Brand | Theme brand values |
 | `cobbleandcandle/page_link` | page with the block | Resolve `/reservations/`, `/menu/`, `/rooms/`… links |
 
 ## Actions

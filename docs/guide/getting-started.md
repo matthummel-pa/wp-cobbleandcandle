@@ -16,10 +16,11 @@
 
 | Step | What you do |
 | --- | --- |
-| **Your place** | Name, one-line description, what you run (restaurant, bar or tavern, rooms) and your timezone. Pick your city so "Open now" and booking times are right and follow daylight saving. |
-| **Look** | Pick a style (Lampwright, Ember & Arch, Ashlar & Iron, Daylight), brand line (“Tavern & kitchen”), year established, currency and 12/24-hour clock. |
+| **Brand** | Your name, one-line description, what you run (restaurant, bar or tavern, rooms) and your timezone (pick your city so "Open now" and booking times are right and follow daylight saving). Below that, your logo, brand line (“Tavern & kitchen”), year established, cuisine, price range, currency, social profiles, the optional address that receives new requests, and the data options. One Save button for the whole page. |
+| **Look** | Pick a style (Lampwright, Ember & Arch, Ashlar & Iron, Daylight) and the 12 or 24-hour clock. |
 | **Content** | **Import the demo** (3 houses, 4 menus, events, 4 rooms, plus Tavern and Bed & Breakfast home pages) to see everything working, or **start with your own location**. |
 | **Pages & menus** | One click. A short summary says what will happen (which pages are created, which are already there, which menu links are added), and **Create pages and menus** does it. Pages you already have are never changed, and menus only gain the links they are missing. To change anything first, open **Customize pages and menus**: tick which pages to create (Home, Menu, Reservations, Gallery, Our story, Contact, Private dining, and a Tavern or Bed & Breakfast page), choose the sections of each new page and type your own heading, intro and text, create the pages as drafts to read first, and see what each menu will get. Afterwards a summary lists what was created, kept and added, with links to edit each page. |
+| **Blocks** | Choose which of the theme's blocks show in the editor's block picker, one group at a time. Optional; see [Blocks](blocks.md). |
 | **Done** | Links to the next steps below. |
 
 Each step saves on its own; you can stop and come back. Re-running it never duplicates pages or menu links.
@@ -28,7 +29,7 @@ Each step saves on its own; you can stop and come back. Re-running it never dupl
 
 - [ ] **Locations**: set opening hours and holiday hours for each house ([guide](locations-and-hours.md)).
 - [ ] **Menus**: import your menu from a spreadsheet: Food & drink → Import / export ([guide](menus.md)).
-- [ ] **Settings → Theme Settings → More settings**: upload your logo, add social profiles, check currency.
+- [ ] **Settings → Theme Settings → Brand**: upload your logo, add social profiles, check currency.
 - [ ] **Tools → Cobble & Candle status**: send a test email; fix anything marked *Problem*.
 - [ ] **Rooms** (if you have them): set prices and paste your Airbnb / Booking.com calendar links ([guide](rooms-and-stays.md)).
 - [ ] Replace demo photos with your own (Media → Add New, then set each dish, room or page photo).

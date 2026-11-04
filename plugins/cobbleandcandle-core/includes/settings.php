@@ -1,6 +1,6 @@
 <?php
 /**
- * Theme Settings → More settings (Settings → Theme Settings → More settings): logo, brand line, cuisine, price range, currency and
+ * Brand settings (the Brand tab of Settings → Theme Settings): logo, brand line, cuisine, price range, currency and
  * social profiles. Stored in the `cobbleandcandle_brand` option so they survive a theme switch.
  *
  * @package CobbleAndCandleCore
@@ -124,7 +124,7 @@ function cobble_register_settings() {
 add_action( 'admin_init', 'cobble_register_settings' );
 
 /**
- * Scripts for Settings → Theme Settings: the logo picker on More settings, the section tabs on Blocks.
+ * Scripts for Settings → Theme Settings: the logo picker on the Brand tab, the section tabs on Blocks.
  *
  * @param string $hook Current admin page hook.
  */
@@ -134,7 +134,8 @@ function cobble_enqueue_settings_assets( $hook ) {
 		return;
 	}
 	$step = sanitize_key( wp_unslash( $_GET['step'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- reading which tab is open, nothing is changed.
-	if ( 'settings' === $step ) {
+	$step = array( 'place' => 'brand', 'settings' => 'brand' )[ $step ] ?? $step; // Links to the old Your place and More settings tabs.
+	if ( 'brand' === $step ) {
 		wp_enqueue_media();
 		wp_enqueue_script( 'cobble-settings', COBBLE_CORE_URL . 'assets/settings.js', array( 'jquery' ), COBBLE_CORE_VERSION, true );
 	} elseif ( 'blocks' === $step ) {
@@ -144,12 +145,10 @@ function cobble_enqueue_settings_assets( $hook ) {
 add_action( 'admin_enqueue_scripts', 'cobble_enqueue_settings_assets' );
 
 /**
- * The settings form: the "More settings" tab of Settings → Theme Settings.
+ * The brand fields, in groups, for the Brand tab of Settings → Theme Settings. They sit inside that tab's own form and
+ * are saved with "Your place" by cobble_setup_save(), so the tab has one Save button.
  */
-function cobble_render_settings_form() {
-	if ( ! current_user_can( 'manage_options' ) ) {
-		return;
-	}
+function cobble_render_brand_fields() {
 	$fields = cobble_settings_fields();
 	$groups = array(
 		array( __( 'Brand', 'cobbleandcandle-core' ), __( 'How your name and mark appear across the site.', 'cobbleandcandle-core' ), array( 'logo_id', 'tagline', 'est' ) ),
@@ -158,26 +157,19 @@ function cobble_render_settings_form() {
 		array( __( 'Connections', 'cobbleandcandle-core' ), __( 'Send new requests to another system. Booking and ordering links are set on each location.', 'cobbleandcandle-core' ), array( 'webhook_url', 'webhook_secret' ) ),
 		array( __( 'Data & privacy', 'cobbleandcandle-core' ), '', array( 'message_months', 'remove_data' ) ),
 	);
-	?>
-		<p class="description"><?php esc_html_e( 'Your brand details and profiles. Locations, hours, menus and rooms are edited under their own menus.', 'cobbleandcandle-core' ); ?></p>
-		<form method="post" action="options.php">
-			<?php settings_fields( 'cobbleandcandle' ); ?>
-			<?php foreach ( $groups as list( $heading, $intro, $keys ) ) : ?>
-				<section class="cobble-card">
-					<h2><?php echo esc_html( $heading ); ?></h2>
-					<?php if ( '' !== $intro ) : ?>
-						<p class="description"><?php echo esc_html( $intro ); ?></p>
-					<?php endif; ?>
-					<table class="form-table" role="presentation">
-						<?php foreach ( array_intersect_key( $fields, array_flip( $keys ) ) as $key => list( $label, $type, $help ) ) : ?>
-							<?php cobble_render_setting_row( $key, $label, $type, $help ); ?>
-						<?php endforeach; ?>
-					</table>
-				</section>
+	foreach ( $groups as list( $heading, $intro, $keys ) ) :
+		?>
+		<h3><?php echo esc_html( $heading ); ?></h3>
+		<?php if ( '' !== $intro ) : ?>
+			<p class="description"><?php echo esc_html( $intro ); ?></p>
+		<?php endif; ?>
+		<table class="form-table" role="presentation">
+			<?php foreach ( array_intersect_key( $fields, array_flip( $keys ) ) as $key => list( $label, $type, $help ) ) : ?>
+				<?php cobble_render_setting_row( $key, $label, $type, $help ); ?>
 			<?php endforeach; ?>
-			<?php submit_button(); ?>
-		</form>
-	<?php
+		</table>
+		<?php
+	endforeach;
 }
 
 /**

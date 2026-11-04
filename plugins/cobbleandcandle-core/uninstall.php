@@ -3,8 +3,8 @@
  * Uninstall Cobble & Candle Core.
  *
  * Always removes temporary data (rate-limit counters, queued webhook deliveries). Content (locations, menu items, events, rooms, bookings, messages,
- * menus, sections, gallery categories) and the Theme Settings → More settings are deleted only if "Remove data
- * on uninstall" was ticked in Settings → Theme Settings → More settings. Runs for every site on multisite.
+ * menus, sections, gallery categories) and the Theme Settings → Brand are deleted only if "Remove data
+ * on uninstall" was ticked in Settings → Theme Settings → Brand. Runs for every site on multisite.
  *
  * @package CobbleAndCandleCore
  */

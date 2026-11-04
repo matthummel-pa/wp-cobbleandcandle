@@ -1,6 +1,6 @@
 <?php
 /**
- * Branded admin UI for the plugin's own screens (Settings → Theme Settings → More settings, menu Import / export, the
+ * Branded admin UI for the plugin's own screens (Settings → Theme Settings, menu Import / export, the
  * setup wizard) and a lighter touch on its content screens (locations, menus, events, rooms,
  * bookings, messages). WordPress controls, notices and keyboard behaviour are left as they are.
  *
@@ -143,7 +143,7 @@ function cobble_redirect_old_admin_pages() {
 	$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
 	$map  = array(
 		'cc-setup'       => 'options-general.php?page=cobble-setup',
-		'cobbleandcandle' => 'options-general.php?page=cobble-setup&step=settings', // Settings → Theme Settings → More settings, now a tab of Theme Settings.
+		'cobbleandcandle' => 'options-general.php?page=cobble-setup&step=brand', // The old Settings → Restaurant page is now the Brand tab.
 		'cc-status'      => 'tools.php?page=cobble-status',
 		'cc-menu-import' => 'edit.php?post_type=cobble_menu_item&page=cobble-menu-import',
 	);

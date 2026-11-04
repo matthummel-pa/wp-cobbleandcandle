@@ -289,5 +289,9 @@ function cobble_render_blocks_tab() {
 			<button type="submit" class="button" name="cobble_do" value="all"><?php esc_html_e( 'Show all blocks', 'cobbleandcandle-core' ); ?></button>
 		</p>
 	</form>
+	<p class="cobble-actions">
+		<a class="button" href="<?php echo esc_url( cobble_setup_url( 'pages' ) ); ?>"><?php esc_html_e( 'Back', 'cobbleandcandle-core' ); ?></a>
+		<a class="button" href="<?php echo esc_url( cobble_setup_url( 'done' ) ); ?>"><?php esc_html_e( 'Continue', 'cobbleandcandle-core' ); ?></a>
+	</p>
 	<?php
 }

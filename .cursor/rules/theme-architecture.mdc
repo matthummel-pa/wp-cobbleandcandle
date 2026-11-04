@@ -11,7 +11,7 @@ alwaysApply: false
 - Test on a Studio site or staging before committing: `studio wp plugin install`, `studio wp theme list`, `studio wp theme status`. Do not rely on a `wp theme validate` command; check `theme.json` and patterns with `node` JSON parsing and `php -l`.
 
 ## Integration categories
-Group third-party settings in the setup wizard and the Theme Settings → More settings page by these categories. Put the logic in the Core plugin and keep the theme to presentation.
+Group third-party settings in the setup wizard and the Theme Settings → Brand page by these categories. Put the logic in the Core plugin and keep the theme to presentation.
 
 1. **Bookings and reservations.** Companion plugin with custom post types. Vectors: Calendly (webhooks, inline embed), Google Calendar (availability sync with service tokens), Amelia or WooCommerce Bookings hooks, OpenTable and Resy (embed after the guest clicks).
 2. **Food menus and digital ordering.** Block patterns plus a secure async cart. Vectors: WooCommerce for native ordering, OpenTable for table management embeds, Toast or Square for Restaurants (webhook-driven catalog pull).

@@ -15,7 +15,7 @@ use function App\block_attr;
 <!-- wp:cobbleandcandle/hero {"align": "full", "caption": "<?php echo block_attr(__('The taproom at last orders', 'cobbleandcandle')); ?>"} -->
 <!-- wp:paragraph {"className": "eyebrow eyebrow--hero"} -->
 <p class="eyebrow eyebrow--hero"><?php echo esc_html(\App\brand('est') !== ''
-    /* translators: %s: year established (Settings → Theme Settings → More settings) */
+    /* translators: %s: year established (Settings → Theme Settings → Brand) */
     ? sprintf(__('Ale & embers · Since %s', 'cobbleandcandle'), \App\brand('est'))
     : __('Ale & embers', 'cobbleandcandle')); ?></p>
 <!-- /wp:paragraph -->
