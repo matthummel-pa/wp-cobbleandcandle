@@ -96,7 +96,7 @@ add_action('after_setup_theme', function () {
     add_theme_support('responsive-embeds');
 
     /**
-     * Site logo (core Site Logo block / custom logo). Settings → Restaurant can also set one.
+     * Site logo (core Site Logo block / custom logo). Settings → Theme Settings → Brand can also set one.
      *
      * @link https://developer.wordpress.org/themes/functionality/custom-logo/
      */

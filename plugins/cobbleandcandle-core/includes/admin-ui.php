@@ -1,6 +1,6 @@
 <?php
 /**
- * Branded admin UI for the plugin's own screens (Settings → Restaurant, menu Import / export, the
+ * Branded admin UI for the plugin's own screens (Settings → Theme Settings, menu Import / export, the
  * setup wizard) and a lighter touch on its content screens (locations, menus, events, rooms,
  * bookings, messages). WordPress controls, notices and keyboard behaviour are left as they are.
  *
@@ -30,7 +30,7 @@ function cobble_admin_screen_kind() {
 	}
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- reading which admin page is open.
 	$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
-	if ( in_array( $page, array( 'cobbleandcandle', 'cobble-menu-import', 'cobble-setup', 'cobble-status' ), true ) ) {
+	if ( in_array( $page, array( 'cobble-menu-import', 'cobble-setup', 'cobble-status' ), true ) ) {
 		return 'page';
 	}
 	return in_array( (string) $screen->post_type, cobble_admin_post_types(), true ) && ! $screen->is_block_editor() ? 'content' : '';
@@ -67,17 +67,13 @@ add_filter( 'admin_body_class', 'cobble_admin_body_class' );
  */
 function cobble_admin_nav() {
 	$nav = array(
-		__( 'Setup', 'cobbleandcandle-core' )            => array( admin_url( 'options-general.php?page=cobble-setup' ), 'manage_options' ),
-		__( 'Restaurant settings', 'cobbleandcandle-core' ) => array( admin_url( 'options-general.php?page=cobbleandcandle' ), 'manage_options' ),
+		__( 'Theme Settings', 'cobbleandcandle-core' )   => array( admin_url( 'options-general.php?page=cobble-setup' ), 'manage_options' ),
 		__( 'Menus', 'cobbleandcandle-core' )            => array( admin_url( 'edit.php?post_type=cobble_menu_item' ), 'edit_posts' ),
 		__( 'Import / export', 'cobbleandcandle-core' )  => array( admin_url( 'edit.php?post_type=cobble_menu_item&page=cobble-menu-import' ), 'edit_others_posts' ),
 		__( 'Bookings', 'cobbleandcandle-core' )         => array( admin_url( 'edit.php?post_type=cobble_booking' ), 'edit_others_posts' ),
 		__( 'Messages', 'cobbleandcandle-core' )         => array( admin_url( 'edit.php?post_type=cobble_message' ), 'edit_others_posts' ),
 		__( 'Status', 'cobbleandcandle-core' )           => array( admin_url( 'tools.php?page=cobble-status' ), 'manage_options' ),
 	);
-	if ( ! function_exists( 'cobble_render_setup_page' ) ) {
-		unset( $nav[ __( 'Setup', 'cobbleandcandle-core' ) ] );
-	}
 	if ( ! post_type_exists( 'cobble_message' ) ) {
 		unset( $nav[ __( 'Messages', 'cobbleandcandle-core' ) ] );
 	}
@@ -106,8 +102,9 @@ function cobble_admin_crest() {
  * @param string $title   Page title (the screen's H1).
  * @param string $intro   One-line intro.
  * @param string $current URL of the current page, marked in the quick links.
+ * @param bool   $nav     Whether to show the quick links. Theme Settings turns them off: its own tabs are the only row.
  */
-function cobble_admin_header( $title, $intro = '', $current = '' ) {
+function cobble_admin_header( $title, $intro = '', $current = '', $nav = true ) {
 	?>
 	<header class="cobble-hero">
 		<div class="cobble-hero-brand">
@@ -120,6 +117,7 @@ function cobble_admin_header( $title, $intro = '', $current = '' ) {
 				<?php endif; ?>
 			</div>
 		</div>
+		<?php if ( $nav ) : ?>
 		<nav class="cobble-hero-nav" aria-label="<?php esc_attr_e( 'Cobble & Candle', 'cobbleandcandle-core' ); ?>">
 			<?php foreach ( cobble_admin_nav() as $label => list( $url, $cap ) ) : ?>
 				<?php
@@ -131,6 +129,7 @@ function cobble_admin_header( $title, $intro = '', $current = '' ) {
 				<a href="<?php echo esc_url( $url ); ?>"<?php echo $is ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $label ); ?></a>
 			<?php endforeach; ?>
 		</nav>
+		<?php endif; ?>
 	</header>
 	<hr class="wp-header-end">
 	<?php
@@ -144,6 +143,7 @@ function cobble_redirect_old_admin_pages() {
 	$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
 	$map  = array(
 		'cc-setup'       => 'options-general.php?page=cobble-setup',
+		'cobbleandcandle' => 'options-general.php?page=cobble-setup&step=brand', // The old Settings → Restaurant page is now the Brand tab.
 		'cc-status'      => 'tools.php?page=cobble-status',
 		'cc-menu-import' => 'edit.php?post_type=cobble_menu_item&page=cobble-menu-import',
 	);

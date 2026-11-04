@@ -11,7 +11,7 @@ description: Theme vs companion plugin split, integration categories for the set
 - Test on a Studio site or staging before committing: `studio wp plugin install`, `studio wp theme list`, `studio wp theme status`. Do not rely on a `wp theme validate` command; check `theme.json` and patterns with `node` JSON parsing and `php -l`.
 
 ## Integration categories
-Group third-party settings in the setup wizard and the Restaurant settings page by these categories. Put the logic in the Core plugin and keep the theme to presentation.
+Group third-party settings in the setup wizard and the Theme Settings → Brand page by these categories. Put the logic in the Core plugin and keep the theme to presentation.
 
 1. **Bookings and reservations.** Companion plugin with custom post types. Vectors: Calendly (webhooks, inline embed), Google Calendar (availability sync with service tokens), Amelia or WooCommerce Bookings hooks, OpenTable and Resy (embed after the guest clicks).
 2. **Food menus and digital ordering.** Block patterns plus a secure async cart. Vectors: WooCommerce for native ordering, OpenTable for table management embeds, Toast or Square for Restaurants (webhook-driven catalog pull).
@@ -24,7 +24,7 @@ Third-party widgets load only after the guest clicks or consents (project hard c
 
 ## Packaging
 - Build the zip with `.github/scripts/pack-theme.sh`. It must leave out `.git`, `.github`, `.cursor`, `.claude`, `node_modules`, `docs`, `tests`, `.env*`, `sass-cache`, logs and other dev files. CI checks the zip contents before a release.
-- Required-plugin prompts: this theme uses its own admin notice in `app/admin.php` to install the bundled Core plugin from the zip (no download, so a host upload limit does not matter). It also offers an update when the plugin is older than `CORE_MIN_VERSION`. Do not add TGM Plugin Activation on top of it.
+- Required-plugin prompts: this theme installs the bundled Core plugin from the zip itself (no download, so a host upload limit does not matter): once after activation, on the first admin page an administrator opens (`install_core_plugin()` in `app/admin.php`), with the notice and its button as the fallback. It never replaces a running plugin without a click, and offers an update when the plugin is older than `CORE_MIN_VERSION`. Do not add TGM Plugin Activation on top of it.
 - Never ship secrets. API keys and webhook secrets are stored in options, never in files, and are masked in the UI.
 
 ## Sanitizing and escaping

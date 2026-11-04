@@ -490,6 +490,6 @@ function cobble_render_connections_panel() {
 	</div>
 
 	<p class="cobble-actions"><a class="button button-primary" href="<?php echo esc_url( cobble_setup_url( 'done' ) ); ?>"><?php esc_html_e( 'Continue', 'cobbleandcandle-core' ); ?></a>
-		<a class="button" href="<?php echo esc_url( cobble_setup_url( 'pages' ) ); ?>"><?php esc_html_e( 'Back', 'cobbleandcandle-core' ); ?></a></p>
+		<a class="button" href="<?php echo esc_url( cobble_setup_url( 'blocks' ) ); ?>"><?php esc_html_e( 'Back', 'cobbleandcandle-core' ); ?></a></p>
 	<?php
 }

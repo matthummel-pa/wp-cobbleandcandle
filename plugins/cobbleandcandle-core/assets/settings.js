@@ -1,5 +1,5 @@
 /**
- * Cobble & Candle Core on Settings → Restaurant: the logo picker (WordPress media library) and the
+ * Cobble & Candle Core on Settings → Theme Settings → Brand: the logo picker (WordPress media library) and the
  * show/hide button for secret fields.
  */
 ( function ( $ ) {

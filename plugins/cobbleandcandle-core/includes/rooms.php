@@ -332,7 +332,7 @@ function cobble_stay_total( array $room, $check_in, $check_out ) {
 }
 
 /**
- * Money for display, e.g. "$145" or "€145" (the currency from Settings → Restaurant).
+ * Money for display, e.g. "$145" or "€145" (the currency from Settings → Theme Settings → Brand).
  *
  * @param float $amount Amount.
  * @return string

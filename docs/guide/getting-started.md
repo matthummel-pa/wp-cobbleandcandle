@@ -9,17 +9,18 @@
 ## Install
 
 1. **Appearance → Themes → Add New → Upload Theme** → choose `cobbleandcandle.zip` → **Install** → **Activate**. If the upload fails with **413 Request Entity Too Large**, your host’s web server refuses big uploads: follow [Install when the host refuses the upload](troubleshooting.md#install-when-the-host-refuses-the-upload) instead.
-2. A notice appears: **Install & activate Cobble & Candle Core**. Click it. The plugin is bundled inside the theme; it holds your locations, menus, events, rooms and bookings so they survive a theme change.
+2. Cobble & Candle Core installs itself the first time you open the dashboard after activating, and takes you to the setup wizard. The plugin is bundled inside the theme; it holds your locations, menus, events, rooms and bookings so they survive a theme change. If your host does not let WordPress install it automatically, a notice appears instead: click **Install & activate Cobble & Candle Core**.
 3. You land in the **setup wizard**.
 
-## The setup wizard (Settings → Restaurant setup)
+## The setup wizard (Settings → Theme Settings)
 
 | Step | What you do |
 | --- | --- |
-| **Your place** | Name, one-line description, what you run (restaurant, bar or tavern, rooms) and your timezone. Pick your city so "Open now" and booking times are right and follow daylight saving. |
-| **Look** | Pick a style (Lampwright, Ember & Arch, Ashlar & Iron, Daylight), brand line (“Tavern & kitchen”), year established, currency and 12/24-hour clock. |
+| **Brand** | Your name, one-line description, what you run (restaurant, bar or tavern, rooms) and your timezone (pick your city so "Open now" and booking times are right and follow daylight saving). Below that, your logo, brand line (“Tavern & kitchen”), year established, cuisine, price range, currency, social profiles, the optional address that receives new requests, and the data options. One Save button for the whole page. |
+| **Look** | Pick a style (Lampwright, Ember & Arch, Ashlar & Iron, Daylight) and the 12 or 24-hour clock. |
 | **Content** | **Import the demo** (3 houses, 4 menus, events, 4 rooms, plus Tavern and Bed & Breakfast home pages) to see everything working, or **start with your own location**. |
-| **Pages & menus** | Creates Home, Menu, Reservations, Gallery and Our story, sets the front page, and fills the header and footer menus. Anything you already have is kept. |
+| **Pages & menus** | One click. A short summary says what will happen (which pages are created, which are already there, which menu links are added), and **Create pages and menus** does it. Pages you already have are never changed, and menus only gain the links they are missing. To change anything first, open **Customize pages and menus**: tick which pages to create (Home, Menu, Reservations, Gallery, Our story, Contact, Private dining, and a Tavern or Bed & Breakfast page), choose the sections of each new page and type your own heading, intro and text, create the pages as drafts to read first, and see what each menu will get. Afterwards a summary lists what was created, kept and added, with links to edit each page. |
+| **Blocks** | Choose which of the theme's blocks show in the editor's block picker, one group at a time. Optional; see [Blocks](blocks.md). |
 | **Connect services** | Optional. Paste your Eventbrite token to bring in your events, or jump to Locations to paste booking and ordering links. |
 | **Done** | Links to the next steps below. |
 
@@ -29,7 +30,7 @@ Each step saves on its own; you can stop and come back. Re-running it never dupl
 
 - [ ] **Locations**: set opening hours and holiday hours for each house ([guide](locations-and-hours.md)).
 - [ ] **Menus**: import your menu from a spreadsheet: Food & drink → Import / export ([guide](menus.md)).
-- [ ] **Settings → Restaurant**: upload your logo, add social profiles, check currency.
+- [ ] **Settings → Theme Settings → Brand**: upload your logo, add social profiles, check currency.
 - [ ] **Tools → Cobble & Candle status**: send a test email; fix anything marked *Problem*.
 - [ ] **Rooms** (if you have them): set prices and paste your Airbnb / Booking.com calendar links ([guide](rooms-and-stays.md)).
 - [ ] Replace demo photos with your own (Media → Add New, then set each dish, room or page photo).

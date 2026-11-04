@@ -49,7 +49,7 @@ Anything not on this list still works as a plain link.
 
 Eventbrite is the one service you can connect with a key, so your events appear on the site without retyping them.
 
-1. Open **Settings → Restaurant setup → Connect services**.
+1. Open **Settings → Theme Settings → Connect services**.
 2. In your Eventbrite account, open the API keys page and copy your **private token**.
 3. Paste it and choose **Connect and import events**.
 

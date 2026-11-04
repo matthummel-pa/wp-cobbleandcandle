@@ -1,6 +1,6 @@
 <?php
 /**
- * Restaurant settings (Settings → Restaurant): logo, brand line, cuisine, price range, currency and
+ * Brand settings (the Brand tab of Settings → Theme Settings): logo, brand line, cuisine, price range, currency and
  * social profiles. Stored in the `cobbleandcandle_brand` option so they survive a theme switch.
  *
  * @package CobbleAndCandleCore
@@ -124,29 +124,31 @@ function cobble_register_settings() {
 add_action( 'admin_init', 'cobble_register_settings' );
 
 /**
- * Add Settings → Restaurant.
+ * Scripts for Settings → Theme Settings: the logo picker on the Brand tab, the section tabs on Blocks.
+ *
+ * @param string $hook Current admin page hook.
  */
-function cobble_add_settings_page() {
-	$hook = add_options_page( __( 'Restaurant settings', 'cobbleandcandle-core' ), __( 'Restaurant', 'cobbleandcandle-core' ), 'manage_options', 'cobbleandcandle', 'cobble_render_settings_page' );
-	add_action(
-		'admin_enqueue_scripts',
-		static function ( $current ) use ( $hook ) {
-			if ( $current === $hook ) {
-				wp_enqueue_media();
-				wp_enqueue_script( 'cobble-settings', COBBLE_CORE_URL . 'assets/settings.js', array( 'jquery' ), COBBLE_CORE_VERSION, true );
-			}
-		}
-	);
-}
-add_action( 'admin_menu', 'cobble_add_settings_page' );
-
-/**
- * Settings page markup.
- */
-function cobble_render_settings_page() {
-	if ( ! current_user_can( 'manage_options' ) ) {
+function cobble_enqueue_settings_assets( $hook ) {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- reading which tab is open.
+	if ( 'settings_page_cobble-setup' !== $hook || ! isset( $_GET['step'] ) ) {
 		return;
 	}
+	$step = sanitize_key( wp_unslash( $_GET['step'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- reading which tab is open, nothing is changed.
+	$step = array( 'place' => 'brand', 'settings' => 'brand' )[ $step ] ?? $step; // Links to the old Your place and More settings tabs.
+	if ( 'brand' === $step ) {
+		wp_enqueue_media();
+		wp_enqueue_script( 'cobble-settings', COBBLE_CORE_URL . 'assets/settings.js', array( 'jquery' ), COBBLE_CORE_VERSION, true );
+	} elseif ( 'blocks' === $step ) {
+		wp_enqueue_script( 'cobble-block-tabs', COBBLE_CORE_URL . 'assets/block-tabs.js', array(), COBBLE_CORE_VERSION, true );
+	}
+}
+add_action( 'admin_enqueue_scripts', 'cobble_enqueue_settings_assets' );
+
+/**
+ * The brand fields, in groups, for the Brand tab of Settings → Theme Settings. They sit inside that tab's own form and
+ * are saved with "Your place" by cobble_setup_save(), so the tab has one Save button.
+ */
+function cobble_render_brand_fields() {
 	$fields = cobble_settings_fields();
 	$groups = array(
 		array( __( 'Brand', 'cobbleandcandle-core' ), __( 'How your name and mark appear across the site.', 'cobbleandcandle-core' ), array( 'logo_id', 'tagline', 'est' ) ),
@@ -155,34 +157,19 @@ function cobble_render_settings_page() {
 		array( __( 'Connections', 'cobbleandcandle-core' ), __( 'Send new requests to another system. Booking and ordering links are set on each location.', 'cobbleandcandle-core' ), array( 'webhook_url', 'webhook_secret' ) ),
 		array( __( 'Data & privacy', 'cobbleandcandle-core' ), '', array( 'message_months', 'remove_data' ) ),
 	);
-	?>
-	<div class="wrap cobble-admin">
-		<?php
-		cobble_admin_header(
-			__( 'Restaurant settings', 'cobbleandcandle-core' ),
-			__( 'Your brand details and profiles. Locations, hours, menus and rooms are edited under their own menus.', 'cobbleandcandle-core' ),
-			admin_url( 'options-general.php?page=cobbleandcandle' )
-		);
+	foreach ( $groups as list( $heading, $intro, $keys ) ) :
 		?>
-		<form method="post" action="options.php">
-			<?php settings_fields( 'cobbleandcandle' ); ?>
-			<?php foreach ( $groups as list( $heading, $intro, $keys ) ) : ?>
-				<section class="cobble-card">
-					<h2><?php echo esc_html( $heading ); ?></h2>
-					<?php if ( '' !== $intro ) : ?>
-						<p class="description"><?php echo esc_html( $intro ); ?></p>
-					<?php endif; ?>
-					<table class="form-table" role="presentation">
-						<?php foreach ( array_intersect_key( $fields, array_flip( $keys ) ) as $key => list( $label, $type, $help ) ) : ?>
-							<?php cobble_render_setting_row( $key, $label, $type, $help ); ?>
-						<?php endforeach; ?>
-					</table>
-				</section>
+		<h3><?php echo esc_html( $heading ); ?></h3>
+		<?php if ( '' !== $intro ) : ?>
+			<p class="description"><?php echo esc_html( $intro ); ?></p>
+		<?php endif; ?>
+		<table class="form-table" role="presentation">
+			<?php foreach ( array_intersect_key( $fields, array_flip( $keys ) ) as $key => list( $label, $type, $help ) ) : ?>
+				<?php cobble_render_setting_row( $key, $label, $type, $help ); ?>
 			<?php endforeach; ?>
-			<?php submit_button(); ?>
-		</form>
-	</div>
-	<?php
+		</table>
+		<?php
+	endforeach;
 }
 
 /**
