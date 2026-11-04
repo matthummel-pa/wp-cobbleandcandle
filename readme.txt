@@ -24,8 +24,8 @@ With the bundled Cobble & Candle Core plugin you get:
 == Installation ==
 
 1. Appearance → Themes → Add New → Upload Theme: upload cobbleandcandle.zip and activate.
-2. Follow the notice to install and activate the Cobble & Candle Core plugin (bundled with the theme).
-3. Settings → Restaurant: add your logo, brand line, cuisine, currency and social profiles.
+2. The Cobble & Candle Core plugin (bundled with the theme) installs itself and the setup wizard opens. If your host blocks that, use the notice's button.
+3. Settings → Theme Settings → More settings: add your logo, brand line, cuisine, currency and social profiles.
 4. Add Locations, Menu items and Events from their menus in the dashboard.
 5. Create pages from the starter patterns (Menu, Reservations, Gallery, About) and set your home page.
 

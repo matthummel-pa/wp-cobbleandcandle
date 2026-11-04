@@ -1,6 +1,6 @@
 <?php
 /**
- * Restaurant settings (Settings → Restaurant): logo, brand line, cuisine, price range, currency and
+ * Theme Settings → More settings (Settings → Theme Settings → More settings): logo, brand line, cuisine, price range, currency and
  * social profiles. Stored in the `cobbleandcandle_brand` option so they survive a theme switch.
  *
  * @package CobbleAndCandleCore
@@ -124,26 +124,23 @@ function cobble_register_settings() {
 add_action( 'admin_init', 'cobble_register_settings' );
 
 /**
- * Add Settings → Restaurant.
+ * The logo picker script, on the "More settings" tab of Settings → Theme Settings only.
+ *
+ * @param string $hook Current admin page hook.
  */
-function cobble_add_settings_page() {
-	$hook = add_options_page( __( 'Restaurant settings', 'cobbleandcandle-core' ), __( 'Restaurant', 'cobbleandcandle-core' ), 'manage_options', 'cobbleandcandle', 'cobble_render_settings_page' );
-	add_action(
-		'admin_enqueue_scripts',
-		static function ( $current ) use ( $hook ) {
-			if ( $current === $hook ) {
-				wp_enqueue_media();
-				wp_enqueue_script( 'cobble-settings', COBBLE_CORE_URL . 'assets/settings.js', array( 'jquery' ), COBBLE_CORE_VERSION, true );
-			}
-		}
-	);
+function cobble_enqueue_settings_assets( $hook ) {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- reading which tab is open.
+	if ( 'settings_page_cobble-setup' === $hook && isset( $_GET['step'] ) && 'settings' === sanitize_key( wp_unslash( $_GET['step'] ) ) ) {
+		wp_enqueue_media();
+		wp_enqueue_script( 'cobble-settings', COBBLE_CORE_URL . 'assets/settings.js', array( 'jquery' ), COBBLE_CORE_VERSION, true );
+	}
 }
-add_action( 'admin_menu', 'cobble_add_settings_page' );
+add_action( 'admin_enqueue_scripts', 'cobble_enqueue_settings_assets' );
 
 /**
- * Settings page markup.
+ * The settings form: the "More settings" tab of Settings → Theme Settings.
  */
-function cobble_render_settings_page() {
+function cobble_render_settings_form() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
@@ -156,14 +153,7 @@ function cobble_render_settings_page() {
 		array( __( 'Data & privacy', 'cobbleandcandle-core' ), '', array( 'message_months', 'remove_data' ) ),
 	);
 	?>
-	<div class="wrap cobble-admin">
-		<?php
-		cobble_admin_header(
-			__( 'Restaurant settings', 'cobbleandcandle-core' ),
-			__( 'Your brand details and profiles. Locations, hours, menus and rooms are edited under their own menus.', 'cobbleandcandle-core' ),
-			admin_url( 'options-general.php?page=cobbleandcandle' )
-		);
-		?>
+		<p class="description"><?php esc_html_e( 'Your brand details and profiles. Locations, hours, menus and rooms are edited under their own menus.', 'cobbleandcandle-core' ); ?></p>
 		<form method="post" action="options.php">
 			<?php settings_fields( 'cobbleandcandle' ); ?>
 			<?php foreach ( $groups as list( $heading, $intro, $keys ) ) : ?>
@@ -181,7 +171,6 @@ function cobble_render_settings_page() {
 			<?php endforeach; ?>
 			<?php submit_button(); ?>
 		</form>
-	</div>
 	<?php
 }
 

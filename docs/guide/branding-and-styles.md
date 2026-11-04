@@ -2,7 +2,7 @@
 
 ## Logo and brand
 
-**Settings → Restaurant → Brand**: upload a logo (SVG or PNG, about 120 px tall), set the brand line (“Dining rooms”, “Tavern & kitchen”) and the year established. Without a logo, the crest uses your first initial and year.
+**Settings → Theme Settings → More settings → Brand**: upload a logo (SVG or PNG, about 120 px tall), set the brand line (“Dining rooms”, “Tavern & kitchen”) and the year established. Without a logo, the crest uses your first initial and year.
 
 ## Four styles
 

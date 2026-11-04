@@ -94,7 +94,7 @@ Marketplace restaurant themes almost always ship a page builder, static opening 
 <details>
 <summary><strong>For owners</strong></summary>
 
-- **Setup wizard** (Settings → Restaurant setup): five steps from a fresh install to a working site, with one-click demo import. No WP-CLI needed.
+- **Setup wizard** (Settings → Theme Settings): five steps from a fresh install to a working site, with one-click demo import. No WP-CLI needed.
 - **Branded admin screens** for Locations, Menus, Dishes, Events, Rooms, Bookings and Messages; dishes edit in the block editor with a Price & details panel.
 - **Menu CSV import and export** with a preview step; nothing is ever deleted by an import.
 - **Bookings dashboard**: dates, guests, totals, dinner add-on, status; Confirm or Cancel sends the guest email. Phone bookings can be added by hand.
@@ -223,7 +223,7 @@ Project conventions for people and AI agents live in [AGENTS.md](AGENTS.md); the
 2. [`deploy-theme.yml`](.github/workflows/deploy-theme.yml) runs Composer (no dev), `npm run build`, packs `cobbleandcandle.zip` (with the Core plugin bundled inside) and `cobbleandcandle-core.zip`, and updates the [`theme-latest`](https://github.com/matthummel-pa/wp-cobbleandcandle/releases/tag/theme-latest) release.
 3. On the site: **Appearance → Themes → Add New → Upload Theme**, choose the zip, **Replace current with uploaded**, then purge the page cache. Content lives in the plugin and database, so updates never touch it.
 
-For a first install the theme shows a notice to **Install & activate Cobble & Candle Core** and then opens the setup wizard. Full walkthrough: [docs/guide/getting-started.md](docs/guide/getting-started.md).
+For a first install the theme installs and activates Cobble & Candle Core by itself the first time an administrator opens the dashboard, then opens the setup wizard. If the host does not allow that, a notice offers **Install & activate Cobble & Candle Core** as a button. Full walkthrough: [docs/guide/getting-started.md](docs/guide/getting-started.md).
 
 ## Repo map
 

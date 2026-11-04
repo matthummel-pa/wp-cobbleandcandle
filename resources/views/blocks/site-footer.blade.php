@@ -1,7 +1,7 @@
 {{-- Site Footer block: brand, about line, social links, footer + legal menus (location columns arrive with the Locations CPT). --}}
 @php
   $about = $attributes['about'] ?: get_bloginfo('description');
-  // Profiles from Settings → Restaurant, with this block's own fields (sanitized) as a fallback.
+  // Profiles from Settings → Theme Settings → More settings, with this block's own fields (sanitized) as a fallback.
   $profiles = function_exists('cobble_social_profiles') ? cobble_social_profiles() : [];
   $profiles += array_filter(['instagram' => esc_url_raw($attributes['instagram']), 'facebook' => esc_url_raw($attributes['facebook'])]);
   if ($attributes['email'] !== '' && is_email($attributes['email'])) {

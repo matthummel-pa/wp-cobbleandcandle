@@ -3,7 +3,7 @@
  * Outgoing webhook: tell another system (Zapier, Make, n8n, a CRM, a booking tool) when a guest
  * sends a table request, a private dining inquiry, a message or a room booking request.
  *
- * One URL and one secret in Settings → Restaurant. Each event is queued with WP-Cron so the guest
+ * One URL and one secret in Settings → Theme Settings → More settings. Each event is queued with WP-Cron so the guest
  * never waits, signed with HMAC-SHA256, and tried once more after five minutes if the first try
  * fails. Results land in the Status log (no guest details are logged).
  *

@@ -41,7 +41,7 @@ function cobble_schema_id( $type, $post_id = 0 ) {
 }
 
 /**
- * The brand logo URL: Settings → Restaurant, the Site Logo, then the Site Icon.
+ * The brand logo URL: Settings → Theme Settings → More settings, the Site Logo, then the Site Icon.
  *
  * @return string
  */

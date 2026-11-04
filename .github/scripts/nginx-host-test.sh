@@ -4,6 +4,8 @@
 #
 #   nginx-host-test.sh refuse   The theme zip is refused by the web server before WordPress sees it, while a small body
 #                               still passes, so the limit really is in force and the checks after it prove something.
+#   nginx-host-test.sh core-auto  With the theme just activated, the first wp-admin page an administrator opens installs
+#                               and activates the bundled Core plugin by itself and lands in the setup wizard.
 #   nginx-host-test.sh core     With the theme installed by extracting it (File Manager / SFTP), the notice's button
 #                               installs the Core plugin bundled inside the theme. That runs on the server, so the
 #                               limit does not apply to it.
@@ -11,7 +13,7 @@
 #   ZIP=cobbleandcandle.zip WP_PATH=... BASE=http://127.0.0.1:8080 ADMIN_USER=... ADMIN_PASS=... bash nginx-host-test.sh <phase>
 set -uo pipefail
 
-phase="${1:?usage: nginx-host-test.sh <refuse|core>}"
+phase="${1:?usage: nginx-host-test.sh <refuse|core-auto|core>}"
 : "${WP_PATH:?}" "${BASE:?}"
 BASE="${BASE%/}"
 fails=0
@@ -39,6 +41,25 @@ case "$phase" in
     if [[ "$small" != 413 ]]; then pass "a 512 KB body is let through (HTTP $small), so only large bodies are refused"; else fail "even a 512 KB body was refused"; fi
 
     [[ ! -e "$WP_PATH/.htaccess" ]] && pass "there is no .htaccess in the WordPress folder (nginx would ignore it, as on the host)" || fail "an .htaccess exists, so this is not a faithful copy of the host"
+    ;;
+
+  core-auto)
+    : "${ADMIN_USER:?}" "${ADMIN_PASS:?}"
+    jar="$work/cookies"
+    wp --path="$WP_PATH" plugin is-active cobbleandcandle-core 2>/dev/null && { fail "setup problem: Core is already active"; exit 1; }
+    curl -sS --max-time 60 -o /dev/null -c "$jar" -b "$jar" -H 'Cookie: wordpress_test_cookie=WP%20Cookie%20check'       --data-urlencode "log=$ADMIN_USER" --data-urlencode "pwd=$ADMIN_PASS" --data-urlencode 'wp-submit=Log In'       --data-urlencode "redirect_to=$BASE/wp-admin/" --data-urlencode 'testcookie=1' "$BASE/wp-login.php"
+    # One request, no click: the admin page itself installs Core and redirects to the setup wizard.
+    final="$(curl -sS -L --max-time 240 -o "$work/auto.html" -b "$jar" -c "$jar" -w '%{url_effective} %{http_code}' "$BASE/wp-admin/")"
+    echo "ended on: $final"
+    grep -q 'id="wpadminbar"' "$work/auto.html" && pass "admin login" || { fail "admin login failed"; exit 1; }
+    if wp --path="$WP_PATH" plugin is-active cobbleandcandle-core 2>/dev/null; then
+      pass "Core was installed and activated by the first wp-admin page, with no button clicked"
+    else
+      fail "Core is not active after the first wp-admin page"
+    fi
+    [[ "$final" == *"page=cobble-setup"* ]] && pass "...and it landed in the setup wizard" || fail "did not land in the setup wizard"
+    grep -q 'cobble-steps' "$work/auto.html" && pass "the wizard's step list is on the page" || fail "the wizard did not render"
+    wp --path="$WP_PATH" option get cobbleandcandle_autoinstall_core >/dev/null 2>&1 && fail "the install is still queued, so it would run again" || pass "the queued install was used up (it will not run again)"
     ;;
 
   core)
