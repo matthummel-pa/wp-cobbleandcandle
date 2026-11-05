@@ -29,7 +29,7 @@ tar -C "$root" \
   --exclude='.git' --exclude='.github' --exclude='.cursor' --exclude='.claude' \
   --exclude='node_modules' --exclude='docs' --exclude='tests' \
   --exclude='.env' --exclude='.env.*' --exclude='*.log' --exclude='*fatal*.txt' \
-  --exclude='*.zip' --exclude='.mcp.json' --exclude='.wp-env.json' --exclude='.pa11yci.json' \
+  --exclude='*.zip' --exclude='*.zip.sha256' --exclude='.mcp.json' --exclude='.wp-env.json' --exclude='.pa11yci.json' \
   --exclude='.wp-review-allow' --exclude='.gitignore' --exclude='.editorconfig' \
   --exclude='CLAUDE.md' --exclude='AGENTS.md' --exclude='phpcs.xml.dist' --exclude='phpstan*.neon*' \
   --exclude='lighthouse-report*' --exclude='plugins' --exclude='resources/lang/.views' \
@@ -111,6 +111,8 @@ if [[ "$variant" == "store" ]]; then
   leftover="$(find "$stage/$slug" -iname 'demo-strip*' -print)"
   [[ -z "$leftover" ]] || { echo "The store zip must not contain the demo strip:" >&2; echo "$leftover" >&2; exit 1; }
 fi
+stray="$(find "$stage/$slug" -iname '*.zip.sha256' -print)"
+[[ -z "$stray" ]] || { echo "A checksum file from an earlier pack leaked into the zip:" >&2; echo "$stray" >&2; exit 1; }
 nested="$(cd "$stage/$slug" && find . -iname '*.zip' ! -path './plugins/cobbleandcandle-core.zip' -print)"
 [[ -z "$nested" ]] || { echo "Unexpected nested archive:" >&2; echo "$nested" >&2; exit 1; }
 long="$(cd "$stage/$slug" && find . -type f | awk 'length($0) > 150' | head -3)"
