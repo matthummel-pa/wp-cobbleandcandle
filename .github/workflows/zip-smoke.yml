@@ -59,8 +59,28 @@ jobs:
             sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends imagemagick
           }
 
-      - name: Pack theme zip
+      - name: Pack theme zip (store: for Freemius, no demo strip)
         run: bash .github/scripts/pack-theme.sh "$THEME_SLUG" "$GITHUB_WORKSPACE/$THEME_SLUG.zip"
+
+      - name: Pack demo zip (for the theme shop demo: keeps the demo strip)
+        run: bash .github/scripts/pack-theme.sh "$THEME_SLUG" "$GITHUB_WORKSPACE/$THEME_SLUG-demo.zip" --demo
+
+      # The two zips must be the same theme: the demo zip is the store zip plus the demo strip partial, nothing else.
+      - name: The demo zip differs from the store zip by the demo strip only
+        run: |
+          mkdir store demo
+          unzip -q "$THEME_SLUG.zip" -d store
+          unzip -q "$THEME_SLUG-demo.zip" -d demo
+          strip="$THEME_SLUG/resources/views/partials/demo-strip.blade.php"
+          [[ ! -e "store/$strip" ]] || { echo "::error::the store zip contains the demo strip"; exit 1; }
+          [[ -f "demo/$strip" ]] || { echo "::error::the demo zip is missing the demo strip"; exit 1; }
+          # The bundled plugin zip is rebuilt for each pack, so it is compared by its contents below, not by bytes.
+          differences="$(diff -rq --exclude=cobbleandcandle-core.zip store demo || true)"
+          expected="Only in demo/$THEME_SLUG/resources/views/partials: demo-strip.blade.php"
+          [[ "$differences" == "$expected" ]] || { echo "::error::the zips differ by more than the demo strip:"; echo "$differences"; exit 1; }
+          diff <(unzip -Z1 "store/$THEME_SLUG/plugins/cobbleandcandle-core.zip") <(unzip -Z1 "demo/$THEME_SLUG/plugins/cobbleandcandle-core.zip") \
+            || { echo "::error::the bundled Core plugin differs between the zips"; exit 1; }
+          rm -rf store demo
 
       - uses: actions/upload-artifact@v4
         with:
@@ -68,6 +88,8 @@ jobs:
           path: |
             ${{ env.THEME_SLUG }}.zip
             ${{ env.THEME_SLUG }}.zip.sha256
+            ${{ env.THEME_SLUG }}-demo.zip
+            ${{ env.THEME_SLUG }}-demo.zip.sha256
           retention-days: 3
           if-no-files-found: error
 
@@ -83,6 +105,8 @@ jobs:
           - { php: '8.3', wp: '6.6.2' }
           - { php: '8.3', wp: 'latest' }
           - { php: '8.4', wp: 'latest' }
+          # The demo zip, installed and loaded the same way (it has the demo strip; the other legs use the store zip).
+          - { php: '8.3', wp: 'latest', variant: 'demo' }
 
     services:
       mysql:
@@ -133,7 +157,10 @@ jobs:
           wp rewrite structure '/%postname%/' --path="$WP_PATH"
 
       - name: Install the theme from the zip and activate it
-        run: wp theme install "$THEME_SLUG.zip" --activate --path="$WP_PATH"
+        run: |
+          zip="$THEME_SLUG.zip"
+          [[ "${{ matrix.variant }}" == "demo" ]] && zip="$THEME_SLUG-demo.zip"
+          wp theme install "$zip" --activate --path="$WP_PATH"
 
       - name: Install the bundled Core plugin from inside the theme
         run: |
@@ -151,6 +178,18 @@ jobs:
 
       - name: Smoke test
         run: bash .github/scripts/smoke-test.sh
+
+      # The seeded demo has the demo bar. Its strip ("Demo content included" and the creator's details) must be in the
+      # demo zip and never in the store zip that goes to Freemius.
+      - name: Demo strip is in the demo zip only
+        run: |
+          html="$(curl -sS "$BASE/")"
+          grep -q 'data-demobar' <<<"$html" || { echo "::error::the seeded demo has no demo bar"; exit 1; }
+          if [[ "${{ matrix.variant }}" == "demo" ]]; then
+            grep -q 'class="demobar-strip"' <<<"$html" || { echo "::error::the demo zip shows no demo strip"; exit 1; }
+          else
+            ! grep -q 'class="demobar-strip"' <<<"$html" || { echo "::error::the store zip shows the demo strip"; exit 1; }
+          fi
 
       # Control: a clean debug.log is only meaningful if logging works. Trigger a notice on purpose and require it
       # to show up, so "no errors found" cannot mean "nothing is being logged".

@@ -1,12 +1,24 @@
 #!/usr/bin/env bash
 # Pack a built Sage theme (vendor + public/build, no node_modules or dev tooling) for WordPress install.
-#   bash .github/scripts/pack-theme.sh <theme-slug> [out.zip]
+#   bash .github/scripts/pack-theme.sh <theme-slug> [out.zip] [--demo]
 # The zip's top folder is <theme-slug>, which must match the Vite `base` in vite.config.js.
+#
+# Two variants of the same theme, identical except for one file (partials/demo-strip.blade.php):
+#   (default)  the store zip, for Freemius and buyers: no demo strip.
+#   --demo     the demo zip, for the theme shop demo site: keeps the demo strip ("Demo content included" and the
+#              creator's photo, tagline and button). The default file name is <theme-slug>-demo.zip.
 set -euo pipefail
 
-slug="${1:?usage: pack-theme.sh <theme-slug> [out.zip]}"
+variant="store"
+args=()
+for arg in "$@"; do
+  if [[ "$arg" == "--demo" ]]; then variant="demo"; else args+=("$arg"); fi
+done
+slug="${args[0]:?usage: pack-theme.sh <theme-slug> [out.zip] [--demo]}"
 root="$(pwd)"
-out="${2:-$root/$slug.zip}"
+default_name="$slug.zip"
+[[ "$variant" == "demo" ]] && default_name="$slug-demo.zip"
+out="${args[1]:-$root/$default_name}"
 [[ "$out" == /* ]] || out="$root/$out"
 stage="$(mktemp -d)"
 trap 'rm -rf "$stage"' EXIT
@@ -43,6 +55,14 @@ mkdir -p "$stage/$slug/plugins"
 (cd "$root/plugins" && zip -rq "$stage/$slug/plugins/cobbleandcandle-core.zip" cobbleandcandle-core -x '*.DS_Store')
 
 rm -f "$stage/$slug/public/hot"
+
+# The one difference between the variants. The Core plugin only offers the strip's settings when this file exists.
+strip_file="$stage/$slug/resources/views/partials/demo-strip.blade.php"
+if [[ "$variant" == "demo" ]]; then
+  [[ -f "$strip_file" ]] || { echo "resources/views/partials/demo-strip.blade.php is missing: the demo zip needs it" >&2; exit 1; }
+else
+  rm -f "$strip_file"
+fi
 
 # Build-only files a buyer never needs (composer.json stays: Acorn reads it for package discovery).
 (cd "$stage/$slug" && rm -f package.json package-lock.json vite.config.js pint.json composer.lock README.md BRAND.md CONTRIBUTING.md)
@@ -87,6 +107,10 @@ find "$stage/$slug" -type f -exec chmod 644 {} +
 # Guards: fail the build instead of shipping a zip a host will refuse or quarantine.
 bad="$(find "$stage/$slug" \( -type l -o -iname '*.exe' -o -iname '*.phar' -o -iname '*.sh' -o -iname '*.mjs' -o -iname '*.map' -o -iname '.env*' -o -iname '*.sql' \) -print)"
 [[ -z "$bad" ]] || { echo "Files that must not ship:" >&2; echo "$bad" >&2; exit 1; }
+if [[ "$variant" == "store" ]]; then
+  leftover="$(find "$stage/$slug" -iname 'demo-strip*' -print)"
+  [[ -z "$leftover" ]] || { echo "The store zip must not contain the demo strip:" >&2; echo "$leftover" >&2; exit 1; }
+fi
 nested="$(cd "$stage/$slug" && find . -iname '*.zip' ! -path './plugins/cobbleandcandle-core.zip' -print)"
 [[ -z "$nested" ]] || { echo "Unexpected nested archive:" >&2; echo "$nested" >&2; exit 1; }
 long="$(cd "$stage/$slug" && find . -type f | awk 'length($0) > 150' | head -3)"
@@ -105,4 +129,4 @@ big="$(find "$stage/$slug" -type f -size +1100k -print)"
 max_mb="${MAX_ZIP_MB:-9}"
 bytes="$(wc -c < "$out" | tr -d ' ')"
 (( bytes <= max_mb * 1024 * 1024 )) || { echo "Zip is $((bytes / 1024)) KB, over the ${max_mb} MB budget" >&2; exit 1; }
-echo "Wrote $out ($(du -h "$out" | awk '{print $1}'), $(find "$stage/$slug" -type f | wc -l) files)"
+echo "Wrote $out ($variant variant, $(du -h "$out" | awk '{print $1}'), $(find "$stage/$slug" -type f | wc -l) files)"

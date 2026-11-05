@@ -41,6 +41,16 @@ function cobble_settings_fields() {
 }
 
 /**
+ * Whether this theme build has the demo strip (the store zip leaves it out), so the Brand tab only offers its settings
+ * when there is a strip to show them in.
+ *
+ * @return bool
+ */
+function cobble_demo_strip_available() {
+	return (bool) apply_filters( 'cobble_demo_strip_available', file_exists( get_theme_file_path( 'resources/views/partials/demo-strip.blade.php' ) ) );
+}
+
+/**
  * One setting value (raw; escape on output).
  *
  * @param string $key     Setting key.
@@ -165,6 +175,9 @@ function cobble_render_brand_fields() {
 		array( __( 'Data & privacy', 'cobbleandcandle-core' ), '', array( 'message_months', 'remove_data' ) ),
 	);
 	foreach ( $groups as list( $heading, $intro, $keys ) ) :
+		if ( in_array( 'creator_photo', $keys, true ) && ! cobble_demo_strip_available() ) {
+			continue; // The theme build has no demo strip, so there is nothing to set.
+		}
 		?>
 		<h3><?php echo esc_html( $heading ); ?></h3>
 		<?php if ( '' !== $intro ) : ?>

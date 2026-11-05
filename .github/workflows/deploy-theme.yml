@@ -53,6 +53,9 @@ jobs:
       - name: Pack theme zip
         run: bash .github/scripts/pack-theme.sh "$THEME_SLUG" "$GITHUB_WORKSPACE/$THEME_SLUG.zip"
 
+      - name: Pack demo zip (the same theme with the demo strip, for the theme shop demo)
+        run: bash .github/scripts/pack-theme.sh "$THEME_SLUG" "$GITHUB_WORKSPACE/$THEME_SLUG-demo.zip" --demo
+
       - name: Pack companion plugin zip
         run: |
           (cd plugins && zip -rq "$GITHUB_WORKSPACE/cobbleandcandle-core.zip" cobbleandcandle-core -x '*.DS_Store')
@@ -66,9 +69,11 @@ jobs:
             Built Sage theme (Composer vendor + Vite `public/build`) and the Cobble & Candle Core plugin.
             Commit: ${{ github.sha }}
             Install the theme zip in Appearance → Themes; its admin notice installs the bundled Core plugin (also attached here).
+            `cobbleandcandle-demo.zip` is the same theme plus the demo strip, for the theme shop demo site only. A live site uses `cobbleandcandle.zip`.
             Then purge the page cache.
           files: |
             ${{ env.THEME_SLUG }}.zip
+            ${{ env.THEME_SLUG }}-demo.zip
             cobbleandcandle-core.zip
           fail_on_unmatched_files: true
           make_latest: true
