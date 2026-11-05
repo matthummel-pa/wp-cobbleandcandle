@@ -3,7 +3,7 @@ Contributors: matthummel
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,6 +43,9 @@ Yes. Each location can use the built-in request form, an OpenTable or Resy widge
 Yes. Translation templates are in resources/lang/ (theme) and the plugin's languages/ folder. A wpml-config.xml is included for WPML and Polylang.
 
 == Changelog ==
+
+= 1.3.1 =
+* A demo strip for showing the theme off (set under Theme Settings → Brand → Demo strip), and a separate demo zip for the theme shop demo. The store zip never has the strip.
 
 = 1.3.0 =
 * Colour pickers for every style with a readability check, Google Fonts served from your own site, an announcement bar, a setup checklist, and back up, move or reset for your settings. Update the Core plugin with the theme: a notice in wp-admin offers it, and the new Look tab features need it.

@@ -3,7 +3,7 @@ Contributors: matthummel
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,9 @@ Locations, opening hours, menus, events, reservations and restaurant structured 
 * Colour pickers for each style, with a readability check, Google Fonts served from your own site, an announcement bar, a setup checklist, and back up, move or reset for your settings.
 
 == Changelog ==
+
+= 1.3.1 =
+* Demo strip settings (photo, tagline and button) on the Brand tab for sites that show the theme off. They only appear when the theme build has the demo strip.
 
 = 1.3.0 =
 * Colour pickers for every style on the Look tab with a readability check, Google Fonts served from your own site (a new Fonts tab), an announcement bar for holiday hours and specials, a live setup checklist on the Done tab, and Back up, move or reset for your Theme Settings. Full notes in CHANGELOG.md.
