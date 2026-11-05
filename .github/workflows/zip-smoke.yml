@@ -76,7 +76,12 @@ jobs:
           [[ -f "demo/$strip" ]] || { echo "::error::the demo zip is missing the demo strip"; exit 1; }
           # The bundled plugin zip is rebuilt for each pack, so it is compared by its contents below, not by bytes.
           differences="$(diff -rq --exclude=cobbleandcandle-core.zip store demo || true)"
-          expected="Only in demo/$THEME_SLUG/resources/views/partials: demo-strip.blade.php"
+          expected="Files store/$THEME_SLUG/functions.php and demo/$THEME_SLUG/functions.php differ
+Only in demo/$THEME_SLUG/resources/views/partials: demo-strip.blade.php"
+          # The one change in functions.php: the demo zip has no Freemius product ID, so no license prompt.
+          grep -q "^const COBBLE_FREEMIUS_ID = '';" "demo/$THEME_SLUG/functions.php" || { echo "::error::the demo zip still starts Freemius"; exit 1; }
+          ! grep -q "^const COBBLE_FREEMIUS_ID = '';" "store/$THEME_SLUG/functions.php" || { echo "::error::the store zip has Freemius switched off"; exit 1; }
+          diff <(sed "s/^const COBBLE_FREEMIUS_ID = '[0-9]*';/const COBBLE_FREEMIUS_ID = '';/" "store/$THEME_SLUG/functions.php") "demo/$THEME_SLUG/functions.php" || { echo "::error::functions.php differs by more than the Freemius ID"; exit 1; }
           [[ "$differences" == "$expected" ]] || { echo "::error::the zips differ by more than the demo strip:"; echo "$differences"; exit 1; }
           diff <(unzip -Z1 "store/$THEME_SLUG/plugins/cobbleandcandle-core.zip") <(unzip -Z1 "demo/$THEME_SLUG/plugins/cobbleandcandle-core.zip") \
             || { echo "::error::the bundled Core plugin differs between the zips"; exit 1; }

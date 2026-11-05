@@ -89,6 +89,8 @@ jobs:
         run: |
           strip="$THEME_SLUG/resources/views/partials/demo-strip.blade.php"
           ! unzip -Z1 "$THEME_SLUG.zip" | grep -qx "$strip" || { echo "::error::the store zip (the one Freemius gets) contains the demo strip"; exit 1; }
+          unzip -p "$THEME_SLUG.zip" "$THEME_SLUG/functions.php" | grep -q "^const COBBLE_FREEMIUS_ID = '[0-9][0-9]*';" || { echo "::error::the store zip has no Freemius product ID"; exit 1; }
+          unzip -p "$THEME_SLUG-demo.zip" "$THEME_SLUG/functions.php" | grep -q "^const COBBLE_FREEMIUS_ID = '';" || { echo "::error::the demo zip still starts Freemius"; exit 1; }
           unzip -Z1 "$THEME_SLUG-demo.zip" | grep -qx "$strip" || { echo "::error::the demo zip is missing the demo strip"; exit 1; }
 
       - name: Attach to the GitHub Release

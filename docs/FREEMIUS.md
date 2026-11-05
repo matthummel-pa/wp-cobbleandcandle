@@ -33,12 +33,12 @@ The SDK is GPL-3.0-only and the theme is GPL-2.0-or-later. Many GPL-2.0-or-later
 
 ## Two zips: store and demo
 
-Every build produces two zips of the same theme. They differ by one file, `resources/views/partials/demo-strip.blade.php`.
+Every build produces two zips of the same theme. They differ by the demo strip file (`resources/views/partials/demo-strip.blade.php`) and one line in `functions.php`: the demo zip has an empty `COBBLE_FREEMIUS_ID`, so Freemius never starts there (no opt-in screen, no license key prompt).
 
-| Zip | For | Has the demo strip |
-| --- | --- | --- |
-| `cobbleandcandle.zip` | **Freemius and buyers.** The release workflow uploads this one to Freemius. | No |
-| `cobbleandcandle-demo.zip` | The theme shop demo site. Attached to the GitHub Release and to `theme-latest`, never uploaded to Freemius. | Yes |
+| Zip | For | Demo strip | Freemius |
+| --- | --- | --- | --- |
+| `cobbleandcandle.zip` | **Freemius and buyers.** The release workflow uploads this one to Freemius. | No | On |
+| `cobbleandcandle-demo.zip` | The theme shop demo site. Attached to the GitHub Release and to `theme-latest`, never uploaded to Freemius. | Yes | Off |
 
 The demo strip is the "Demo content included" line with the creator's photo, tagline and button under the demo bar. In the demo zip it is set under Theme Settings → Brand → Demo strip. In the store zip the file is not there, so the strip never shows and the Brand tab does not offer its settings.
 
