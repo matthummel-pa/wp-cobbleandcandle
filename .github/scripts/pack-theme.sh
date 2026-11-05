@@ -5,7 +5,7 @@
 #
 # Two variants of the same theme, identical except for one file (partials/demo-strip.blade.php):
 #   (default)  the store zip, for Freemius and buyers: no demo strip.
-#   --demo     the demo zip, for the theme shop demo site: keeps the demo strip ("Demo content included" and the
+#   --demo     the demo zip, for the theme shop demo site: keeps the demo strip, and turns Freemius off (no license prompt) ("Demo content included" and the
 #              creator's photo, tagline and button). The default file name is <theme-slug>-demo.zip.
 set -euo pipefail
 
@@ -62,6 +62,14 @@ if [[ "$variant" == "demo" ]]; then
   [[ -f "$strip_file" ]] || { echo "resources/views/partials/demo-strip.blade.php is missing: the demo zip needs it" >&2; exit 1; }
 else
   rm -f "$strip_file"
+fi
+
+# The demo zip is for a demo site, not a sale: Freemius must not start there (no opt-in screen, no license prompt).
+# An empty product ID makes cobbleandcandle_fs() return null (functions.php), so the SDK never initialises.
+if [[ "$variant" == "demo" ]]; then
+  fn="$stage/$slug/functions.php"
+  sed -i "s/^const COBBLE_FREEMIUS_ID = '[0-9]*';/const COBBLE_FREEMIUS_ID = '';/" "$fn"
+  grep -q "^const COBBLE_FREEMIUS_ID = '';" "$fn" || { echo "Could not blank COBBLE_FREEMIUS_ID in functions.php for the demo zip" >&2; exit 1; }
 fi
 
 # Build-only files a buyer never needs (composer.json stays: Acorn reads it for package discovery).
