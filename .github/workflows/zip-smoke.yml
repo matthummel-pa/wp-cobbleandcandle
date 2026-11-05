@@ -59,10 +59,10 @@ jobs:
             sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends imagemagick
           }
 
-      - name: Pack theme zip (store: for Freemius, no demo strip)
+      - name: Pack theme zip (the store zip for Freemius, no demo strip)
         run: bash .github/scripts/pack-theme.sh "$THEME_SLUG" "$GITHUB_WORKSPACE/$THEME_SLUG.zip"
 
-      - name: Pack demo zip (for the theme shop demo: keeps the demo strip)
+      - name: Pack demo zip (for the theme shop demo, keeps the demo strip)
         run: bash .github/scripts/pack-theme.sh "$THEME_SLUG" "$GITHUB_WORKSPACE/$THEME_SLUG-demo.zip" --demo
 
       # The two zips must be the same theme: the demo zip is the store zip plus the demo strip partial, nothing else.
