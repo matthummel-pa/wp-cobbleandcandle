@@ -809,6 +809,16 @@ input::placeholder,textarea::placeholder{color:var(--color-muted);opacity:1}
 .demobar-x{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:color-mix(in srgb,var(--color-bg) 70%,transparent)}
 .demobar-x:hover{color:var(--color-bg);background:color-mix(in srgb,var(--color-bg) 12%,transparent)}
 .demobar-x .i{width:14px;height:14px}
+.demobar-strip{border-top:1px solid color-mix(in srgb,var(--color-bg) 18%,transparent);background:color-mix(in srgb,var(--color-text) 96%,var(--color-bg))}
+.demobar-strip-in{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 14px;min-height:40px;padding-block:6px;text-align:center}
+.demobar-strip p{margin:0}
+.demobar-by{color:color-mix(in srgb,var(--color-bg) 80%,transparent)}
+.demobar-photo{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:none}
+@media (max-width:639px){
+  .demobar-strip-in{gap:4px 10px;padding-block:4px}
+  .demobar-more{display:none}
+  .demobar-by{order:3;flex-basis:100%}
+}
 @media (max-width:1023px){
   .demobar-in{flex-wrap:wrap;row-gap:0;padding-block:4px}
   .demobar-brand{order:1}
