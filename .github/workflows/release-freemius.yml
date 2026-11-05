@@ -1,5 +1,9 @@
-# Tagged release: run the smoke tests on the install zip, then attach that same zip to a GitHub Release and upload
-# it to Freemius as a new version. Push a tag like v1.0.1 after bumping `Version:` in style.css (the tag must
+# Tagged release: run the smoke tests on the install zips, then attach those same zips to a GitHub Release and upload
+# the store zip to Freemius as a new version. Two zips come out of every build: cobbleandcandle.zip (the store zip, with
+# no demo strip: what Freemius and buyers get) and cobbleandcandle-demo.zip (the same theme plus the demo strip, for the
+# theme shop demo site: GitHub Release only, never uploaded to Freemius).
+#
+# Push a tag like v1.0.1 after bumping `Version:` in style.css (the tag must
 # match it).
 #
 # The gate: zip-smoke.yml builds the zip and installs it into clean WordPress sites (healthy installs, and installs
@@ -68,8 +72,10 @@ jobs:
         with:
           name: theme-zip
 
-      - name: The checksum matches the zip that was tested
-        run: sha256sum -c "$THEME_SLUG.zip.sha256"
+      - name: The checksums match the zips that were tested
+        run: |
+          sha256sum -c "$THEME_SLUG.zip.sha256"
+          sha256sum -c "$THEME_SLUG-demo.zip.sha256"
 
       - name: Zip has the theme folder, style.css, the preflight and the Freemius SDK
         run: |
@@ -78,6 +84,13 @@ jobs:
           grep -qx "$THEME_SLUG/preflight.php" <<<"$listing"
           grep -qx "$THEME_SLUG/vendor/freemius/wordpress-sdk/start.php" <<<"$listing"
 
+      # Two zips: the store zip (Freemius, buyers) has no demo strip; the demo zip (theme shop demo) has it.
+      - name: Only the demo zip has the demo strip
+        run: |
+          strip="$THEME_SLUG/resources/views/partials/demo-strip.blade.php"
+          ! unzip -Z1 "$THEME_SLUG.zip" | grep -qx "$strip" || { echo "::error::the store zip (the one Freemius gets) contains the demo strip"; exit 1; }
+          unzip -Z1 "$THEME_SLUG-demo.zip" | grep -qx "$strip" || { echo "::error::the demo zip is missing the demo strip"; exit 1; }
+
       - name: Attach to the GitHub Release
         if: github.ref_type == 'tag'
         uses: softprops/action-gh-release@v2
@@ -85,10 +98,13 @@ jobs:
           files: |
             ${{ env.THEME_SLUG }}.zip
             ${{ env.THEME_SLUG }}.zip.sha256
+            ${{ env.THEME_SLUG }}-demo.zip
+            ${{ env.THEME_SLUG }}-demo.zip.sha256
           fail_on_unmatched_files: true
           body_path: .github/release-install-notes.md
           generate_release_notes: true
 
+      # Freemius gets the store zip only (cobbleandcandle.zip), never the demo zip.
       - name: Upload to Freemius (pending)
         if: github.ref_type == 'tag'
         env:
@@ -123,5 +139,5 @@ jobs:
           {
             echo "### Dry run: nothing was published"
             echo
-            echo "The smoke tests passed and the tested zip has the expected contents. A tag push would now attach it to a GitHub Release and upload it to Freemius."
+            echo "The smoke tests passed and both tested zips have the expected contents. A tag push would now attach the store zip and the demo zip to a GitHub Release and upload the store zip (no demo strip) to Freemius."
           } >> "$GITHUB_STEP_SUMMARY"

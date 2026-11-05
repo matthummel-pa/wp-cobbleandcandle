@@ -4,6 +4,9 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+### Changed
+- **Two zips from every build: a store zip and a demo zip.** `cobbleandcandle.zip` (no demo strip) is what Freemius and buyers get. `cobbleandcandle-demo.zip` is the same theme plus the demo strip, for the theme shop demo site. Releases and `theme-latest` attach both; only the store zip goes to Freemius. In the store zip the strip file is left out, so the strip never shows and the Brand tab doesn't offer its settings. CI checks the zips differ by that one file and loads both.
+
 ### Added
 - **Demo strip under the demo bar.** For showing the theme off: a second strip inside the demo bar says “Demo content included” and introduces the creator, with a round photo or logo, a one-line tagline and a button (for example “Hire me”) that opens in a new tab. Set it under Theme Settings → Brand → Demo strip. It shows only while the header’s demo switchers are on, never on a live site, hides with the demo bar, and is compact on phones. The photo is not included in a settings backup, because images don’t travel.
 

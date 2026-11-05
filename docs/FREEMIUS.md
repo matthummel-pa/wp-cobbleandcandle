@@ -31,6 +31,21 @@ The SDK is GPL-3.0-only and the theme is GPL-2.0-or-later. Many GPL-2.0-or-later
 3. The workflow refuses a tag that does not match `style.css`. It then builds the zip and runs the smoke tests on it (install into clean WordPress sites on PHP 8.3 and 8.4, plus installs broken on purpose to check the preflight). Only if every smoke job passes does it attach that same tested `cobbleandcandle.zip` to the GitHub Release and upload it to Freemius. If a smoke job fails, nothing is published: fix it, delete the tag (`git push origin :refs/tags/v1.0.1`, `git tag -d v1.0.1`), and tag again. To rehearse without publishing, run **Actions → Release → Run workflow** on `main`: it runs the same gate and stops before the GitHub Release and the Freemius upload.
 4. In Freemius, **Deployment**: the new version is *pending*. Test it by installing the zip on staging, then set its release mode to **Released** (or **Beta**). Customers see updates only after that.
 
+## Two zips: store and demo
+
+Every build produces two zips of the same theme. They differ by one file, `resources/views/partials/demo-strip.blade.php`.
+
+| Zip | For | Has the demo strip |
+| --- | --- | --- |
+| `cobbleandcandle.zip` | **Freemius and buyers.** The release workflow uploads this one to Freemius. | No |
+| `cobbleandcandle-demo.zip` | The theme shop demo site. Attached to the GitHub Release and to `theme-latest`, never uploaded to Freemius. | Yes |
+
+The demo strip is the "Demo content included" line with the creator's photo, tagline and button under the demo bar. In the demo zip it is set under Theme Settings → Brand → Demo strip. In the store zip the file is not there, so the strip never shows and the Brand tab does not offer its settings.
+
+- Build locally: `bash .github/scripts/pack-theme.sh cobbleandcandle` (store) and `bash .github/scripts/pack-theme.sh cobbleandcandle --demo` (writes `cobbleandcandle-demo.zip`).
+- CI checks that the two zips differ by that one file, installs both into clean WordPress sites (the demo zip on one leg) and checks the strip is on the demo zip's pages only. The release job refuses to continue if the store zip contains the strip.
+- Both zips use the same top folder, `cobbleandcandle`, so the demo site installs and updates exactly like a live one.
+
 ## Checks before the first paid sale
 
 - Install the zip from Freemius on a clean site: activate the theme, accept the opt-in, activate a test license, confirm an update arrives after releasing a second version.
