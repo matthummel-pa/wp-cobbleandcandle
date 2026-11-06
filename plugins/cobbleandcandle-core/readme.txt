@@ -3,7 +3,7 @@ Contributors: matthummel
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.4.2
+Stable tag: 1.4.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,6 +27,12 @@ Settings → Theme Settings → Support shows guides from the public documentati
 Settings → Theme Settings → Create a ticket sends the ticket by email through your site's mailer to the support address, only when an administrator presses Send ticket. It contains what is typed into the form, the site address, the theme and plugin versions, and (if ticked) the system report.
 
 == Changelog ==
+
+= 1.4.3 =
+* Tickets are pruned with the guest-message retention setting, can be exported and erased through the WordPress privacy tools, and are covered by the suggested privacy-policy text (which also mentions the GitHub requests for guides).
+* Guides are saved one option each with a small list option; the back-off after a failed request covers guides only; words such as "opens in a new tab" are filled in at view time in the viewer's language.
+* Ticket form: a focusable result box, links to fields with problems, aria-invalid and per-field messages, a legend for the star, and a list of row actions that each name their ticket.
+* The browser tab title names the open tab and guide; a polite loading announcement; the email to support is always in English and the sender's copy is translatable; send counters are per site.
 
 = 1.4.2 =
 * Tickets keep backslashes, quotes and angle brackets exactly as typed; a ticket request with an array in a field no longer causes a critical error; send again does nothing for a ticket that already went.
