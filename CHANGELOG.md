@@ -4,6 +4,10 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+## [1.3.2] — 2026-11-05
+
+The demo zip no longer asks for a license key, and the install docs cover a timeout some hosts hit. Nothing changes in the store theme itself.
+
 ### Fixed
 
 - **The demo zip no longer asks for a license key.** `cobbleandcandle-demo.zip` is built with Freemius switched off (empty product ID in `functions.php`), so the demo site shows no opt-in or license screen. The store zip is unchanged. CI checks both.
