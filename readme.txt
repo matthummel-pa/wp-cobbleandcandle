@@ -3,7 +3,7 @@ Contributors: matthummel
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.3.2
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,6 +43,12 @@ Yes. Each location can use the built-in request form, an OpenTable or Resy widge
 Yes. Translation templates are in resources/lang/ (theme) and the plugin's languages/ folder. A wpml-config.xml is included for WPML and Polylang.
 
 == Changelog ==
+
+= 1.4.0 =
+* New layout for Theme Settings: a menu down the left with your setup progress, the setup steps and Support.
+* Support tab: install notes, what to try first, and the guides from the documentation site, opened without leaving the page.
+* Create a ticket: a support form that saves the ticket with a reference number and emails it to support. Replies come to your email address.
+* These features are in Cobble & Candle Core: update it when WordPress asks (one click, from the copy inside the theme).
 
 = 1.3.2 =
 * Install help: if uploading the theme stops at "Unpacking the package..." with a critical error, the host ran out of PHP time. The docs now say to extract the zip with File Manager or SFTP, or ask the host to raise max_execution_time. The demo zip for the theme shop no longer starts Freemius. Nothing else changes in the theme.

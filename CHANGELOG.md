@@ -4,6 +4,10 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+## [1.4.0] — 2026-11-06
+
+A new layout for Theme Settings with a Support tab that reads the guides from the documentation site, and a Create a ticket form. These live in the Core plugin, so existing sites are asked to update it (one click, from the copy bundled in the theme).
+
 ### Added
 
 - **A new layout for Theme Settings.** A menu runs down the left and the open tab fills the right. It shows how many of the 8 setup steps are done, and has two toggles, "Set up your site" and "Support", both closed when the page loads (each shows where you are, so a closed toggle never hides it). Below 960px the menu sits above the content as wrapping buttons. Every existing tab works as before.
