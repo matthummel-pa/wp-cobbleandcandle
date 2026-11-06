@@ -4,6 +4,26 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+### Added
+
+- **Tickets follow the site's privacy tools.** Support tickets (a name, an email address and a message) are now deleted automatically on the same schedule as guest messages, can be exported and erased from Tools → Export Personal Data and Erase Personal Data, and are covered by the suggested privacy-policy text, which also says the Support tab asks GitHub for guides (GitHub sees the server's IP address). The retention setting on the Brand tab now reads "Keep guest messages and support tickets for (months)".
+- The browser tab title now names the open tab and, on the Support tab, the open guide ("Menus ‹ Theme Settings ‹ Site — WordPress"), and it updates when a guide is switched in place, so History, Back and screen readers can tell them apart.
+
+### Changed
+
+- **Guides are saved one option each**, with the guide list in a small option of its own, instead of one large option holding every guide. Reading the list on any Theme Settings tab no longer loads guide text, fetching one guide rewrites only that one, and a guide that drops out of the list loses its saved copy. The old combined option is removed.
+- The ten-minute back-off after a failed request now applies to the guides only. The optional file-list request uses GitHub's API, which has a low anonymous limit, and its failure used to block opening any guide that had no saved copy.
+- Words such as "(opens in a new tab)", "Done:" and "To do:" are filled in when a guide is shown, in the language of whoever is looking, instead of being saved in the language of whoever fetched it.
+- The email to support is always written in English (labels and report). The copy sent to the sender is translatable.
+- The ticket send counters are per site (on a network, sites no longer throttle each other), and the hourly-limit message no longer states a number.
+- The comment on `CORE_MIN_VERSION` now says it is also raised when a release is mostly plugin work existing sites would otherwise never get.
+
+### Fixed
+
+- **The ticket form is easier to use with a screen reader or keyboard.** The result or the list of problems sits in one box that takes focus when the page loads; each problem links to its field; fields with a problem are marked invalid and described by their own message; a line says what the star means. The row actions (Send again, Email it yourself, Remove) are a list with room to tap, and each names its ticket.
+- Guides: wide tables and code blocks can be scrolled with the keyboard; a polite "Loading…" announcement is made while a guide loads; the motion preference is read when it is used, not once.
+- The ticket post type no longer claims an editor (the message lives in meta) and says plainly that deleting a user keeps tickets. The lists in the left menu keep their list meaning in Safari with VoiceOver. The unused `cobble_docs_forget()` is gone.
+
 ## [1.4.2] — 2026-11-06
 
 Fixes from a security review of the Support tab and the ticket form. Tickets keep what you type, a broken guide can no longer hang the tab, and a few hardening points. All of it is in the Core plugin, so existing sites are asked to update it (one click, from the copy bundled in the theme).

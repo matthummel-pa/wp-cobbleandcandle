@@ -11,12 +11,22 @@
 	}
 
 	const nav = document.querySelector( '.cobble-nav' );
-	const reduceMotion = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+	const reduceMotion = () => Boolean( window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches );
 	let current = pane.getAttribute( 'data-topic' ) || '';
 	let request = null;
 
+	// The page title is "<guide> ‹ Theme Settings ‹ site — WordPress" (the server sets it): keep everything after the
+	// first separator and put each new guide's title in front of it.
+	const separator = ' ‹ ';
+	const cut = document.title.indexOf( separator );
+	const baseTitle = cut > -1 ? document.title.slice( cut + separator.length ) : document.title;
+	const setTitle = ( heading ) => {
+		document.title = heading + separator + baseTitle;
+	};
+
 	const titleEl = () => document.getElementById( 'cobble-support-title' );
 	const contentEl = () => document.getElementById( 'cobble-support-content' );
+	const statusEl = () => document.getElementById( 'cobble-support-status' );
 
 	const markCurrent = ( topic ) => {
 		if ( ! nav ) {
@@ -67,7 +77,7 @@
 		}
 		const target = id ? document.getElementById( id ) : null;
 		if ( target ) {
-			target.scrollIntoView( { block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' } );
+			target.scrollIntoView( { block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' } );
 			return true;
 		}
 		return false;
@@ -84,6 +94,9 @@
 		request = controller;
 		pane.classList.add( 'is-loading' );
 		pane.setAttribute( 'aria-busy', 'true' );
+		if ( statusEl() ) {
+			statusEl().textContent = config.loading;
+		}
 
 		const body = new FormData();
 		body.append( 'action', 'cobble_support_topic' );
@@ -97,6 +110,7 @@
 					throw new Error( 'rejected' );
 				}
 				titleEl().textContent = result.data.title;
+				setTitle( result.data.title );
 				showHtml( contentEl(), result.data.html );
 				pane.setAttribute( 'data-topic', result.data.topic );
 				current = result.data.topic;
@@ -115,7 +129,7 @@
 					window.history.pushState( { topic: current }, '', plain + hash );
 				}
 				if ( ! scrollToHash( hash ) ) {
-					pane.scrollIntoView( { block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' } );
+					pane.scrollIntoView( { block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' } );
 				}
 				// Move keyboard and screen reader focus to the new title so the change is announced.
 				titleEl().focus( { preventScroll: true } );
@@ -133,6 +147,9 @@
 					request = null;
 					pane.classList.remove( 'is-loading' );
 					pane.removeAttribute( 'aria-busy' );
+					if ( statusEl() ) {
+						statusEl().textContent = ''; // The focus move to the new heading says the rest.
+					}
 				}
 			} );
 	};
@@ -151,7 +168,7 @@
 		if ( topic === current && ! request ) {
 			// Already open: just go to the top, or to the heading the link names.
 			if ( ! scrollToHash( hash ) ) {
-				pane.scrollIntoView( { block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' } );
+				pane.scrollIntoView( { block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' } );
 			}
 			titleEl().focus( { preventScroll: true } );
 			return;

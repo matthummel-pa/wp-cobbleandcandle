@@ -517,7 +517,7 @@ function cobble_render_settings_nav( array $steps, array $state, $step, $topic )
 					<span class="cobble-nav-here"><span class="screen-reader-text"><?php esc_html_e( 'Open now:', 'cobbleandcandle-core' ); ?> </span><?php echo esc_html( $steps[ $step ] ); ?></span>
 				<?php endif; ?>
 			</summary>
-			<ol class="cobble-nav-steps">
+			<ol class="cobble-nav-steps" role="list">
 				<?php foreach ( $steps as $key => $label ) : ?>
 					<?php
 					++$n;
@@ -542,7 +542,7 @@ function cobble_render_settings_nav( array $steps, array $state, $step, $topic )
 					<span class="cobble-nav-here" data-cobble-here><span class="screen-reader-text"><?php esc_html_e( 'Open now:', 'cobbleandcandle-core' ); ?> </span><?php echo esc_html( cobble_support_topic_label( $topic ) ); ?></span>
 				<?php endif; ?>
 			</summary>
-			<ul class="cobble-nav-help">
+			<ul class="cobble-nav-help" role="list">
 				<li>
 					<a class="cobble-nav-support" href="<?php echo esc_url( cobble_support_topic_url() ); ?>" data-cobble-topic=""<?php echo ( 'support' === $step && '' === $topic ) ? ' aria-current="page"' : ''; ?>>
 						<span class="cobble-nav-label"><?php esc_html_e( 'Overview and contact', 'cobbleandcandle-core' ); ?></span>
