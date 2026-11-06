@@ -35,7 +35,8 @@ function cobble_register_ticket_type() {
 			'has_archive'         => false,
 			'rewrite'             => false,
 			'query_var'           => false,
-			'supports'            => array( 'title', 'editor' ),
+			'supports'            => array( 'title' ),
+			'delete_with_user'    => false,
 			'capability_type'     => 'post',
 		)
 	);
@@ -208,13 +209,13 @@ function cobble_ticket_mail( $to, $subject, $body, array $headers ) {
  * @return array<int, int>
  */
 function cobble_ticket_stamps( $key ) {
-	$stamps = get_site_transient( $key );
+	$stamps = get_transient( $key );
 	return is_array( $stamps ) ? array_values( array_filter( array_map( 'intval', $stamps ), static fn( $time ) => $time > time() - HOUR_IN_SECONDS ) ) : array();
 }
 
 /**
  * Have too many tickets been sent? One every 15 seconds and five an hour per person, and ten an hour from the whole
- * site (every administrator and, on a network, every user of the site share that).
+ * site (every administrator shares that; on a network each site counts for itself).
  *
  * @param int $user_id User.
  * @return string '' when fine, otherwise 'wait' or 'hour'.
@@ -237,7 +238,7 @@ function cobble_ticket_note_sent( $user_id ) {
 	foreach ( array( 'cobble_ticket_rate_' . (int) $user_id, 'cobble_ticket_rate_all' ) as $key ) {
 		$stamps   = cobble_ticket_stamps( $key );
 		$stamps[] = time();
-		set_site_transient( $key, $stamps, HOUR_IN_SECONDS );
+		set_transient( $key, $stamps, HOUR_IN_SECONDS );
 	}
 }
 
@@ -250,6 +251,8 @@ function cobble_ticket_note_sent( $user_id ) {
  */
 function cobble_ticket_email_body( $ticket, $include_report ) {
 	global $wp_version;
+	// Support reads English whatever language this site or this administrator uses (labels and report).
+	$switched = function_exists( 'switch_to_locale' ) && switch_to_locale( 'en_US' );
 	$cats  = cobble_ticket_categories();
 	$pris  = cobble_ticket_priorities();
 	$cat   = (string) get_post_meta( $ticket->ID, 'cobble_ticket_category', true );
@@ -279,6 +282,9 @@ function cobble_ticket_email_body( $ticket, $include_report ) {
 	}
 	$lines[] = '';
 	$lines[] = '-- Sent from Settings → Theme Settings → Create a ticket. Reply to this email to answer.';
+	if ( $switched ) {
+		restore_previous_locale();
+	}
 	return implode( "\n", $lines );
 }
 
@@ -314,8 +320,18 @@ function cobble_ticket_send( $ticket_id ) {
 	$author  = get_userdata( (int) $ticket->post_author );
 	$copy_to = ( $author && is_email( $author->user_email ) ) ? $author->user_email : '';
 	if ( $sent && $copy && '' !== $copy_to && ! get_post_meta( $ticket->ID, 'cobble_ticket_copied', true ) ) {
-		$confirm = "Hello {$name},\n\nWe received your support ticket {$ref}. Replies come from " . cobble_support_email() . ". Here is what you sent:\n\n" . cobble_ticket_subject( $ticket ) . "\n\n" . cobble_ticket_message( $ticket ) . "\n";
-		if ( cobble_ticket_mail( $copy_to, '[Cobble & Candle ' . $ref . '] We received your ticket', $confirm, array( 'Content-Type: text/plain; charset=UTF-8' ) ) ) {
+		$confirm = sprintf(
+			/* translators: 1: sender name, 2: ticket reference, 3: support email address, 4: ticket subject, 5: ticket message. */
+			__( "Hello %1\$s,\n\nWe received your support ticket %2\$s. Replies come from %3\$s. Here is what you sent:\n\n%4\$s\n\n%5\$s\n", 'cobbleandcandle-core' ),
+			$name,
+			$ref,
+			cobble_support_email(),
+			cobble_ticket_subject( $ticket ),
+			cobble_ticket_message( $ticket )
+		);
+		/* translators: %s: ticket reference. */
+		$confirm_subject = sprintf( __( '[Cobble & Candle %s] We received your ticket', 'cobbleandcandle-core' ), $ref );
+		if ( cobble_ticket_mail( $copy_to, $confirm_subject, $confirm, array( 'Content-Type: text/plain; charset=UTF-8' ) ) ) {
 			update_post_meta( $ticket->ID, 'cobble_ticket_copied', 1 );
 		}
 	}
@@ -368,16 +384,16 @@ function cobble_ticket_submit() {
 
 	$problems = array();
 	if ( '' === $data['name'] ) {
-		$problems[] = __( 'Please enter your name.', 'cobbleandcandle-core' );
+		$problems['name'] = __( 'Please enter your name.', 'cobbleandcandle-core' );
 	}
 	if ( ! is_email( $data['email'] ) ) {
-		$problems[] = __( 'Please enter an email address we can reply to.', 'cobbleandcandle-core' );
+		$problems['email'] = __( 'Please enter an email address we can reply to.', 'cobbleandcandle-core' );
 	}
 	if ( '' === $data['subject'] ) {
-		$problems[] = __( 'Please add a short subject.', 'cobbleandcandle-core' );
+		$problems['subject'] = __( 'Please add a short subject.', 'cobbleandcandle-core' );
 	}
 	if ( mb_strlen( $data['message'] ) < 15 ) {
-		$problems[] = __( 'Please tell us a little more: what you did, what you expected and what happened.', 'cobbleandcandle-core' );
+		$problems['message'] = __( 'Please tell us a little more: what you did, what you expected and what happened.', 'cobbleandcandle-core' );
 	}
 	if ( $problems ) {
 		set_transient( 'cobble_ticket_draft_' . $user_id, array( 'data' => $data, 'problems' => $problems ), 10 * MINUTE_IN_SECONDS );
@@ -501,7 +517,7 @@ function cobble_ticket_notice_html( $notice, $ref ) {
 		case 'ticket-wait':
 			return '<div class="notice notice-warning inline" role="alert"><p>' . esc_html__( 'Please wait a few seconds before sending another ticket.', 'cobbleandcandle-core' ) . '</p></div>';
 		case 'ticket-hour':
-			return '<div class="notice notice-warning inline" role="alert"><p>' . esc_html__( 'That is five tickets in the last hour. Please wait a while, or reply to the email from your last ticket to add details.', 'cobbleandcandle-core' ) . '</p></div>';
+			return '<div class="notice notice-warning inline" role="alert"><p>' . esc_html__( 'You have reached the hourly limit for tickets from this site. Please wait a while, or reply to the email from your last ticket to add details.', 'cobbleandcandle-core' ) . '</p></div>';
 		case 'ticket-error':
 			return '<div class="notice notice-error inline" role="alert"><p>' . esc_html__( 'The ticket could not be saved. Please try again.', 'cobbleandcandle-core' ) . '</p></div>';
 		case 'ticket-removed':
@@ -568,19 +584,48 @@ function cobble_render_ticket_tab() {
 			?>
 		</p>
 
-		<?php echo cobble_ticket_notice_html( $notice, $ref ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped text in cobble_ticket_notice_html(). ?>
-		<?php if ( $problems ) : ?>
-			<div class="notice notice-error inline" role="alert">
-				<p><strong><?php esc_html_e( 'The ticket was not sent yet:', 'cobbleandcandle-core' ); ?></strong></p>
-				<ul class="cobble-docs-list">
-					<?php foreach ( $problems as $problem ) : ?>
-						<li><?php echo esc_html( (string) $problem ); ?></li>
-					<?php endforeach; ?>
-				</ul>
+		<?php
+		$notice_html = cobble_ticket_notice_html( $notice, $ref );
+		// Attributes for a field that has a problem: marked invalid and described by its own message, plus its help text.
+		$field_attrs = static function ( $key, $has_help = false ) use ( $problems ) {
+			$ids = array();
+			if ( $has_help ) {
+				$ids[] = 'cobble-ticket-' . $key . '-help';
+			}
+			if ( isset( $problems[ $key ] ) ) {
+				$ids[] = 'cobble-ticket-' . $key . '-error';
+			}
+			return ( isset( $problems[ $key ] ) ? ' aria-invalid="true"' : '' ) . ( $ids ? ' aria-describedby="' . esc_attr( implode( ' ', $ids ) ) . '"' : '' );
+		};
+		$field_error = static function ( $key ) use ( $problems ) {
+			return isset( $problems[ $key ] ) ? '<p class="cobble-field-error" id="cobble-ticket-' . esc_attr( $key ) . '-error"><strong>' . esc_html( (string) $problems[ $key ] ) . '</strong></p>' : '';
+		};
+		?>
+		<?php if ( '' !== $notice_html || $problems ) : ?>
+			<div class="cobble-ticket-alert" id="cobble-ticket-notice" tabindex="-1">
+				<?php echo $notice_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped text in cobble_ticket_notice_html(). ?>
+				<?php if ( $problems ) : ?>
+					<div class="notice notice-error inline">
+						<p><strong><?php esc_html_e( 'The ticket was not sent yet:', 'cobbleandcandle-core' ); ?></strong></p>
+						<ul class="cobble-docs-list">
+							<?php foreach ( $problems as $field => $problem ) : ?>
+								<li>
+									<?php if ( is_string( $field ) ) : ?>
+										<a href="#cobble-ticket-<?php echo esc_attr( $field ); ?>"><?php echo esc_html( (string) $problem ); ?></a>
+									<?php else : ?>
+										<?php echo esc_html( (string) $problem ); ?>
+									<?php endif; ?>
+								</li>
+							<?php endforeach; ?>
+						</ul>
+					</div>
+				<?php endif; ?>
 			</div>
 		<?php endif; ?>
 
 		<p class="description"><?php esc_html_e( 'Quick fixes first: the Support tab has a short checklist, and Tools → Cobble & Candle status finds most problems by itself. Please do not put passwords or guest details in a ticket.', 'cobbleandcandle-core' ); ?></p>
+
+		<p class="description"><span class="cobble-req" aria-hidden="true">*</span> <?php esc_html_e( 'marks a required field.', 'cobbleandcandle-core' ); ?></p>
 
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="cobble-ticket-form">
 			<input type="hidden" name="action" value="cobble_ticket_submit">
@@ -588,12 +633,12 @@ function cobble_render_ticket_tab() {
 			<table class="form-table" role="presentation">
 				<tr>
 					<th scope="row"><label for="cobble-ticket-name"><?php esc_html_e( 'Your name', 'cobbleandcandle-core' ); ?> <span class="cobble-req" aria-hidden="true">*</span></label></th>
-					<td><input type="text" class="regular-text" id="cobble-ticket-name" name="cobble_ticket_name" value="<?php echo esc_attr( (string) $v['name'] ); ?>" maxlength="80" autocomplete="name" required></td>
+					<td><input type="text" class="regular-text" id="cobble-ticket-name" name="cobble_ticket_name" value="<?php echo esc_attr( (string) $v['name'] ); ?>" maxlength="80" autocomplete="name" required<?php echo $field_attrs( 'name' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from fixed ids and escaped text above. ?>><?php echo $field_error( 'name' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from fixed ids and escaped text above. ?></td>
 				</tr>
 				<tr>
 					<th scope="row"><label for="cobble-ticket-email"><?php esc_html_e( 'Your email', 'cobbleandcandle-core' ); ?> <span class="cobble-req" aria-hidden="true">*</span></label></th>
-					<td><input type="email" class="regular-text" id="cobble-ticket-email" name="cobble_ticket_email" value="<?php echo esc_attr( (string) $v['email'] ); ?>" autocomplete="email" required aria-describedby="cobble-ticket-email-help">
-						<p class="description" id="cobble-ticket-email-help"><?php esc_html_e( 'Where we send our reply.', 'cobbleandcandle-core' ); ?></p></td>
+					<td><input type="email" class="regular-text" id="cobble-ticket-email" name="cobble_ticket_email" value="<?php echo esc_attr( (string) $v['email'] ); ?>" autocomplete="email" required<?php echo $field_attrs( 'email', true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from fixed ids and escaped text above. ?>>
+						<p class="description" id="cobble-ticket-email-help"><?php esc_html_e( 'Where we send our reply.', 'cobbleandcandle-core' ); ?></p><?php echo $field_error( 'email' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from fixed ids and escaped text above. ?></td>
 				</tr>
 				<tr>
 					<th scope="row"><label for="cobble-ticket-category"><?php esc_html_e( 'What is it about?', 'cobbleandcandle-core' ); ?></label></th>
@@ -613,8 +658,8 @@ function cobble_render_ticket_tab() {
 				</tr>
 				<tr>
 					<th scope="row"><label for="cobble-ticket-subject"><?php esc_html_e( 'Subject', 'cobbleandcandle-core' ); ?> <span class="cobble-req" aria-hidden="true">*</span></label></th>
-					<td><input type="text" class="large-text" id="cobble-ticket-subject" name="cobble_ticket_subject" value="<?php echo esc_attr( (string) $v['subject'] ); ?>" maxlength="150" required aria-describedby="cobble-ticket-subject-help">
-						<p class="description" id="cobble-ticket-subject-help"><?php esc_html_e( 'A few words, such as “Menu import skips my desserts”.', 'cobbleandcandle-core' ); ?></p></td>
+					<td><input type="text" class="large-text" id="cobble-ticket-subject" name="cobble_ticket_subject" value="<?php echo esc_attr( (string) $v['subject'] ); ?>" maxlength="150" required<?php echo $field_attrs( 'subject', true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from fixed ids and escaped text above. ?>>
+						<p class="description" id="cobble-ticket-subject-help"><?php esc_html_e( 'A few words, such as “Menu import skips my desserts”.', 'cobbleandcandle-core' ); ?></p><?php echo $field_error( 'subject' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from fixed ids and escaped text above. ?></td>
 				</tr>
 				<tr>
 					<th scope="row"><label for="cobble-ticket-page"><?php esc_html_e( 'Page address', 'cobbleandcandle-core' ); ?></label></th>
@@ -623,8 +668,8 @@ function cobble_render_ticket_tab() {
 				</tr>
 				<tr>
 					<th scope="row"><label for="cobble-ticket-message"><?php esc_html_e( 'What happened?', 'cobbleandcandle-core' ); ?> <span class="cobble-req" aria-hidden="true">*</span></label></th>
-					<td><textarea id="cobble-ticket-message" name="cobble_ticket_message" class="large-text" rows="9" maxlength="5000" required aria-describedby="cobble-ticket-message-help"><?php echo esc_textarea( (string) $v['message'] ); ?></textarea>
-						<p class="description" id="cobble-ticket-message-help"><?php esc_html_e( 'What you did, what you expected, and what you saw instead. The browser or device helps if it is about how something looks.', 'cobbleandcandle-core' ); ?></p></td>
+					<td><textarea id="cobble-ticket-message" name="cobble_ticket_message" class="large-text" rows="9" maxlength="5000" required<?php echo $field_attrs( 'message', true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from fixed ids and escaped text above. ?>><?php echo esc_textarea( (string) $v['message'] ); ?></textarea>
+						<p class="description" id="cobble-ticket-message-help"><?php esc_html_e( 'What you did, what you expected, and what you saw instead. The browser or device helps if it is about how something looks.', 'cobbleandcandle-core' ); ?></p><?php echo $field_error( 'message' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from fixed ids and escaped text above. ?></td>
 				</tr>
 				<tr>
 					<th scope="row"><?php esc_html_e( 'Send with the ticket', 'cobbleandcandle-core' ); ?></th>
@@ -683,12 +728,13 @@ function cobble_render_ticket_tab() {
 									<?php endif; ?>
 								</td>
 								<td class="cobble-ticket-actions">
-									<?php if ( 'sent' !== $t_status ) : ?>
-										<a href="<?php echo esc_url( $resend ); ?>"><?php esc_html_e( 'Send again', 'cobbleandcandle-core' ); ?></a>
-										· <a href="<?php echo esc_url( $mailto ); ?>"><?php esc_html_e( 'Email it yourself', 'cobbleandcandle-core' ); ?></a>
-										·
-									<?php endif; ?>
-									<a href="<?php echo esc_url( $remove ); ?>"><?php esc_html_e( 'Remove', 'cobbleandcandle-core' ); ?><span class="screen-reader-text"> <?php echo esc_html( $t_ref ); ?></span></a>
+									<ul class="cobble-row-actions">
+										<?php if ( 'sent' !== $t_status ) : ?>
+											<li><a href="<?php echo esc_url( $resend ); ?>"><?php esc_html_e( 'Send again', 'cobbleandcandle-core' ); ?><span class="screen-reader-text"> <?php echo esc_html( $t_ref ); ?></span></a></li>
+											<li><a href="<?php echo esc_url( $mailto ); ?>"><?php esc_html_e( 'Email it yourself', 'cobbleandcandle-core' ); ?><span class="screen-reader-text"> <?php echo esc_html( $t_ref ); ?></span></a></li>
+										<?php endif; ?>
+										<li><a href="<?php echo esc_url( $remove ); ?>"><?php esc_html_e( 'Remove', 'cobbleandcandle-core' ); ?><span class="screen-reader-text"> <?php echo esc_html( $t_ref ); ?></span></a></li>
+									</ul>
 								</td>
 							</tr>
 						<?php endforeach; ?>
@@ -700,3 +746,143 @@ function cobble_render_ticket_tab() {
 	</div>
 	<?php
 }
+
+/**
+ * Move focus to the result box (or the list of problems) when the ticket tab opens with one, so a screen reader reads
+ * it and a keyboard user starts there. A server-rendered role="alert" alone is not announced reliably.
+ *
+ * @param string $hook Current admin page hook.
+ */
+function cobble_ticket_enqueue( $hook ) {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- reading which tab is open, nothing is changed.
+	if ( 'settings_page_cobble-setup' !== $hook || ! isset( $_GET['step'] ) || 'ticket' !== sanitize_key( wp_unslash( $_GET['step'] ) ) ) {
+		return;
+	}
+	wp_register_script( 'cobble-ticket', false, array(), COBBLE_CORE_VERSION, true );
+	wp_enqueue_script( 'cobble-ticket' );
+	wp_add_inline_script( 'cobble-ticket', "( function () { var box = document.getElementById( 'cobble-ticket-notice' ); if ( box ) { box.focus(); } }() );" );
+}
+add_action( 'admin_enqueue_scripts', 'cobble_ticket_enqueue' );
+
+/**
+ * Daily: delete tickets older than the retention setting, the same one Messages use (Settings → Theme Settings →
+ * Brand → Keep guest messages and support tickets for; 0 keeps them forever). Runs on the existing daily event.
+ */
+function cobble_prune_tickets() {
+	$months = (int) cobble_setting( 'message_months', '12' );
+	if ( $months < 1 ) {
+		return;
+	}
+	$ids = get_posts(
+		array(
+			'post_type'      => 'cobble_ticket',
+			'post_status'    => array_keys( get_post_stati() ),
+			'posts_per_page' => 100,
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
+			'date_query'     => array( array( 'before' => $months . ' months ago' ) ),
+		)
+	);
+	foreach ( $ids as $id ) {
+		if ( 'cobble_ticket' === get_post_type( $id ) ) {
+			wp_delete_post( $id, true );
+		}
+	}
+}
+add_action( 'cobble_prune_messages', 'cobble_prune_tickets' );
+
+/**
+ * Ticket IDs for a sender email.
+ *
+ * @param string $email Email address.
+ * @param int    $page  1-based page of 100.
+ * @return array<int, int>
+ */
+function cobble_tickets_for_email( $email, $page = 1 ) {
+	return get_posts(
+		array(
+			'post_type'      => 'cobble_ticket',
+			'post_status'    => array_keys( get_post_stati() ),
+			'posts_per_page' => 100,
+			'paged'          => max( 1, (int) $page ),
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
+			'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- privacy requests are rare.
+				array(
+					'key'   => 'cobble_ticket_email',
+					'value' => sanitize_email( $email ),
+				),
+			),
+		)
+	);
+}
+
+add_filter(
+	'wp_privacy_personal_data_exporters',
+	static function ( $exporters ) {
+		$exporters['cobbleandcandle-tickets'] = array(
+			'exporter_friendly_name' => __( 'Support tickets', 'cobbleandcandle-core' ),
+			'callback'               => static function ( $email, $page = 1 ) {
+				$data = array();
+				$ids  = cobble_tickets_for_email( $email, $page );
+				foreach ( $ids as $id ) {
+					$ticket = get_post( $id );
+					$data[] = array(
+						'group_id'    => 'cobble-tickets',
+						'group_label' => __( 'Support tickets', 'cobbleandcandle-core' ),
+						'item_id'     => 'cobble-ticket-' . $id,
+						'data'        => array(
+							array(
+								'name'  => __( 'Reference', 'cobbleandcandle-core' ),
+								'value' => (string) get_post_meta( $id, 'cobble_ticket_ref', true ),
+							),
+							array(
+								'name'  => __( 'Name', 'cobbleandcandle-core' ),
+								'value' => (string) get_post_meta( $id, 'cobble_ticket_name', true ),
+							),
+							array(
+								'name'  => __( 'Subject', 'cobbleandcandle-core' ),
+								'value' => $ticket ? cobble_ticket_subject( $ticket ) : '',
+							),
+							array(
+								'name'  => __( 'Message', 'cobbleandcandle-core' ),
+								'value' => $ticket ? cobble_ticket_message( $ticket ) : '',
+							),
+							array(
+								'name'  => __( 'Created', 'cobbleandcandle-core' ),
+								'value' => get_the_date( 'Y-m-d H:i', $id ),
+							),
+						),
+					);
+				}
+				return array(
+					'data' => $data,
+					'done' => count( $ids ) < 100,
+				);
+			},
+		);
+		return $exporters;
+	}
+);
+
+add_filter(
+	'wp_privacy_personal_data_erasers',
+	static function ( $erasers ) {
+		$erasers['cobbleandcandle-tickets'] = array(
+			'eraser_friendly_name' => __( 'Support tickets', 'cobbleandcandle-core' ),
+			'callback'             => static function ( $email ) {
+				$ids = cobble_tickets_for_email( $email ); // Always page 1: erased rows drop out of the next query.
+				foreach ( $ids as $id ) {
+					wp_delete_post( $id, true ); // A ticket is all personal data: erase it whole.
+				}
+				return array(
+					'items_removed'  => (bool) $ids,
+					'items_retained' => false,
+					'messages'       => array(),
+					'done'           => count( $ids ) < 100,
+				);
+			},
+		);
+		return $erasers;
+	}
+);

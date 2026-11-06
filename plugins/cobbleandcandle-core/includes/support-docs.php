@@ -70,14 +70,16 @@ function cobble_docs_web_url( $file = '' ) {
 /**
  * Download a text file. Returns the body, or a WP_Error that says why not.
  *
- * @param string $url       Address (https only).
+ * @param string $url       Address (callers pass https addresses on a fixed host).
  * @param int    $max_bytes Largest body accepted.
+ * @param bool   $backoff   Whether this request takes part in the back-off. The optional file-list request does not: it
+ *                          uses GitHub's API, which has a low anonymous limit, and its failure must not block the guides.
  * @return string|\WP_Error
  */
-function cobble_docs_http( $url, $max_bytes = 120000 ) {
+function cobble_docs_http( $url, $max_bytes = 120000, $backoff = true ) {
 	// After a failed request, do not try again for ten minutes: a host that blocks outside requests, or a GitHub outage,
 	// must not make every Support tab load wait for a timeout. "Check for a newer version" clears this.
-	if ( get_transient( 'cobble_docs_backoff' ) ) {
+	if ( $backoff && get_transient( 'cobble_docs_backoff' ) ) {
 		return new WP_Error( 'cobble_docs_backoff', 'Recently failed' );
 	}
 	$response = wp_remote_get(
@@ -92,15 +94,21 @@ function cobble_docs_http( $url, $max_bytes = 120000 ) {
 		)
 	);
 	if ( is_wp_error( $response ) ) {
-		set_transient( 'cobble_docs_backoff', 1, 10 * MINUTE_IN_SECONDS );
+		if ( $backoff ) {
+			set_transient( 'cobble_docs_backoff', 1, 10 * MINUTE_IN_SECONDS );
+		}
 		return $response;
 	}
 	$code = (int) wp_remote_retrieve_response_code( $response );
 	if ( 200 !== $code ) {
-		set_transient( 'cobble_docs_backoff', 1, 10 * MINUTE_IN_SECONDS );
+		if ( $backoff ) {
+			set_transient( 'cobble_docs_backoff', 1, 10 * MINUTE_IN_SECONDS );
+		}
 		return new WP_Error( 'cobble_docs_http', sprintf( 'HTTP %d', $code ) );
 	}
-	delete_transient( 'cobble_docs_backoff' );
+	if ( $backoff ) {
+		delete_transient( 'cobble_docs_backoff' );
+	}
 	$body = (string) wp_remote_retrieve_body( $response );
 	if ( strlen( $body ) > $max_bytes ) {
 		return new WP_Error( 'cobble_docs_size', 'Too large' );
@@ -109,22 +117,56 @@ function cobble_docs_http( $url, $max_bytes = 120000 ) {
 }
 
 /**
- * The saved copy of the guides: { index: {time, topics}, pages: {slug: {time, title, html}} }.
+ * The saved guide list: { time, topics }. A small option of its own (not autoloaded) so that reading the list never
+ * loads the text of any guide.
  *
  * @return array<string, mixed>
  */
-function cobble_docs_store() {
-	$store = get_option( 'cobble_docs_store', array() );
-	return is_array( $store ) ? $store : array();
+function cobble_docs_index_saved() {
+	$saved = get_option( 'cobble_docs_index', array() );
+	return is_array( $saved ) ? $saved : array();
 }
 
 /**
- * Save the copy of the guides (not autoloaded: it is only read on the Support tab).
+ * Save the guide list.
  *
- * @param array<string, mixed> $store Store.
+ * @param array<string, mixed> $index { time, topics }.
  */
-function cobble_docs_store_save( array $store ) {
-	update_option( 'cobble_docs_store', $store, false );
+function cobble_docs_index_save( array $index ) {
+	update_option( 'cobble_docs_index', $index, false );
+}
+
+/**
+ * One saved guide: { time, title, html }. Each guide is its own option (not autoloaded), so fetching one rewrites only
+ * that one and a large guide cannot make a shared value too big for an object cache.
+ *
+ * @param string $slug Topic slug.
+ * @return array<string, mixed>
+ */
+function cobble_docs_page_saved( $slug ) {
+	$saved = get_option( 'cobble_docs_page_' . sanitize_key( $slug ), array() );
+	return is_array( $saved ) ? $saved : array();
+}
+
+/**
+ * Save one guide.
+ *
+ * @param string               $slug Topic slug.
+ * @param array<string, mixed> $page { time, title, html }.
+ */
+function cobble_docs_page_save( $slug, array $page ) {
+	update_option( 'cobble_docs_page_' . sanitize_key( $slug ), $page, false );
+}
+
+/**
+ * Forget every saved guide (the list is kept) so each is fetched again as it is opened.
+ */
+function cobble_docs_pages_forget() {
+	$known = cobble_docs_index_saved();
+	foreach ( array_keys( is_array( $known['topics'] ?? null ) ? $known['topics'] : array() ) as $slug ) {
+		delete_option( 'cobble_docs_page_' . sanitize_key( $slug ) );
+	}
+	delete_option( 'cobble_docs_store' ); // The single combined option 1.4.0 to 1.4.2 used.
 }
 
 /**
@@ -168,7 +210,7 @@ function cobble_docs_parse_index( $readme ) {
  * @return array<int, string>|null Slugs, or null when the file list could not be read (GitHub's anonymous limit is 60 an hour per address).
  */
 function cobble_docs_unlisted_files() {
-	$body = cobble_docs_http( 'https://api.github.com/repos/' . cobble_docs_repo() . '/git/trees/' . rawurlencode( cobble_docs_branch() ), 200000 );
+	$body = cobble_docs_http( 'https://api.github.com/repos/' . cobble_docs_repo() . '/git/trees/' . rawurlencode( cobble_docs_branch() ), 200000, false );
 	if ( is_wp_error( $body ) ) {
 		return null;
 	}
@@ -191,8 +233,8 @@ function cobble_docs_saved_topics() {
 	if ( ! cobble_docs_enabled() ) {
 		return array();
 	}
-	$store = cobble_docs_store();
-	return ( isset( $store['index']['topics'] ) && is_array( $store['index']['topics'] ) ) ? $store['index']['topics'] : array();
+	$saved = cobble_docs_index_saved();
+	return ( isset( $saved['topics'] ) && is_array( $saved['topics'] ) ) ? $saved['topics'] : array();
 }
 
 /**
@@ -203,8 +245,7 @@ function cobble_docs_saved_topics() {
  * @return array{topics: array<string, array{title: string, summary: string}>, time: int, stale: bool}
  */
 function cobble_docs_index( $force = false ) {
-	$store = cobble_docs_store();
-	$saved = is_array( $store['index'] ?? null ) ? $store['index'] : array();
+	$saved = cobble_docs_index_saved();
 	$have  = isset( $saved['topics'] ) && is_array( $saved['topics'] ) && $saved['topics'];
 	$time  = (int) ( $saved['time'] ?? 0 );
 
@@ -253,11 +294,16 @@ function cobble_docs_index( $force = false ) {
 	}
 	$topics = array_slice( $topics, 0, 40, true );
 
-	$store['index'] = array(
-		'time'   => time(),
-		'topics' => $topics,
+	// A guide that is no longer listed is not kept.
+	foreach ( array_diff( array_keys( $have ? $saved['topics'] : array() ), array_keys( $topics ) ) as $gone ) {
+		delete_option( 'cobble_docs_page_' . sanitize_key( $gone ) );
+	}
+	cobble_docs_index_save(
+		array(
+			'time'   => time(),
+			'topics' => $topics,
+		)
 	);
-	cobble_docs_store_save( $store );
 	return array(
 		'topics' => $topics,
 		'time'   => time(),
@@ -284,8 +330,7 @@ function cobble_docs_page( $slug, $force = false ) {
 		return new WP_Error( 'cobble_docs_unknown', __( 'That guide was not found.', 'cobbleandcandle-core' ) );
 	}
 
-	$store = cobble_docs_store();
-	$saved = is_array( $store['pages'][ $slug ] ?? null ) ? $store['pages'][ $slug ] : array();
+	$saved = cobble_docs_page_saved( $slug );
 	$have  = isset( $saved['html'] ) && is_string( $saved['html'] ) && '' !== $saved['html'];
 	$time  = (int) ( $saved['time'] ?? 0 );
 	$file  = $slug . '.md';
@@ -293,7 +338,7 @@ function cobble_docs_page( $slug, $force = false ) {
 	if ( $have && ! $force && ( time() - $time ) < cobble_docs_ttl() ) {
 		return array(
 			'title' => (string) ( $saved['title'] ?? $topics[ $slug ]['title'] ),
-			'html'  => cobble_docs_kses( $saved['html'] ),
+			'html'  => cobble_docs_localize( cobble_docs_kses( $saved['html'] ) ),
 			'time'  => $time,
 			'stale' => false,
 			'file'  => $file,
@@ -309,7 +354,7 @@ function cobble_docs_page( $slug, $force = false ) {
 		if ( $have ) {
 			return array(
 				'title' => (string) ( $saved['title'] ?? $topics[ $slug ]['title'] ),
-				'html'  => cobble_docs_kses( $saved['html'] ),
+				'html'  => cobble_docs_localize( cobble_docs_kses( $saved['html'] ) ),
 				'time'  => $time,
 				'stale' => true,
 				'file'  => $file,
@@ -320,28 +365,22 @@ function cobble_docs_page( $slug, $force = false ) {
 
 	$title = '' !== $rendered['title'] ? $rendered['title'] : $topics[ $slug ]['title'];
 
-	$store['pages']          = is_array( $store['pages'] ?? null ) ? $store['pages'] : array();
-	$store['pages'][ $slug ] = array(
-		'time'  => time(),
-		'title' => $title,
-		'html'  => $rendered['html'],
+	cobble_docs_page_save(
+		$slug,
+		array(
+			'time'  => time(),
+			'title' => $title,
+			'html'  => $rendered['html'],
+		)
 	);
-	cobble_docs_store_save( $store );
 
 	return array(
 		'title' => $title,
-		'html'  => $rendered['html'],
+		'html'  => cobble_docs_localize( $rendered['html'] ),
 		'time'  => time(),
 		'stale' => false,
 		'file'  => $file,
 	);
-}
-
-/**
- * Forget the saved guides so the next view fetches them again.
- */
-function cobble_docs_forget() {
-	delete_option( 'cobble_docs_store' );
 }
 
 /**
@@ -377,11 +416,17 @@ function cobble_docs_allowed_html() {
 		'strong'     => array(),
 		'em'         => array(),
 		'code'       => array(),
-		'pre'        => array( 'class' => true ),
+		'pre'        => array(
+			'class'    => true,
+			'tabindex' => true,
+		),
 		'blockquote' => array(),
 		'hr'         => array(),
 		'br'         => array(),
-		'div'        => array( 'class' => true ),
+		'div'        => array(
+			'class'    => true,
+			'tabindex' => true,
+		),
 		'table'      => array( 'class' => true ),
 		'thead'      => array(),
 		'tbody'      => array(),
@@ -389,8 +434,9 @@ function cobble_docs_allowed_html() {
 		'th'         => array( 'scope' => true ),
 		'td'         => array(),
 		'span'       => array(
-			'class'       => true,
-			'aria-hidden' => true,
+			'class'           => true,
+			'aria-hidden'     => true,
+			'data-cobble-i18n' => true,
 		),
 	);
 }
@@ -403,6 +449,26 @@ function cobble_docs_allowed_html() {
  */
 function cobble_docs_kses( $html ) {
 	return wp_kses( (string) $html, cobble_docs_allowed_html(), array( 'http', 'https', 'mailto' ) );
+}
+
+/**
+ * Fill the language-neutral markers a saved guide holds ("opens in a new tab", "Done:", "To do:") with words in the
+ * language of whoever is looking. They are not baked in when a guide is converted because the saved copy is shared by
+ * every administrator, and each may use a different language.
+ *
+ * @param string $html Filtered guide HTML.
+ * @return string
+ */
+function cobble_docs_localize( $html ) {
+	$words = array(
+		'new-tab' => ' ' . __( '(opens in a new tab)', 'cobbleandcandle-core' ),
+		'done'    => __( 'Done:', 'cobbleandcandle-core' ) . ' ',
+		'todo'    => __( 'To do:', 'cobbleandcandle-core' ) . ' ',
+	);
+	foreach ( $words as $key => $text ) {
+		$html = str_replace( '<span class="screen-reader-text" data-cobble-i18n="' . $key . '"></span>', '<span class="screen-reader-text">' . esc_html( $text ) . '</span>', (string) $html );
+	}
+	return $html;
 }
 
 /**
@@ -446,7 +512,7 @@ function cobble_docs_link( $text, $url ) {
 		$host = preg_replace( '/^www\./i', '', (string) wp_parse_url( $url, PHP_URL_HOST ) );
 		return '<a href="' . esc_url( $url ) . '" class="cobble-docs-external" rel="noopener noreferrer" target="_blank">' . $text
 			. ( '' !== $host ? ' <span class="cobble-docs-host">(' . esc_html( $host ) . ')</span>' : '' )
-			. '<span class="screen-reader-text"> ' . esc_html__( '(opens in a new tab)', 'cobbleandcandle-core' ) . '</span></a>';
+			. '<span class="screen-reader-text" data-cobble-i18n="new-tab"></span></a>'; // Filled in with the viewer's language by cobble_docs_localize().
 	}
 
 	if ( preg_match( '/^mailto:[^\s<>"\']+$/i', $url ) ) {
@@ -564,8 +630,7 @@ function cobble_docs_build_list( array $items, &$i, $base ) {
 		$task = '';
 		if ( preg_match( '/^\[( |x|X)\]\s+(.*)$/s', $text, $m ) ) {
 			$done = ' ' !== $m[1];
-			$task = '<span aria-hidden="true" class="cobble-docs-box">' . ( $done ? '&#9745;' : '&#9744;' ) . '</span><span class="screen-reader-text">'
-				. esc_html( $done ? __( 'Done:', 'cobbleandcandle-core' ) : __( 'To do:', 'cobbleandcandle-core' ) ) . ' </span>';
+			$task = '<span aria-hidden="true" class="cobble-docs-box">' . ( $done ? '&#9745;' : '&#9744;' ) . '</span><span class="screen-reader-text" data-cobble-i18n="' . ( $done ? 'done' : 'todo' ) . '"></span>';
 			$text = $m[2];
 		}
 		++$i;
@@ -583,6 +648,7 @@ function cobble_docs_build_list( array $items, &$i, $base ) {
  * boxes), tables, code blocks, quotes, rules and inline formatting. The first heading is returned as the title.
  *
  * @param string $markdown Markdown.
+ * @param int    $depth    How many quotes deep this call is (internal; nesting stops at six).
  * @return array{title: string, html: string}
  */
 function cobble_docs_markdown( $markdown, $depth = 0 ) {
@@ -618,7 +684,7 @@ function cobble_docs_markdown( $markdown, $depth = 0 ) {
 				$code[] = $lines[ $i ];
 			}
 			++$i;
-			$html .= '<pre class="cobble-docs-code"><code>' . esc_html( implode( "\n", $code ) ) . '</code></pre>';
+			$html .= '<pre class="cobble-docs-code" tabindex="0"><code>' . esc_html( implode( "\n", $code ) ) . '</code></pre>';
 			continue;
 		}
 
@@ -664,7 +730,7 @@ function cobble_docs_markdown( $markdown, $depth = 0 ) {
 				$rows .= '<tr>' . implode( '', array_map( static fn( $c ) => '<td>' . cobble_docs_inline( $c ) . '</td>', $split( $lines[ $i ] ) ) ) . '</tr>';
 				++$i;
 			}
-			$html .= '<div class="cobble-docs-table"><table><thead><tr>'
+			$html .= '<div class="cobble-docs-table" tabindex="0"><table><thead><tr>'
 				. implode( '', array_map( static fn( $c ) => '<th scope="col">' . cobble_docs_inline( $c ) . '</th>', $head ) )
 				. '</tr></thead><tbody>' . $rows . '</tbody></table></div>';
 			continue;

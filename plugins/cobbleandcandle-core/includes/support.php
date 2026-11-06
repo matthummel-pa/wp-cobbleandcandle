@@ -192,6 +192,7 @@ function cobble_render_support_tab( $topic = '' ) {
 	$pane = cobble_support_pane( $topic );
 	?>
 	<div class="cobble-support" id="cobble-support-pane" data-topic="<?php echo esc_attr( $pane['topic'] ); ?>">
+		<div class="screen-reader-text" role="status" id="cobble-support-status"></div>
 		<h2 class="cobble-support-title" id="cobble-support-title" tabindex="-1"><?php echo esc_html( $pane['title'] ); ?></h2>
 		<div class="cobble-support-content" id="cobble-support-content"><?php echo $pane['html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped text, or run through wp_kses in support-docs.php. ?></div>
 	</div>
@@ -228,7 +229,7 @@ function cobble_render_support_topics( $topic, $fetch = true ) {
 		return;
 	}
 	echo '<p class="cobble-nav-sub" id="cobble-nav-guides">' . esc_html__( 'Guides', 'cobbleandcandle-core' ) . '</p>';
-	echo '<ul class="cobble-nav-topics" aria-labelledby="cobble-nav-guides">';
+	echo '<ul class="cobble-nav-topics" role="list" aria-labelledby="cobble-nav-guides">';
 	foreach ( $topics as $slug => $item ) {
 		printf(
 			'<li><a href="%1$s" data-cobble-topic="%2$s"%3$s>%4$s</a></li>',
@@ -274,9 +275,7 @@ function cobble_support_refresh() {
 	delete_transient( 'cobble_docs_backoff' ); // The owner asked for a fresh look: try even if a request failed a moment ago.
 	$fresh = cobble_docs_index( true );
 	if ( $fresh['topics'] && ! $fresh['stale'] ) {
-		$store          = cobble_docs_store();
-		$store['pages'] = array(); // Keep the new guide list; guides are fetched again as they are opened.
-		cobble_docs_store_save( $store );
+		cobble_docs_pages_forget(); // Keep the new guide list; guides are fetched again as they are opened.
 		$notice = 'docs-refreshed';
 	} else {
 		$notice = 'docs-failed'; // Keep the saved copies: they are better than nothing.
@@ -309,3 +308,31 @@ function cobble_support_enqueue( $hook ) {
 	);
 }
 add_action( 'admin_enqueue_scripts', 'cobble_support_enqueue' );
+
+/**
+ * The browser tab title names the open tab (and the open guide): "Look ‹ Theme Settings ‹ Site — WordPress". Without
+ * this every tab and every guide is just "Theme Settings", which makes History and Back useless and fails WCAG 2.4.2.
+ *
+ * @param string $admin_title The title WordPress built.
+ * @return string
+ */
+function cobble_support_admin_title( $admin_title ) {
+	global $plugin_page;
+	if ( 'cobble-setup' !== $plugin_page ) {
+		return $admin_title;
+	}
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- reading which tab is open, nothing is changed.
+	$step  = isset( $_GET['step'] ) ? sanitize_key( wp_unslash( $_GET['step'] ) ) : 'brand';
+	$steps = cobble_setup_steps();
+	if ( 'ticket' === $step ) {
+		$label = __( 'Create a ticket', 'cobbleandcandle-core' );
+	} elseif ( 'support' === $step ) {
+		$topic  = cobble_support_current_topic();
+		$topics = '' === $topic ? array() : cobble_docs_saved_topics(); // No request: the saved list only.
+		$label  = isset( $topics[ $topic ] ) ? $topics[ $topic ]['title'] : __( 'Support', 'cobbleandcandle-core' );
+	} else {
+		$label = $steps[ $step ] ?? reset( $steps );
+	}
+	return $label . ' ‹ ' . $admin_title;
+}
+add_filter( 'admin_title', 'cobble_support_admin_title' );

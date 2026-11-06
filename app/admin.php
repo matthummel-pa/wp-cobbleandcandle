@@ -22,8 +22,10 @@ function core_plugin_package(): string
  * The oldest Core plugin this theme version works with.
  *
  * Updating the theme (Freemius) does not update the plugin, so a site can run a new theme on an old plugin.
- * Raise this whenever theme code starts to need something a released plugin lacks, and bump the plugin's
- * version in the same release. The pack step refuses a zip whose bundled plugin is older than this.
+ * Raise this whenever theme code starts to need something a released plugin lacks, and also when a release is mostly
+ * plugin work (features or fixes) that existing sites would otherwise never get, because the theme update does not
+ * carry the plugin with it. Bump the plugin's version in the same release. The pack step refuses a zip whose bundled
+ * plugin is older than this.
  */
 const CORE_MIN_VERSION = '1.4.2';
 

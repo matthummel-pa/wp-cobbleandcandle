@@ -81,7 +81,11 @@ function cobble_uninstall_site() {
 	wp_unschedule_hook( 'cobble_ical_sync_room' );
 	delete_transient( 'cobble_gfonts_index' ); // The cached Google Fonts list.
 	delete_option( 'cobble_log' ); // Event log: temporary diagnostics.
-	delete_option( 'cobble_docs_store' ); // The saved copy of the guides read from the documentation site.
+	delete_option( 'cobble_docs_store' ); // 1.4.0 to 1.4.2 kept every guide in this one option.
+	delete_option( 'cobble_docs_index' ); // The saved list of guides read from the documentation site...
+	// ...and each saved guide.
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-off cleanup on uninstall.
+	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( 'cobble_docs_page_' ) . '%' ) );
 	delete_option( 'cobble_ticket_lock' );
 	delete_transient( 'cobble_docs_backoff' );
 	// What was typed in a ticket form and not yet sent (a name, an email and a message) and the send counters.
