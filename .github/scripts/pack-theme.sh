@@ -3,10 +3,12 @@
 #   bash .github/scripts/pack-theme.sh <theme-slug> [out.zip] [--demo]
 # The zip's top folder is <theme-slug>, which must match the Vite `base` in vite.config.js.
 #
-# Two variants of the same theme, identical except for one file (partials/demo-strip.blade.php):
-#   (default)  the store zip, for Freemius and buyers: no demo strip.
-#   --demo     the demo zip, for the theme shop demo site: keeps the demo strip, and turns Freemius off (no license prompt) ("Demo content included" and the
-#              creator's photo, tagline and button). The default file name is <theme-slug>-demo.zip.
+# Two variants of the same theme, identical except for the demo tools and one line of functions.php:
+#   (default)  the store zip, for Freemius and buyers: no demo bar (the "Theme demo" bar with the style switchers and
+#              "Get this theme") and no demo strip under it. A customer's site never shows a theme advert.
+#   --demo     the demo zip, for the theme shop demo site: keeps the demo bar and the demo strip ("Demo content included" and
+#              the creator's photo, tagline and button), and turns Freemius off (no license prompt). The default file name
+#              is <theme-slug>-demo.zip.
 set -euo pipefail
 
 variant="store"
@@ -56,13 +58,16 @@ mkdir -p "$stage/$slug/plugins"
 
 rm -f "$stage/$slug/public/hot"
 
-# The one difference between the variants. The Core plugin only offers the strip's settings when this file exists.
-strip_file="$stage/$slug/resources/views/partials/demo-strip.blade.php"
-if [[ "$variant" == "demo" ]]; then
-  [[ -f "$strip_file" ]] || { echo "resources/views/partials/demo-strip.blade.php is missing: the demo zip needs it" >&2; exit 1; }
-else
-  rm -f "$strip_file"
-fi
+# The demo tools: the demo bar and the demo strip inside it. The Site Header and the Core plugin only offer them (the
+# header's demo switchers, the Brand tab's strip settings) when these files exist.
+demo_parts=(resources/views/partials/demo-bar.blade.php resources/views/partials/demo-strip.blade.php)
+for part in "${demo_parts[@]}"; do
+  if [[ "$variant" == "demo" ]]; then
+    [[ -f "$stage/$slug/$part" ]] || { echo "$part is missing: the demo zip needs it" >&2; exit 1; }
+  else
+    rm -f "$stage/$slug/$part"
+  fi
+done
 
 # The demo zip is for a demo site, not a sale: Freemius must not start there (no opt-in screen, no license prompt).
 # An empty product ID makes cobbleandcandle_fs() return null (functions.php), so the SDK never initialises.
@@ -116,8 +121,8 @@ find "$stage/$slug" -type f -exec chmod 644 {} +
 bad="$(find "$stage/$slug" \( -type l -o -iname '*.exe' -o -iname '*.phar' -o -iname '*.sh' -o -iname '*.mjs' -o -iname '*.map' -o -iname '.env*' -o -iname '*.sql' \) -print)"
 [[ -z "$bad" ]] || { echo "Files that must not ship:" >&2; echo "$bad" >&2; exit 1; }
 if [[ "$variant" == "store" ]]; then
-  leftover="$(find "$stage/$slug" -iname 'demo-strip*' -print)"
-  [[ -z "$leftover" ]] || { echo "The store zip must not contain the demo strip:" >&2; echo "$leftover" >&2; exit 1; }
+  leftover="$(find "$stage/$slug" \( -iname 'demo-bar*' -o -iname 'demo-strip*' \) -print)"
+  [[ -z "$leftover" ]] || { echo "The store zip must not contain the demo bar or the demo strip:" >&2; echo "$leftover" >&2; exit 1; }
 fi
 stray="$(find "$stage/$slug" -iname '*.zip.sha256' -print)"
 [[ -z "$stray" ]] || { echo "A checksum file from an earlier pack leaked into the zip:" >&2; echo "$stray" >&2; exit 1; }

@@ -33,17 +33,20 @@ The SDK is GPL-3.0-only and the theme is GPL-2.0-or-later. Many GPL-2.0-or-later
 
 ## Two zips: store and demo
 
-Every build produces two zips of the same theme. They differ by the demo strip file (`resources/views/partials/demo-strip.blade.php`) and one line in `functions.php`: the demo zip has an empty `COBBLE_FREEMIUS_ID`, so Freemius never starts there (no opt-in screen, no license key prompt).
+Every build produces two zips of the same theme. They differ by the two demo-tool files (`resources/views/partials/demo-bar.blade.php` and `resources/views/partials/demo-strip.blade.php`) and one line in `functions.php`: the demo zip has an empty `COBBLE_FREEMIUS_ID`, so Freemius never starts there (no opt-in screen, no license key prompt).
 
-| Zip | For | Demo strip | Freemius |
+| Zip | For | Demo bar and strip | Freemius |
 | --- | --- | --- | --- |
 | `cobbleandcandle.zip` | **Freemius and buyers.** The release workflow uploads this one to Freemius. | No | On |
 | `cobbleandcandle-demo.zip` | The theme shop demo site. Attached to the GitHub Release and to `theme-latest`, never uploaded to Freemius. | Yes | Off |
 
-The demo strip is the "Demo content included" line with the creator's photo, tagline and button under the demo bar. In the demo zip it is set under Theme Settings → Brand → Demo strip. In the store zip the file is not there, so the strip never shows and the Brand tab does not offer its settings.
+The demo bar is the slim bar above the header with the "Theme demo" label, the style and business-type switchers and "Get this theme". The demo strip sits inside it: "Demo content included" with the creator's photo, tagline and button, set under Theme Settings → Brand → Demo strip. A customer's live site must never show either, so the store zip leaves both files out:
+
+- The Site Header only renders the bar, its pre-paint script and the menu-drawer switchers when the demo bar view exists, so the block's "Show demo switchers" setting (which the demo import turns on) does nothing in the store zip.
+- The Core plugin hides that setting in the editor and the Brand tab's strip settings when the files are missing (`cobble_demo_bar_available()` and `cobble_demo_strip_available()`, both filterable).
 
 - Build locally: `bash .github/scripts/pack-theme.sh cobbleandcandle` (store) and `bash .github/scripts/pack-theme.sh cobbleandcandle --demo` (writes `cobbleandcandle-demo.zip`).
-- CI checks that the two zips differ by that one file, installs both into clean WordPress sites (the demo zip on one leg) and checks the strip is on the demo zip's pages only. The release job refuses to continue if the store zip contains the strip.
+- CI checks that the two zips differ by exactly those files, installs both into clean WordPress sites (the demo zip on one leg), seeds the demo content (which asks for the switchers) and checks the bar, strip and drawer switchers are on the demo zip's pages only. The release job refuses to continue if the store zip contains either file.
 - Both zips use the same top folder, `cobbleandcandle`, so the demo site installs and updates exactly like a live one.
 
 ## Checks before the first paid sale

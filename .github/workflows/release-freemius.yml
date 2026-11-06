@@ -84,14 +84,16 @@ jobs:
           grep -qx "$THEME_SLUG/preflight.php" <<<"$listing"
           grep -qx "$THEME_SLUG/vendor/freemius/wordpress-sdk/start.php" <<<"$listing"
 
-      # Two zips: the store zip (Freemius, buyers) has no demo strip; the demo zip (theme shop demo) has it.
-      - name: Only the demo zip has the demo strip
+      # Two zips: the store zip (Freemius, buyers) has no demo bar or strip; the demo zip (theme shop demo) has both.
+      - name: Only the demo zip has the demo bar and strip
         run: |
-          strip="$THEME_SLUG/resources/views/partials/demo-strip.blade.php"
-          ! unzip -Z1 "$THEME_SLUG.zip" | grep -qx "$strip" || { echo "::error::the store zip (the one Freemius gets) contains the demo strip"; exit 1; }
+          for part in demo-bar demo-strip; do
+            file="$THEME_SLUG/resources/views/partials/$part.blade.php"
+            ! unzip -Z1 "$THEME_SLUG.zip" | grep -qx "$file" || { echo "::error::the store zip (the one Freemius gets) contains $part"; exit 1; }
+            unzip -Z1 "$THEME_SLUG-demo.zip" | grep -qx "$file" || { echo "::error::the demo zip is missing $part"; exit 1; }
+          done
           unzip -p "$THEME_SLUG.zip" "$THEME_SLUG/functions.php" | grep -q "^const COBBLE_FREEMIUS_ID = '[0-9][0-9]*';" || { echo "::error::the store zip has no Freemius product ID"; exit 1; }
           unzip -p "$THEME_SLUG-demo.zip" "$THEME_SLUG/functions.php" | grep -q "^const COBBLE_FREEMIUS_ID = '';" || { echo "::error::the demo zip still starts Freemius"; exit 1; }
-          unzip -Z1 "$THEME_SLUG-demo.zip" | grep -qx "$strip" || { echo "::error::the demo zip is missing the demo strip"; exit 1; }
 
       - name: Attach to the GitHub Release
         if: github.ref_type == 'tag'

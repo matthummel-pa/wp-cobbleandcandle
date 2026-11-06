@@ -51,6 +51,16 @@ function cobble_demo_strip_available() {
 }
 
 /**
+ * Is the demo bar (style and business-type switchers, "Get this theme") part of the active theme build? Only the demo zip
+ * has it. The store zip leaves its view out, so the editor does not offer the "Show demo switchers" setting there.
+ *
+ * @return bool
+ */
+function cobble_demo_bar_available() {
+	return (bool) apply_filters( 'cobble_demo_bar_available', file_exists( get_theme_file_path( 'resources/views/partials/demo-bar.blade.php' ) ) );
+}
+
+/**
  * One setting value (raw; escape on output).
  *
  * @param string $key     Setting key.
