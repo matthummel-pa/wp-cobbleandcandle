@@ -3,7 +3,7 @@ Contributors: matthummel
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.4.3
+Stable tag: 1.4.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,6 +43,13 @@ Yes. Each location can use the built-in request form, an OpenTable or Resy widge
 Yes. Translation templates are in resources/lang/ (theme) and the plugin's languages/ folder. A wpml-config.xml is included for WPML and Polylang.
 
 == Changelog ==
+
+= 1.4.4 =
+* Contact and Private dining pages made by the setup wizard no longer show two page headings and two breadcrumbs; older pages show one.
+* The Rooms page headings no longer skip a level.
+* "Change location" scrolls without animation when reduced motion is on.
+* Checkboxes and the footer location links are larger, to meet the WCAG 2.2 minimum target size.
+* Update Cobble & Candle Core when WordPress asks (one click, from the copy inside the theme).
 
 = 1.4.3 =
 * Support tickets follow your site's privacy tools: they are deleted on the same schedule as guest messages, and can be exported and erased from Tools.

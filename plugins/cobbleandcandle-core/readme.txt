@@ -3,7 +3,7 @@ Contributors: matthummel
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.4.3
+Stable tag: 1.4.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,6 +27,9 @@ Settings → Theme Settings → Support shows guides from the public documentati
 Settings → Theme Settings → Create a ticket sends the ticket by email through your site's mailer to the support address, only when an administrator presses Send ticket. It contains what is typed into the form, the site address, the theme and plugin versions, and (if ticked) the system report.
 
 == Changelog ==
+
+= 1.4.4 =
+* The setup wizard no longer adds a second page header to the Contact and Private dining pages (it repeated the H1 and the breadcrumb).
 
 = 1.4.3 =
 * Tickets are pruned with the guest-message retention setting, can be exported and erased through the WordPress privacy tools, and are covered by the suggested privacy-policy text (which also mentions the GitHub requests for guides).
