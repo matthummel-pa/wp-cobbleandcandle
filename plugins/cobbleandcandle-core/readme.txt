@@ -3,7 +3,7 @@ Contributors: matthummel
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.4.1
+Stable tag: 1.4.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,6 +27,11 @@ Settings → Theme Settings → Support shows guides from the public documentati
 Settings → Theme Settings → Create a ticket sends the ticket by email through your site's mailer to the support address, only when an administrator presses Send ticket. It contains what is typed into the form, the site address, the theme and plugin versions, and (if ticked) the system report.
 
 == Changelog ==
+
+= 1.4.2 =
+* Tickets keep backslashes, quotes and angle brackets exactly as typed; a ticket request with an array in a field no longer causes a critical error; send again does nothing for a ticket that already went.
+* Support guides: nesting, line and size limits so a broken guide cannot hang the tab; a ten minute back-off when the documentation site is unreachable; no redirects followed; outside links show their address.
+* Hardening: the ticket copy goes only to the account address, a site-wide ticket limit and send lock, tickets excluded from Tools Export and cleaned up on uninstall, plain text mail even when an SMTP plugin forces HTML.
 
 = 1.4.1 =
 * The Site Header block no longer offers "Show demo switchers" when the theme has no demo bar (the store version of the theme has none).

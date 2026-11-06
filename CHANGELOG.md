@@ -4,6 +4,14 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+## [1.4.2] — 2026-11-06
+
+Fixes from a security review of the Support tab and the ticket form. Tickets keep what you type, a broken guide can no longer hang the tab, and a few hardening points. All of it is in the Core plugin, so existing sites are asked to update it (one click, from the copy bundled in the theme).
+
+### Changed
+
+- The theme now expects Cobble & Candle Core 1.4.2 or later (`CORE_MIN_VERSION`). Freemius updates only the theme, so sites running an older Core plugin see the "Cobble & Candle Core needs updating" notice with a button that installs the bundled copy.
+
 ### Fixed
 
 - **Tickets keep exactly what you type.** Backslashes, quotes and angle brackets were being lost: a pasted Windows path such as `C:\wp\file.php` arrived as `C:wpfile.php`, and an error message such as `Uncaught Error in <file>` lost the part in brackets. The subject and message are now stored as typed (in post meta, which WordPress does not rewrite), and the subject in the email header still has brackets and quotes removed.
