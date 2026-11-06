@@ -8,7 +8,7 @@
 
 ## Install
 
-1. **Appearance → Themes → Add New → Upload Theme** → choose `cobbleandcandle.zip` → **Install** → **Activate**. If the upload fails with **413 Request Entity Too Large**, your host’s web server refuses big uploads: follow [Install when the host refuses the upload](troubleshooting.md#install-when-the-host-refuses-the-upload) instead.
+1. **Appearance → Themes → Add New → Upload Theme** → choose `cobbleandcandle.zip` → **Install** → **Activate**. If the upload fails with **413 Request Entity Too Large**, your host’s web server refuses big uploads: follow [Install when the host refuses the upload](troubleshooting.md#install-when-the-host-refuses-the-upload) instead. The same steps help if the upload stops at “Unpacking the package…” with a critical error: the host ran out of PHP time while copying the theme’s files.
 2. Cobble & Candle Core installs itself the first time you open the dashboard after activating, and takes you to the setup wizard. The plugin is bundled inside the theme; it holds your locations, menus, events, rooms and bookings so they survive a theme change. If your host does not let WordPress install it automatically, a notice appears instead: click **Install & activate Cobble & Candle Core**.
 3. You land in the **setup wizard**.
 
