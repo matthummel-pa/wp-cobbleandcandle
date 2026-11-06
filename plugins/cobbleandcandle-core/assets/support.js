@@ -48,8 +48,24 @@
 		target.replaceChildren( ...Array.from( doc.body.childNodes ) );
 	};
 
+	// Only a link to another guide on this very screen may be switched in place; anything else is left to the browser.
+	const staysOnThisScreen = ( href ) => {
+		try {
+			const target = new URL( href, window.location.href );
+			return target.origin === window.location.origin && target.pathname === window.location.pathname;
+		} catch ( e ) {
+			return false;
+		}
+	};
+
 	const scrollToHash = ( hash ) => {
-		const target = hash ? document.getElementById( decodeURIComponent( hash.replace( /^#/, '' ) ) ) : null;
+		let id = '';
+		try {
+			id = decodeURIComponent( hash.replace( /^#/, '' ) ); // A hash such as #%zz is not valid: ignore it.
+		} catch ( e ) {
+			id = '';
+		}
+		const target = id ? document.getElementById( id ) : null;
 		if ( target ) {
 			target.scrollIntoView( { block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' } );
 			return true;
@@ -108,7 +124,9 @@
 				if ( error && 'AbortError' === error.name ) {
 					return;
 				}
-				window.location.href = url; // Anything went wrong: load the page the ordinary way.
+				if ( staysOnThisScreen( url ) ) {
+					window.location.href = url; // Anything went wrong: load the page the ordinary way.
+				}
 			} )
 			.finally( () => {
 				if ( request === controller ) {
@@ -122,6 +140,9 @@
 	document.addEventListener( 'click', ( event ) => {
 		const link = event.target.closest ? event.target.closest( 'a[data-cobble-topic]' ) : null;
 		if ( ! link || event.defaultPrevented || 0 !== event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || '_blank' === link.target ) {
+			return;
+		}
+		if ( ! staysOnThisScreen( link.href ) ) {
 			return;
 		}
 		event.preventDefault();

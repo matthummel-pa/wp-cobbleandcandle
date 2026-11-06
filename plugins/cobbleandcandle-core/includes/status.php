@@ -193,7 +193,8 @@ function cobble_status_report() {
 	}
 	$lines[] = '';
 	$lines[] = 'Active plugins:';
-	foreach ( (array) get_option( 'active_plugins', array() ) as $plugin ) {
+	$active = array_keys( (array) get_site_option( 'active_sitewide_plugins', array() ) ); // Empty on a single site.
+	foreach ( array_merge( (array) get_option( 'active_plugins', array() ), $active ) as $plugin ) {
 		$lines[] = '  ' . $plugin;
 	}
 	$lines[] = '';

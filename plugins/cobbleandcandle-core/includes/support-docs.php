@@ -34,7 +34,7 @@ function cobble_docs_enabled() {
  */
 function cobble_docs_repo() {
 	$repo = (string) apply_filters( 'cobble_support_docs_repo', 'matthummel-pa/wp-cobbleandcandle-docs' );
-	return preg_match( '#^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$#', $repo ) ? $repo : 'matthummel-pa/wp-cobbleandcandle-docs';
+	return ( preg_match( '#^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$#', $repo ) && false === strpos( $repo, '..' ) ) ? $repo : 'matthummel-pa/wp-cobbleandcandle-docs';
 }
 
 /**
@@ -74,12 +74,17 @@ function cobble_docs_web_url( $file = '' ) {
  * @param int    $max_bytes Largest body accepted.
  * @return string|\WP_Error
  */
-function cobble_docs_http( $url, $max_bytes = 300000 ) {
+function cobble_docs_http( $url, $max_bytes = 120000 ) {
+	// After a failed request, do not try again for ten minutes: a host that blocks outside requests, or a GitHub outage,
+	// must not make every Support tab load wait for a timeout. "Check for a newer version" clears this.
+	if ( get_transient( 'cobble_docs_backoff' ) ) {
+		return new WP_Error( 'cobble_docs_backoff', 'Recently failed' );
+	}
 	$response = wp_remote_get(
 		$url,
 		array(
-			'timeout'             => 6,
-			'redirection'         => 2,
+			'timeout'             => 4,
+			'redirection'         => 0,
 			'reject_unsafe_urls'  => true,
 			'limit_response_size' => $max_bytes + 1,
 			'user-agent'          => 'CobbleAndCandleCore/' . COBBLE_CORE_VERSION,
@@ -87,12 +92,15 @@ function cobble_docs_http( $url, $max_bytes = 300000 ) {
 		)
 	);
 	if ( is_wp_error( $response ) ) {
+		set_transient( 'cobble_docs_backoff', 1, 10 * MINUTE_IN_SECONDS );
 		return $response;
 	}
 	$code = (int) wp_remote_retrieve_response_code( $response );
 	if ( 200 !== $code ) {
+		set_transient( 'cobble_docs_backoff', 1, 10 * MINUTE_IN_SECONDS );
 		return new WP_Error( 'cobble_docs_http', sprintf( 'HTTP %d', $code ) );
 	}
+	delete_transient( 'cobble_docs_backoff' );
 	$body = (string) wp_remote_retrieve_body( $response );
 	if ( strlen( $body ) > $max_bytes ) {
 		return new WP_Error( 'cobble_docs_size', 'Too large' );
@@ -139,7 +147,7 @@ function cobble_support_topic_url( $slug = '' ) {
 function cobble_docs_parse_index( $readme ) {
 	$topics = array();
 	foreach ( explode( "\n", str_replace( "\r", '', (string) $readme ) ) as $line ) {
-		if ( ! preg_match( '/^\|\s*\[([^\]]{1,80})\]\(([a-z0-9-]{1,60})\.md\)\s*\|\s*(.*?)\s*\|\s*$/', $line, $m ) ) {
+		if ( strlen( $line ) > 600 || ! preg_match( '/^\|\s*\[([^\]]{1,80})\]\(([a-z0-9-]{1,60})\.md\)\s*\|\s*(.*?)\s*\|\s*$/', $line, $m ) ) {
 			continue;
 		}
 		$slug = $m[2];
@@ -157,12 +165,12 @@ function cobble_docs_parse_index( $readme ) {
 /**
  * Guide files in the repository that the README table does not list (so a new guide still shows up).
  *
- * @return array<int, string> Slugs.
+ * @return array<int, string>|null Slugs, or null when the file list could not be read (GitHub's anonymous limit is 60 an hour per address).
  */
 function cobble_docs_unlisted_files() {
 	$body = cobble_docs_http( 'https://api.github.com/repos/' . cobble_docs_repo() . '/git/trees/' . rawurlencode( cobble_docs_branch() ), 200000 );
 	if ( is_wp_error( $body ) ) {
-		return array();
+		return null;
 	}
 	$tree  = json_decode( $body, true );
 	$slugs = array();
@@ -225,12 +233,22 @@ function cobble_docs_index( $force = false ) {
 			'stale'  => true,
 		);
 	}
-	foreach ( cobble_docs_unlisted_files() as $slug ) {
-		if ( ! isset( $topics[ $slug ] ) && ! in_array( $slug, array( 'readme', 'support' ), true ) ) {
-			$topics[ $slug ] = array(
-				'title'   => ucwords( str_replace( '-', ' ', $slug ) ),
-				'summary' => '',
-			);
+	$extra = cobble_docs_unlisted_files();
+	if ( null === $extra ) {
+		// The file list could not be read: keep the extra guides we already knew about instead of dropping them.
+		foreach ( $have ? $saved['topics'] : array() as $slug => $known ) {
+			if ( ! isset( $topics[ $slug ] ) ) {
+				$topics[ $slug ] = $known;
+			}
+		}
+	} else {
+		foreach ( $extra as $slug ) {
+			if ( ! isset( $topics[ $slug ] ) && ! in_array( $slug, array( 'readme', 'support' ), true ) ) {
+				$topics[ $slug ] = array(
+					'title'   => ucwords( str_replace( '-', ' ', $slug ) ),
+					'summary' => '',
+				);
+			}
 		}
 	}
 	$topics = array_slice( $topics, 0, 40, true );
@@ -283,6 +301,10 @@ function cobble_docs_page( $slug, $force = false ) {
 	}
 
 	$markdown = cobble_docs_http( 'https://raw.githubusercontent.com/' . cobble_docs_repo() . '/' . cobble_docs_branch() . '/' . $file );
+	$rendered = is_wp_error( $markdown ) ? null : cobble_docs_markdown( $markdown );
+	if ( null !== $rendered && ( '' === trim( wp_strip_all_tags( $rendered['html'] ) ) || strlen( $rendered['html'] ) > 250000 ) ) {
+		$markdown = new WP_Error( 'cobble_docs_render', 'The guide could not be converted' );
+	}
 	if ( is_wp_error( $markdown ) ) {
 		if ( $have ) {
 			return array(
@@ -296,8 +318,7 @@ function cobble_docs_page( $slug, $force = false ) {
 		return new WP_Error( 'cobble_docs_fetch', __( 'The guide could not be loaded right now. Check your connection and try again.', 'cobbleandcandle-core' ) );
 	}
 
-	$rendered = cobble_docs_markdown( $markdown );
-	$title    = '' !== $rendered['title'] ? $rendered['title'] : $topics[ $slug ]['title'];
+	$title = '' !== $rendered['title'] ? $rendered['title'] : $topics[ $slug ]['title'];
 
 	$store['pages']          = is_array( $store['pages'] ?? null ) ? $store['pages'] : array();
 	$store['pages'][ $slug ] = array(
@@ -422,7 +443,9 @@ function cobble_docs_link( $text, $url ) {
 
 	// Another website.
 	if ( preg_match( '#^https?://[^\s<>"\']+$#i', $url ) ) {
+		$host = preg_replace( '/^www\./i', '', (string) wp_parse_url( $url, PHP_URL_HOST ) );
 		return '<a href="' . esc_url( $url ) . '" class="cobble-docs-external" rel="noopener noreferrer" target="_blank">' . $text
+			. ( '' !== $host ? ' <span class="cobble-docs-host">(' . esc_html( $host ) . ')</span>' : '' )
 			. '<span class="screen-reader-text"> ' . esc_html__( '(opens in a new tab)', 'cobbleandcandle-core' ) . '</span></a>';
 	}
 
@@ -440,10 +463,15 @@ function cobble_docs_link( $text, $url ) {
  * @return string
  */
 function cobble_docs_emphasis( $text ) {
-	$text = preg_replace( '/\*\*(?=\S)(.+?)(?<=\S)\*\*/s', '<strong>$1</strong>', $text );
-	$text = preg_replace( '/(?<![\w])__(?=\S)(.+?)(?<=\S)__(?![\w])/s', '<strong>$1</strong>', $text );
-	$text = preg_replace( '/(?<![\w*])\*(?=[^\s*])(.+?)(?<=[^\s*])\*(?![\w*])/s', '<em>$1</em>', $text );
-	$text = preg_replace( '/(?<![\w_])_(?=[^\s_])(.+?)(?<=[^\s_])_(?![\w_])/s', '<em>$1</em>', $text );
+	foreach ( array(
+		'/\*\*(?=\S)(.+?)(?<=\S)\*\*/s'                          => '<strong>$1</strong>',
+		'/(?<![\w])__(?=\S)(.+?)(?<=\S)__(?![\w])/s'              => '<strong>$1</strong>',
+		'/(?<![\w*])\*(?=[^\s*])(.+?)(?<=[^\s*])\*(?![\w*])/s'   => '<em>$1</em>',
+		'/(?<![\w_])_(?=[^\s_])(.+?)(?<=[^\s_])_(?![\w_])/s'      => '<em>$1</em>',
+	) as $pattern => $replacement ) {
+		$done = preg_replace( $pattern, $replacement, $text );
+		$text = null === $done ? $text : $done; // A pattern that gives up (null) leaves the text as it was.
+	}
 	return $text;
 }
 
@@ -454,6 +482,9 @@ function cobble_docs_emphasis( $text ) {
  * @return string
  */
 function cobble_docs_inline( $text ) {
+	if ( strlen( (string) $text ) > 6000 ) {
+		return esc_html( str_replace( "\x01", '', (string) $text ) ); // Too long to format safely: plain text.
+	}
 	$stash = array();
 	$hold  = static function ( $html ) use ( &$stash ) {
 		$stash[] = $html;
@@ -554,9 +585,17 @@ function cobble_docs_build_list( array $items, &$i, $base ) {
  * @param string $markdown Markdown.
  * @return array{title: string, html: string}
  */
-function cobble_docs_markdown( $markdown ) {
-	$markdown = preg_replace( '/<!--.*?-->/s', '', str_replace( array( "\r\n", "\r" ), "\n", (string) $markdown ) );
-	$lines    = explode( "\n", $markdown );
+function cobble_docs_markdown( $markdown, $depth = 0 ) {
+	if ( $depth > 6 ) {
+		return array(
+			'title' => '',
+			'html'  => '<p>' . esc_html( mb_substr( (string) $markdown, 0, 2000 ) ) . '</p>',
+		); // Quotes inside quotes inside quotes: stop here.
+	}
+	$markdown = str_replace( array( "\r\n", "\r" ), "\n", (string) $markdown );
+	$stripped = preg_replace( '/<!--.*?-->/s', '', $markdown );
+	$markdown = null === $stripped ? $markdown : $stripped;
+	$lines    = array_map( static fn( $line ) => strlen( $line ) > 2000 ? mb_substr( $line, 0, 2000 ) : $line, explode( "\n", $markdown ) );
 	$count    = count( $lines );
 	$html     = '';
 	$title    = '';
@@ -638,7 +677,7 @@ function cobble_docs_markdown( $markdown ) {
 				$quote[] = $m[1];
 				++$i;
 			}
-			$inner = cobble_docs_markdown( implode( "\n", $quote ) );
+			$inner = cobble_docs_markdown( implode( "\n", $quote ), $depth + 1 );
 			$html .= '<blockquote>' . $inner['html'] . '</blockquote>';
 			continue;
 		}
@@ -649,7 +688,7 @@ function cobble_docs_markdown( $markdown ) {
 			while ( $i < $count ) {
 				if ( preg_match( '/^(\s*)([-*+]|\d+[.)])\s+(.*)$/', $lines[ $i ], $m ) ) {
 					$items[] = array(
-						'indent'  => (int) floor( strlen( str_replace( "\t", '    ', $m[1] ) ) / 2 ),
+						'indent'  => min( 6, (int) floor( strlen( str_replace( "\t", '    ', $m[1] ) ) / 2 ) ),
 						'ordered' => (bool) preg_match( '/^\d/', $m[2] ),
 						'text'    => $m[3],
 					);

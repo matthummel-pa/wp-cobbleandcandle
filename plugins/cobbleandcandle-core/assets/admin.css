@@ -422,6 +422,12 @@ ol.cobble-docs-list { list-style: decimal; }
 .cobble-pill.is-bad, .cobble-pill.is-urgent { background: #fcf0f1; border-color: #d63638; color: #8a1f21; }
 .cobble-pill.is-high { background: #fcf9e8; border-color: #dba617; color: #614a00; }
 
+.cobble-ticket-preview { max-width: 640px; margin: 4px 0 0; }
+.cobble-ticket-preview > summary { cursor: pointer; padding: 4px 0; min-height: 24px; color: #2271b1; }
+.cobble-ticket-preview > summary:focus-visible { outline: 2px solid var(--cobble-gold-dark); outline-offset: 2px; }
+.cobble-ticket-preview textarea { margin-top: 6px; }
+.cobble-docs-host { color: #50575e; font-size: 12px; }
+
 @media (max-width: 960px) {
 	.cobble-admin-page .cobble-shell { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 	.cobble-nav { position: static; max-height: none; overflow: visible; }

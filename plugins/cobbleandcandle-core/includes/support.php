@@ -271,6 +271,7 @@ function cobble_support_refresh() {
 		wp_die( esc_html__( 'You are not allowed to do that.', 'cobbleandcandle-core' ), '', array( 'response' => 403 ) );
 	}
 	$topic = isset( $_GET['topic'] ) ? sanitize_key( wp_unslash( $_GET['topic'] ) ) : '';
+	delete_transient( 'cobble_docs_backoff' ); // The owner asked for a fresh look: try even if a request failed a moment ago.
 	$fresh = cobble_docs_index( true );
 	if ( $fresh['topics'] && ! $fresh['stale'] ) {
 		$store          = cobble_docs_store();
