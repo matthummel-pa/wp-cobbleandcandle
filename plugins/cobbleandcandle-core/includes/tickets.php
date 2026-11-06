@@ -30,6 +30,7 @@ function cobble_register_ticket_type() {
 			'public'              => false,
 			'show_ui'             => false,
 			'show_in_rest'        => false,
+			'can_export'          => false, // Names, emails and messages: not part of Tools → Export.
 			'exclude_from_search' => true,
 			'has_archive'         => false,
 			'rewrite'             => false,
@@ -104,18 +105,127 @@ function cobble_ticket_header_safe( $value ) {
 }
 
 /**
- * Has this person sent too many tickets? Allows one every 15 seconds and five an hour.
+ * A form value as a string. An array (or anything else odd) sent in its place becomes an empty string, never an error.
+ * The callers clean the value up for what it will be used for.
+ *
+ * @param string $key Field name.
+ * @return string
+ */
+function cobble_ticket_input( $key ) {
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- the handler that calls this has checked the nonce, and every caller sanitizes the result for its own use.
+	return ( isset( $_POST[ $key ] ) && is_string( $_POST[ $key ] ) ) ? wp_unslash( $_POST[ $key ] ) : '';
+}
+
+/**
+ * Plain text from a form: valid UTF-8, no control characters, line endings normalised, cut to a length. Unlike
+ * sanitize_text_field() it keeps < and >, so an error message such as "Uncaught Error in <file>" survives. It is only
+ * ever printed escaped or put in a plain-text email, never as HTML.
+ *
+ * @param string $value     Text.
+ * @param int    $max       Longest allowed, in characters.
+ * @param bool   $multiline Keep line breaks (a message) or fold them into spaces (a subject).
+ * @return string
+ */
+function cobble_ticket_plain( $value, $max, $multiline = false ) {
+	$value = wp_check_invalid_utf8( (string) $value );
+	$value = (string) preg_replace( '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', $value );
+	$value = str_replace( array( "\r\n", "\r" ), "\n", $value );
+	if ( ! $multiline ) {
+		$value = (string) preg_replace( '/\s+/', ' ', $value );
+	}
+	return mb_substr( trim( $value ), 0, $max );
+}
+
+/**
+ * The subject as typed. It lives in post meta because WordPress may rewrite a post's title (on a multisite network, or
+ * with DISALLOW_UNFILTERED_HTML) in ways that mangle plain text such as "&" and "<".
+ *
+ * @param \WP_Post $ticket Ticket.
+ * @return string
+ */
+function cobble_ticket_subject( $ticket ) {
+	$subject = (string) get_post_meta( $ticket->ID, 'cobble_ticket_subject', true );
+	return '' !== $subject ? $subject : $ticket->post_title;
+}
+
+/**
+ * The message as typed (post meta, for the same reason as the subject).
+ *
+ * @param \WP_Post $ticket Ticket.
+ * @return string
+ */
+function cobble_ticket_message( $ticket ) {
+	$message = (string) get_post_meta( $ticket->ID, 'cobble_ticket_message', true );
+	return '' !== $message ? $message : $ticket->post_content;
+}
+
+/**
+ * Take the send lock, so two requests at the same moment cannot both pass the rate limit and both send.
+ * add_option() fails when the option exists, which makes it a lock that works without an object cache.
+ *
+ * @return bool Whether this request holds the lock.
+ */
+function cobble_ticket_lock() {
+	if ( add_option( 'cobble_ticket_lock', (string) time(), '', 'no' ) ) {
+		return true;
+	}
+	if ( time() - (int) get_option( 'cobble_ticket_lock', 0 ) > 30 ) { // A request that died while holding it.
+		update_option( 'cobble_ticket_lock', (string) time(), false );
+		return true;
+	}
+	return false;
+}
+
+/**
+ * Release the send lock.
+ */
+function cobble_ticket_unlock() {
+	delete_option( 'cobble_ticket_lock' );
+}
+
+/**
+ * Send one plain-text email. Some SMTP plugins force HTML mail for every message; that would collapse the line breaks
+ * of a ticket, so plain text is asked for again here.
+ *
+ * @param string        $to      Recipient.
+ * @param string        $subject Subject (already free of line breaks).
+ * @param string        $body    Body.
+ * @param array<string> $headers Headers.
+ * @return bool
+ */
+function cobble_ticket_mail( $to, $subject, $body, array $headers ) {
+	$plain = static fn() => 'text/plain';
+	add_filter( 'wp_mail_content_type', $plain, 99 );
+	$sent = (bool) wp_mail( $to, $subject, $body, $headers );
+	remove_filter( 'wp_mail_content_type', $plain, 99 );
+	return $sent;
+}
+
+/**
+ * The send times in a transient, newest hour only.
+ *
+ * @param string $key Transient name.
+ * @return array<int, int>
+ */
+function cobble_ticket_stamps( $key ) {
+	$stamps = get_site_transient( $key );
+	return is_array( $stamps ) ? array_values( array_filter( array_map( 'intval', $stamps ), static fn( $time ) => $time > time() - HOUR_IN_SECONDS ) ) : array();
+}
+
+/**
+ * Have too many tickets been sent? One every 15 seconds and five an hour per person, and ten an hour from the whole
+ * site (every administrator and, on a network, every user of the site share that).
  *
  * @param int $user_id User.
  * @return string '' when fine, otherwise 'wait' or 'hour'.
  */
 function cobble_ticket_throttled( $user_id ) {
-	$stamps = get_transient( 'cobble_ticket_rate_' . (int) $user_id );
-	$stamps = is_array( $stamps ) ? array_filter( array_map( 'intval', $stamps ), static fn( $time ) => $time > time() - HOUR_IN_SECONDS ) : array();
-	if ( $stamps && ( time() - max( $stamps ) ) < 15 ) {
+	$mine = cobble_ticket_stamps( 'cobble_ticket_rate_' . (int) $user_id );
+	$all  = cobble_ticket_stamps( 'cobble_ticket_rate_all' );
+	if ( ( $mine && ( time() - max( $mine ) ) < 15 ) || ( $all && ( time() - max( $all ) ) < 5 ) ) {
 		return 'wait';
 	}
-	return count( $stamps ) >= 5 ? 'hour' : '';
+	return ( count( $mine ) >= 5 || count( $all ) >= 10 ) ? 'hour' : '';
 }
 
 /**
@@ -124,10 +234,11 @@ function cobble_ticket_throttled( $user_id ) {
  * @param int $user_id User.
  */
 function cobble_ticket_note_sent( $user_id ) {
-	$stamps   = get_transient( 'cobble_ticket_rate_' . (int) $user_id );
-	$stamps   = is_array( $stamps ) ? array_filter( array_map( 'intval', $stamps ), static fn( $time ) => $time > time() - HOUR_IN_SECONDS ) : array();
-	$stamps[] = time();
-	set_transient( 'cobble_ticket_rate_' . (int) $user_id, array_values( $stamps ), HOUR_IN_SECONDS );
+	foreach ( array( 'cobble_ticket_rate_' . (int) $user_id, 'cobble_ticket_rate_all' ) as $key ) {
+		$stamps   = cobble_ticket_stamps( $key );
+		$stamps[] = time();
+		set_site_transient( $key, $stamps, HOUR_IN_SECONDS );
+	}
 }
 
 /**
@@ -158,9 +269,9 @@ function cobble_ticket_email_body( $ticket, $include_report ) {
 	}
 	$lines[] = 'Sent:     ' . gmdate( 'Y-m-d H:i' ) . ' UTC';
 	$lines[] = '';
-	$lines[] = 'Subject: ' . $ticket->post_title;
+	$lines[] = 'Subject: ' . cobble_ticket_subject( $ticket );
 	$lines[] = '';
-	$lines[] = $ticket->post_content;
+	$lines[] = cobble_ticket_message( $ticket );
 	if ( $include_report && function_exists( 'cobble_status_report' ) ) {
 		$lines[] = '';
 		$lines[] = '----- System report -----';
@@ -188,20 +299,23 @@ function cobble_ticket_send( $ticket_id ) {
 	$email   = is_email( $email ) ? $email : ''; // Valid exactly as saved: nothing is repaired on the way into a header.
 	$report  = (bool) get_post_meta( $ticket->ID, 'cobble_ticket_report', true );
 	$copy    = (bool) get_post_meta( $ticket->ID, 'cobble_ticket_copy', true );
-	$subject = sprintf( '[Cobble & Candle %1$s] %2$s', $ref, cobble_ticket_header_safe( $ticket->post_title ) );
+	$subject = sprintf( '[Cobble & Candle %1$s] %2$s', $ref, cobble_ticket_header_safe( cobble_ticket_subject( $ticket ) ) );
 	$body    = cobble_ticket_email_body( $ticket, $report );
 	$headers = array( 'Content-Type: text/plain; charset=UTF-8' );
 	if ( is_email( $email ) ) {
 		$headers[] = 'Reply-To: ' . ( '' !== $name ? '"' . $name . '" ' : '' ) . '<' . $email . '>'; // The name has no quotes, brackets or line breaks (cobble_ticket_header_safe).
 	}
 
-	$sent = (bool) wp_mail( cobble_support_email(), $subject, $body, $headers );
+	$sent = cobble_ticket_mail( cobble_support_email(), $subject, $body, $headers );
 	update_post_meta( $ticket->ID, 'cobble_ticket_status', $sent ? 'sent' : 'failed' );
 	update_post_meta( $ticket->ID, 'cobble_ticket_tried', time() );
 
-	if ( $sent && $copy && is_email( $email ) && ! get_post_meta( $ticket->ID, 'cobble_ticket_copied', true ) ) {
-		$confirm = "Hello {$name},\n\nWe received your support ticket {$ref}. Replies come from " . cobble_support_email() . ". Here is what you sent:\n\n" . $ticket->post_title . "\n\n" . $ticket->post_content . "\n";
-		if ( wp_mail( $email, '[Cobble & Candle ' . $ref . '] We received your ticket', $confirm, array( 'Content-Type: text/plain; charset=UTF-8' ) ) ) {
+	// The copy goes to the address on the sender's own WordPress account, never to an address typed in the form.
+	$author  = get_userdata( (int) $ticket->post_author );
+	$copy_to = ( $author && is_email( $author->user_email ) ) ? $author->user_email : '';
+	if ( $sent && $copy && '' !== $copy_to && ! get_post_meta( $ticket->ID, 'cobble_ticket_copied', true ) ) {
+		$confirm = "Hello {$name},\n\nWe received your support ticket {$ref}. Replies come from " . cobble_support_email() . ". Here is what you sent:\n\n" . cobble_ticket_subject( $ticket ) . "\n\n" . cobble_ticket_message( $ticket ) . "\n";
+		if ( cobble_ticket_mail( $copy_to, '[Cobble & Candle ' . $ref . '] We received your ticket', $confirm, array( 'Content-Type: text/plain; charset=UTF-8' ) ) ) {
 			update_post_meta( $ticket->ID, 'cobble_ticket_copied', 1 );
 		}
 	}
@@ -235,21 +349,21 @@ function cobble_ticket_submit() {
 	$cats = cobble_ticket_categories();
 	$pris = cobble_ticket_priorities();
 	// The address must be valid as typed. sanitize_email() alone would glue a mangled value into a different address.
-	$email = isset( $_POST['cobble_ticket_email'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['cobble_ticket_email'] ) ) ) : '';
+	$email = trim( sanitize_text_field( cobble_ticket_input( 'cobble_ticket_email' ) ) );
 	$email = is_email( $email ) ? sanitize_email( $email ) : '';
-	$page = isset( $_POST['cobble_ticket_page'] ) ? esc_url_raw( wp_unslash( $_POST['cobble_ticket_page'] ), array( 'http', 'https' ) ) : '';
-	$cat  = isset( $_POST['cobble_ticket_category'] ) ? sanitize_key( wp_unslash( $_POST['cobble_ticket_category'] ) ) : 'question';
-	$pri  = isset( $_POST['cobble_ticket_priority'] ) ? sanitize_key( wp_unslash( $_POST['cobble_ticket_priority'] ) ) : 'normal';
-	$data = array(
-		'name'     => mb_substr( cobble_ticket_header_safe( isset( $_POST['cobble_ticket_name'] ) ? sanitize_text_field( wp_unslash( $_POST['cobble_ticket_name'] ) ) : '' ), 0, 80 ),
+	$page  = esc_url_raw( cobble_ticket_input( 'cobble_ticket_page' ), array( 'http', 'https' ) );
+	$cat   = sanitize_key( cobble_ticket_input( 'cobble_ticket_category' ) );
+	$pri   = sanitize_key( cobble_ticket_input( 'cobble_ticket_priority' ) );
+	$data  = array(
+		'name'     => mb_substr( cobble_ticket_header_safe( cobble_ticket_plain( cobble_ticket_input( 'cobble_ticket_name' ), 80 ) ), 0, 80 ),
 		'email'    => $email,
-		'subject'  => mb_substr( cobble_ticket_header_safe( isset( $_POST['cobble_ticket_subject'] ) ? sanitize_text_field( wp_unslash( $_POST['cobble_ticket_subject'] ) ) : '' ), 0, 150 ),
+		'subject'  => cobble_ticket_plain( cobble_ticket_input( 'cobble_ticket_subject' ), 150 ),
 		'category' => isset( $cats[ $cat ] ) ? $cat : 'question',
 		'priority' => isset( $pris[ $pri ] ) ? $pri : 'normal',
 		'page'     => mb_substr( $page, 0, 300 ),
-		'message'  => mb_substr( isset( $_POST['cobble_ticket_message'] ) ? sanitize_textarea_field( wp_unslash( $_POST['cobble_ticket_message'] ) ) : '', 0, 5000 ),
-		'report'   => ! empty( $_POST['cobble_ticket_report'] ),
-		'copy'     => ! empty( $_POST['cobble_ticket_copy'] ),
+		'message'  => cobble_ticket_plain( cobble_ticket_input( 'cobble_ticket_message' ), 5000, true ),
+		'report'   => '' !== cobble_ticket_input( 'cobble_ticket_report' ),
+		'copy'     => '' !== cobble_ticket_input( 'cobble_ticket_copy' ),
 	);
 
 	$problems = array();
@@ -275,24 +389,31 @@ function cobble_ticket_submit() {
 		set_transient( 'cobble_ticket_draft_' . $user_id, array( 'data' => $data, 'problems' => array() ), 10 * MINUTE_IN_SECONDS );
 		cobble_ticket_redirect( 'wait' === $limit ? 'ticket-wait' : 'ticket-hour' );
 	}
+	if ( ! cobble_ticket_lock() ) { // Another request is sending right now.
+		set_transient( 'cobble_ticket_draft_' . $user_id, array( 'data' => $data, 'problems' => array() ), 10 * MINUTE_IN_SECONDS );
+		cobble_ticket_redirect( 'ticket-wait' );
+	}
 
 	$ticket_id = wp_insert_post(
 		array(
 			'post_type'    => 'cobble_ticket',
 			'post_status'  => 'private',
-			'post_title'   => $data['subject'],
-			'post_content' => $data['message'],
+			'post_title'   => wp_slash( $data['subject'] ), // wp_insert_post() expects slashed data and removes the slashes.
+			'post_content' => '', // The message is kept in post meta below: WordPress can rewrite post content (kses) for some users.
 			'post_author'  => $user_id,
 		),
 		true
 	);
 	if ( is_wp_error( $ticket_id ) || ! $ticket_id ) {
+		cobble_ticket_unlock();
 		set_transient( 'cobble_ticket_draft_' . $user_id, array( 'data' => $data, 'problems' => array() ), 10 * MINUTE_IN_SECONDS );
 		cobble_ticket_redirect( 'ticket-error' );
 	}
 	$ref = cobble_ticket_new_reference();
 	foreach ( array(
 		'cobble_ticket_ref'      => $ref,
+		'cobble_ticket_subject'  => $data['subject'],
+		'cobble_ticket_message'  => $data['message'],
 		'cobble_ticket_name'     => $data['name'],
 		'cobble_ticket_email'    => $data['email'],
 		'cobble_ticket_category' => $data['category'],
@@ -302,12 +423,14 @@ function cobble_ticket_submit() {
 		'cobble_ticket_copy'     => $data['copy'] ? 1 : 0,
 		'cobble_ticket_status'   => 'failed',
 	) as $key => $value ) {
-		update_post_meta( $ticket_id, $key, $value );
+		update_post_meta( $ticket_id, $key, wp_slash( $value ) ); // Meta values are slashed too: a backslash would be lost.
 	}
 	cobble_ticket_note_sent( $user_id );
 	delete_transient( 'cobble_ticket_draft_' . $user_id );
 
-	cobble_ticket_redirect( cobble_ticket_send( $ticket_id ) ? 'ticket-sent' : 'ticket-failed', array( 'ticket' => $ref ) );
+	$sent = cobble_ticket_send( $ticket_id );
+	cobble_ticket_unlock();
+	cobble_ticket_redirect( $sent ? 'ticket-sent' : 'ticket-failed', array( 'ticket' => $ref ) );
 }
 add_action( 'admin_post_cobble_ticket_submit', 'cobble_ticket_submit' );
 
@@ -324,13 +447,21 @@ function cobble_ticket_resend() {
 	if ( ! $ticket || 'cobble_ticket' !== $ticket->post_type ) {
 		cobble_ticket_redirect( 'ticket-error' );
 	}
+	$ref = (string) get_post_meta( $ticket_id, 'cobble_ticket_ref', true );
+	if ( 'sent' === get_post_meta( $ticket_id, 'cobble_ticket_status', true ) ) {
+		cobble_ticket_redirect( 'ticket-sent', array( 'ticket' => $ref ) ); // Already went: nothing to send again.
+	}
 	$limit = cobble_ticket_throttled( get_current_user_id() );
 	if ( '' !== $limit ) {
 		cobble_ticket_redirect( 'wait' === $limit ? 'ticket-wait' : 'ticket-hour' );
 	}
+	if ( ! cobble_ticket_lock() ) {
+		cobble_ticket_redirect( 'ticket-wait' );
+	}
 	cobble_ticket_note_sent( get_current_user_id() );
-	$ref = (string) get_post_meta( $ticket_id, 'cobble_ticket_ref', true );
-	cobble_ticket_redirect( cobble_ticket_send( $ticket_id ) ? 'ticket-sent' : 'ticket-failed', array( 'ticket' => $ref ) );
+	$sent = cobble_ticket_send( $ticket_id );
+	cobble_ticket_unlock();
+	cobble_ticket_redirect( $sent ? 'ticket-sent' : 'ticket-failed', array( 'ticket' => $ref ) );
 }
 add_action( 'admin_post_cobble_ticket_resend', 'cobble_ticket_resend' );
 
@@ -500,7 +631,12 @@ function cobble_render_ticket_tab() {
 					<td><fieldset>
 						<legend class="screen-reader-text"><?php esc_html_e( 'Send with the ticket', 'cobbleandcandle-core' ); ?></legend>
 						<label class="cobble-check"><input type="checkbox" name="cobble_ticket_report" value="1" <?php checked( ! empty( $v['report'] ) ); ?>> <?php esc_html_e( 'The system report (versions, settings and the checks from the status page; never passwords, email addresses or guest details). It helps us find the cause faster.', 'cobbleandcandle-core' ); ?></label>
-						<label class="cobble-check"><input type="checkbox" name="cobble_ticket_copy" value="1" <?php checked( ! empty( $v['copy'] ) ); ?>> <?php esc_html_e( 'Email me a copy of this ticket.', 'cobbleandcandle-core' ); ?></label>
+						<label class="cobble-check"><input type="checkbox" name="cobble_ticket_copy" value="1" <?php checked( ! empty( $v['copy'] ) ); ?>> <?php echo esc_html( sprintf( /* translators: %s: the email address on the sender's WordPress account. */ __( 'Email me a copy of this ticket (to %s, the address on your WordPress account).', 'cobbleandcandle-core' ), $user->user_email ) ); ?></label>
+						<details class="cobble-ticket-preview">
+							<summary><?php esc_html_e( 'See exactly what the system report contains', 'cobbleandcandle-core' ); ?></summary>
+							<label class="screen-reader-text" for="cobble-ticket-report-preview"><?php esc_html_e( 'System report that will be sent', 'cobbleandcandle-core' ); ?></label>
+							<textarea id="cobble-ticket-report-preview" class="large-text code" rows="10" readonly><?php echo esc_textarea( function_exists( 'cobble_status_report' ) ? cobble_status_report() : '' ); ?></textarea>
+						</details>
 					</fieldset></td>
 				</tr>
 			</table>
@@ -533,11 +669,11 @@ function cobble_render_ticket_tab() {
 							$t_pri    = (string) get_post_meta( $ticket->ID, 'cobble_ticket_priority', true );
 							$resend   = wp_nonce_url( admin_url( 'admin-post.php?action=cobble_ticket_resend&ticket_id=' . $ticket->ID ), 'cobble_ticket_resend_' . $ticket->ID );
 							$remove   = wp_nonce_url( admin_url( 'admin-post.php?action=cobble_ticket_delete&ticket_id=' . $ticket->ID ), 'cobble_ticket_delete_' . $ticket->ID );
-							$mailto   = 'mailto:' . $email . '?subject=' . rawurlencode( '[Cobble & Candle ' . $t_ref . '] ' . $ticket->post_title ) . '&body=' . rawurlencode( mb_substr( $ticket->post_content, 0, 1200 ) );
+							$mailto   = 'mailto:' . $email . '?subject=' . rawurlencode( '[Cobble & Candle ' . $t_ref . '] ' . cobble_ticket_header_safe( cobble_ticket_subject( $ticket ) ) ) . '&body=' . rawurlencode( mb_substr( cobble_ticket_message( $ticket ), 0, 1200 ) );
 							?>
 							<tr>
 								<td><code><?php echo esc_html( $t_ref ); ?></code><?php echo in_array( $t_pri, array( 'high', 'urgent' ), true ) ? ' <span class="cobble-pill is-' . esc_attr( $t_pri ) . '">' . esc_html( 'urgent' === $t_pri ? __( 'Urgent', 'cobbleandcandle-core' ) : __( 'High', 'cobbleandcandle-core' ) ) . '</span>' : ''; ?></td>
-								<td><?php echo esc_html( $ticket->post_title ); ?></td>
+								<td><?php echo esc_html( cobble_ticket_subject( $ticket ) ); ?></td>
 								<td><?php echo esc_html( sprintf( /* translators: %s: how long ago. */ __( '%s ago', 'cobbleandcandle-core' ), human_time_diff( (int) get_post_time( 'U', true, $ticket ) ) ) ); ?></td>
 								<td>
 									<?php if ( 'sent' === $t_status ) : ?>

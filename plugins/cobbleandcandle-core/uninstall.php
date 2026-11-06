@@ -82,6 +82,10 @@ function cobble_uninstall_site() {
 	delete_transient( 'cobble_gfonts_index' ); // The cached Google Fonts list.
 	delete_option( 'cobble_log' ); // Event log: temporary diagnostics.
 	delete_option( 'cobble_docs_store' ); // The saved copy of the guides read from the documentation site.
+	delete_option( 'cobble_ticket_lock' );
+	delete_transient( 'cobble_docs_backoff' );
+	// What was typed in a ticket form and not yet sent (a name, an email and a message) and the send counters.
+	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( '_transient_cobble_ticket_' ) . '%', $wpdb->esc_like( '_transient_timeout_cobble_ticket_' ) . '%', $wpdb->esc_like( '_site_transient_cobble_ticket_' ) . '%', $wpdb->esc_like( '_site_transient_timeout_cobble_ticket_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-off cleanup on uninstall.
 	wp_clear_scheduled_hook( 'cobble_prune_messages' );
 	// Waiting webhook deliveries hold guest details in a transient. Delete them by id: with a persistent object cache
 	// they live only in the cache, where the prefix query below cannot reach them. Also unschedules the cron events.

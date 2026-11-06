@@ -4,6 +4,22 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+### Fixed
+
+- **Tickets keep exactly what you type.** Backslashes, quotes and angle brackets were being lost: a pasted Windows path such as `C:\wp\file.php` arrived as `C:wpfile.php`, and an error message such as `Uncaught Error in <file>` lost the part in brackets. The subject and message are now stored as typed (in post meta, which WordPress does not rewrite), and the subject in the email header still has brackets and quotes removed.
+- **A broken or hostile guide can no longer hang or crash the Support tab.** Quotes nest at most six deep, lists at most six levels, no line is read past 2,000 characters, a paragraph over 6,000 characters is shown as plain text, a guide over 120 KB is refused, and a pattern that gives up keeps the text instead of blanking it. A guide that converts to nothing counts as a failed fetch, so the last good copy is kept.
+- **The Support tab no longer waits on GitHub every time GitHub is down.** After a failed request nothing is tried for ten minutes ("Check for a newer version" clears that), the wait per request is 4 seconds, and a failed file-list request (GitHub allows 60 anonymous ones an hour per address) no longer drops the extra guides already known.
+- A crafted ticket request that sends an array for the page address no longer ends in a critical error. Sending again a ticket that already went does nothing. A heading link such as `#%zz` in a guide no longer throws an error in the page script.
+- Ticket emails stay plain text even when an SMTP plugin forces HTML mail for every message (which collapsed the line breaks).
+
+### Security
+
+- **"Email me a copy" goes only to the address on your WordPress account**, never to an address typed in the form, so a hijacked administrator session cannot use it to mail text of its choice to anyone.
+- **Ticket sending is limited site-wide** (ten an hour from the whole site, on top of one every 15 seconds and five an hour per person) and takes a short lock, so two requests at the same moment cannot both get through.
+- Tickets are no longer included in Tools → Export, and what was typed in an unsent ticket form and the send counters are removed on uninstall.
+- Guide requests no longer follow redirects, and a repository name containing `..` is refused. Outside links in a guide show their address (for example "(wordpress.org)"). The page script only switches in place for a link that stays on its own screen.
+- The system report on the ticket form can be read in full before it is sent, and on a network it now lists the plugins active across the network too.
+
 ## [1.4.1] — 2026-11-06
 
 The store zip no longer shows the theme demo bar, even on sites that imported the demo content.
