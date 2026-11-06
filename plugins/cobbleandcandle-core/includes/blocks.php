@@ -106,6 +106,9 @@ function cobble_enqueue_block_editor() {
 	foreach ( cobble_block_dirs() as $dir ) {
 		$json = json_decode( (string) file_get_contents( $dir . '/block.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- plugin file.
 		if ( is_array( $json ) ) {
+			if ( ! cobble_demo_bar_available() ) {
+				unset( $json['attributes']['showStyleSwitcher'] ); // The setting would do nothing: do not offer it.
+			}
 			$meta[] = $json;
 		}
 	}

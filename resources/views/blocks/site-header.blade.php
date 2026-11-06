@@ -14,16 +14,20 @@
   $phone = $current['phone'] ?? \App\brand('phone');
   $orderUrl = $orderUrl ?: ($current['order_url'] ?? '');
   $showUtility = $attributes['showUtilityBar'] && ($locations || $phone !== '');
+  // Demo tools: the demo bar (style and business-type switchers, "Get this theme"), its pre-paint script and the drawer
+  // switchers. They exist only in the demo build. The store zip leaves partials/demo-bar.blade.php out, so the block
+  // setting does nothing there and a customer's site never shows a theme advert.
+  $demoTools = $attributes['showStyleSwitcher'] && view()->exists('partials.demo-bar');
 @endphp
 <div {!! $wrapper !!} x-data="siteHeader">
-  @if ($attributes['showStyleSwitcher'])
+  @if ($demoTools)
     @include('partials.demo-bar')
   @endif
   @if ($locations)
     <script type="application/json" id="cobble-locations">{!! \App\locations_json() !!}</script>
     <script type="application/json" id="cobble-status">{!! \App\status_json() !!}</script>
   @endif
-  @if ($attributes['showStyleSwitcher'])
+  @if ($demoTools)
     {{-- Demo only: re-apply a visitor's chosen direction (or ?theme=) before the page paints. Remembered per business kind. --}}
     @php($directionsPattern = implode('|', array_map(fn ($d) => preg_quote($d, '/'), array_keys(\App\directions()))))
     {!! wp_get_inline_script_tag("(function(d){try{var k=d.documentElement.dataset.kind?'rm-theme:'+d.documentElement.dataset.kind:'rm-theme';var t=new URLSearchParams(location.search).get('theme')||localStorage.getItem(k);if(/^(".$directionsPattern.")$/.test(t)){d.documentElement.dataset.theme=t;localStorage.setItem(k,t)}var b=d.querySelector('[data-demobar]');if(b&&sessionStorage.getItem('rm-demobar')==='hidden'){b.hidden=true}}catch(e){}})(document);") !!}
@@ -80,7 +84,7 @@
           <x-button :href="$orderUrl" variant="secondary" icon="bag">{{ $attributes['orderLabel'] }}</x-button>
         @endif
       </div>
-      @if ($attributes['showStyleSwitcher'])
+      @if ($demoTools)
         <div class="drawer-theme"><p class="eyebrow">{{ __('Demo', 'cobbleandcandle') }}</p>@include('partials.kind-switcher')@include('partials.theme-switcher')</div>
       @endif
     </div>
