@@ -27,6 +27,8 @@
 
 Each step saves on its own; you can stop and come back. Re-running it never duplicates pages or menu links.
 
+Settings → Theme Settings has a menu down the left with two toggles, **Set up your site** (the eight steps above) and **Support**. Both start closed; each shows where you are. **Support** holds an overview (how to get help, what to try first, install notes and the system report) and the guides, which are read from the documentation site and open on the right without reloading the page. Under the toggles, **Create a ticket** opens a support form: it saves a ticket on your site with a reference number and emails it to support, and replies come to the address you give.
+
 ## Your first hour
 
 - [ ] **Locations**: set opening hours and holiday hours for each house ([guide](locations-and-hours.md)).

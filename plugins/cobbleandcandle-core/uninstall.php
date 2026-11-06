@@ -22,10 +22,12 @@ function cobble_uninstall_site() {
 		require_once __DIR__ . '/includes/post-types.php';
 		require_once __DIR__ . '/includes/rooms.php';
 		require_once __DIR__ . '/includes/messages.php';
+		require_once __DIR__ . '/includes/tickets.php';
 		cobble_register_content_types();
 		cobble_register_room_types();
 		cobble_register_message_type();
-		foreach ( array( 'cobble_location', 'cobble_menu_item', 'cobble_event', 'cobble_room', 'cobble_booking', 'cobble_message' ) as $post_type ) {
+		cobble_register_ticket_type();
+		foreach ( array( 'cobble_location', 'cobble_menu_item', 'cobble_event', 'cobble_room', 'cobble_booking', 'cobble_message', 'cobble_ticket' ) as $post_type ) {
 			$ids = get_posts(
 				array(
 					'post_type'   => $post_type,
@@ -79,6 +81,7 @@ function cobble_uninstall_site() {
 	wp_unschedule_hook( 'cobble_ical_sync_room' );
 	delete_transient( 'cobble_gfonts_index' ); // The cached Google Fonts list.
 	delete_option( 'cobble_log' ); // Event log: temporary diagnostics.
+	delete_option( 'cobble_docs_store' ); // The saved copy of the guides read from the documentation site.
 	wp_clear_scheduled_hook( 'cobble_prune_messages' );
 	// Waiting webhook deliveries hold guest details in a transient. Delete them by id: with a persistent object cache
 	// they live only in the cache, where the prefix query below cannot reach them. Also unschedules the cron events.

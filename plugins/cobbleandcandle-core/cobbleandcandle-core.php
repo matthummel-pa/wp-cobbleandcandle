@@ -64,6 +64,9 @@ require_once COBBLE_CORE_DIR . 'includes/colors.php';
 require_once COBBLE_CORE_DIR . 'includes/checklist.php';
 require_once COBBLE_CORE_DIR . 'includes/announcement.php';
 require_once COBBLE_CORE_DIR . 'includes/backup.php';
+require_once COBBLE_CORE_DIR . 'includes/support-docs.php';
+require_once COBBLE_CORE_DIR . 'includes/support.php';
+require_once COBBLE_CORE_DIR . 'includes/tickets.php';
 
 register_activation_hook(
 	__FILE__,

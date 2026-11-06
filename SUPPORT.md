@@ -30,7 +30,7 @@ The same guides are public at [wp-cobbleandcandle-docs](https://github.com/matth
 
 ## Report a bug
 
-Email **hello@matthummel.com** and include:
+The quickest way is **Settings → Theme Settings → Create a ticket** inside WordPress: it fills in your site details for you and emails the ticket with a reference number. Or email **hello@matthummel.com** and include:
 
 - What you did, what you expected, what happened (screenshots help).
 - The **system report** from Tools → Cobble & Candle status (copy and paste it). It contains versions and settings, never passwords, emails or guest details.

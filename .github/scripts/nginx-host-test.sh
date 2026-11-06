@@ -58,7 +58,8 @@ case "$phase" in
       fail "Core is not active after the first wp-admin page"
     fi
     [[ "$final" == *"page=cobble-setup"* ]] && pass "...and it landed in the setup wizard" || fail "did not land in the setup wizard"
-    grep -q 'cobble-steps' "$work/auto.html" && pass "the wizard's step list is on the page" || fail "the wizard did not render"
+    # The step list sits in the left menu of Theme Settings (class cobble-nav-steps since the sidebar layout).
+    grep -q 'class="cobble-nav-steps"' "$work/auto.html" && pass "the wizard's step list is on the page" || fail "the wizard did not render"
     wp --path="$WP_PATH" option get cobbleandcandle_autoinstall_core >/dev/null 2>&1 && fail "the install is still queued, so it would run again" || pass "the queued install was used up (it will not run again)"
     ;;
 
