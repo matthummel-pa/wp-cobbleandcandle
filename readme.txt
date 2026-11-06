@@ -3,7 +3,7 @@ Contributors: matthummel
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,6 +43,9 @@ Yes. Each location can use the built-in request form, an OpenTable or Resy widge
 Yes. Translation templates are in resources/lang/ (theme) and the plugin's languages/ folder. A wpml-config.xml is included for WPML and Polylang.
 
 == Changelog ==
+
+= 1.4.1 =
+* The "Theme demo" bar above the header (style switchers and "Get this theme") is no longer part of the theme you buy, so it can never show on your live site, even if you imported the demo content. The demo content itself is unchanged.
 
 = 1.4.0 =
 * New layout for Theme Settings: a menu down the left with your setup progress, the setup steps and Support.

@@ -4,6 +4,10 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+## [1.4.1] — 2026-11-06
+
+The store zip no longer shows the theme demo bar, even on sites that imported the demo content.
+
 ### Changed
 
 - **The store zip no longer has the demo bar.** The slim "Theme demo" bar above the header (the style and business-type switchers and "Get this theme") is now left out of `cobbleandcandle.zip`, the version Freemius and buyers get, as the demo strip under it already was. Before, importing the demo content turned the bar on, so a customer's live site could show an advert for the theme. Now the Site Header only renders it when the theme has it, so the block's "Show demo switchers" setting does nothing in the store zip (the editor no longer offers it) and the menu drawer has no switchers either. The demo zip for the theme shop demo site keeps the bar and the strip. The owner guide no longer describes the switchers. CI checks that the bar, the strip and the drawer switchers appear in the demo zip only.
