@@ -4,6 +4,13 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+### Fixed
+
+- **One page header per page.** The setup wizard added a Page Header block to the Contact and Private dining pages on top of the one the page template already shows, so each page had two H1 headings and two Breadcrumb landmarks. The wizard no longer adds it, and a second header found in a page's content is skipped on pages made earlier.
+- The Rooms page now uses H2 headings for the room cards, directly under the page H1 (no skipped heading level).
+- The "Change location" button scrolls to the top without animation for visitors who ask for reduced motion.
+- Checkboxes are 24 by 24 px and the location names in the footer are at least 24 px tall (WCAG 2.2 target size, minimum).
+
 ## [1.4.3] — 2026-11-06
 
 The Support tab and ticket form after a WordPress code review: tickets follow the site's privacy tools, guides are saved one option each, the ticket form works better with a screen reader and a keyboard, and the browser tab title names the open tab and guide. All of it is in the Core plugin, so existing sites are asked to update it (one click, from the copy bundled in the theme).

@@ -1,4 +1,5 @@
-{{-- Page Hero (.phero): breadcrumbs, eyebrow, H1 and lede over a photo or placeholder art (HANDOFF §4). --}}
+{{-- Page Hero (.phero): breadcrumbs, eyebrow, H1 and lede over a photo or placeholder art (HANDOFF §4). Once per page: a second one would repeat the H1 and the breadcrumb landmark. --}}
+@if (\App\claim_page_hero())
 @php
   $hero = \App\page_hero($attributes);
   $crumbs = $attributes['showCrumbs'] ? \App\crumbs() : [];
@@ -30,3 +31,4 @@
     </div>
   </section>
 </div>
+@endif

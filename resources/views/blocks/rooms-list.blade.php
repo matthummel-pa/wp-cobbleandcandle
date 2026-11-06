@@ -14,7 +14,7 @@
         @if ($rooms)
           <div class="grid-3 room-grid">
             @foreach ($rooms as $room)
-              <x-room-card :room="$room" />
+              <x-room-card :room="$room" :heading="$attributes['title'] !== '' ? 'h3' : 'h2'" />
             @endforeach
           </div>
         @else

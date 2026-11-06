@@ -75,6 +75,21 @@ function hero_eyebrow(): string
 }
 
 /**
+ * True the first time it is called on a request. The page header (H1 and breadcrumb) may appear once: the page
+ * templates render one, so a copy saved inside a page's own content (older wizard pages) is skipped, not repeated.
+ */
+function claim_page_hero(): bool
+{
+    static $claimed = false;
+    if ($claimed) {
+        return false;
+    }
+    $claimed = true;
+
+    return true;
+}
+
+/**
  * Page-hero text and image: block attributes win, then the post (title, excerpt, featured image),
  * then the archive (title, description).
  *
