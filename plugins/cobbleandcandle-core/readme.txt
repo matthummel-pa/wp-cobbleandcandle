@@ -3,7 +3,7 @@ Contributors: matthummel
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.3.2
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,6 +27,11 @@ Settings → Theme Settings → Support shows guides from the public documentati
 Settings → Theme Settings → Create a ticket sends the ticket by email through your site's mailer to the support address, only when an administrator presses Send ticket. It contains what is typed into the form, the site address, the theme and plugin versions, and (if ticked) the system report.
 
 == Changelog ==
+
+= 1.4.0 =
+* New Theme Settings layout: a left menu with setup progress, the steps and Support (two toggles, closed on load).
+* Support tab with the guides from the public documentation site, switched in place without a page reload; the list follows the repository. Turn it off with the cobble_support_remote_docs filter or COBBLE_DISABLE_REMOTE_DOCS (see External services).
+* Create a ticket: a support form that saves the ticket and emails it to the support address with the sender as Reply-To; failed emails can be sent again. Administrators only, rate limited. Removed on uninstall when Remove data on uninstall is on.
 
 = 1.3.2 =
 * No changes to the plugin. The version moves with the theme.
