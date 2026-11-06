@@ -4,6 +4,10 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+## [1.4.3] — 2026-11-06
+
+The Support tab and ticket form after a WordPress code review: tickets follow the site's privacy tools, guides are saved one option each, the ticket form works better with a screen reader and a keyboard, and the browser tab title names the open tab and guide. All of it is in the Core plugin, so existing sites are asked to update it (one click, from the copy bundled in the theme).
+
 ### Added
 
 - **Tickets follow the site's privacy tools.** Support tickets (a name, an email address and a message) are now deleted automatically on the same schedule as guest messages, can be exported and erased from Tools → Export Personal Data and Erase Personal Data, and are covered by the suggested privacy-policy text, which also says the Support tab asks GitHub for guides (GitHub sees the server's IP address). The retention setting on the Brand tab now reads "Keep guest messages and support tickets for (months)".
@@ -11,6 +15,7 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ### Changed
 
+- The theme now expects Cobble & Candle Core 1.4.3 or later (`CORE_MIN_VERSION`). Freemius updates only the theme, so sites running an older Core plugin see the "Cobble & Candle Core needs updating" notice with a button that installs the bundled copy.
 - **Guides are saved one option each**, with the guide list in a small option of its own, instead of one large option holding every guide. Reading the list on any Theme Settings tab no longer loads guide text, fetching one guide rewrites only that one, and a guide that drops out of the list loses its saved copy. The old combined option is removed.
 - The ten-minute back-off after a failed request now applies to the guides only. The optional file-list request uses GitHub's API, which has a low anonymous limit, and its failure used to block opening any guide that had no saved copy.
 - Words such as "(opens in a new tab)", "Done:" and "To do:" are filled in when a guide is shown, in the language of whoever is looking, instead of being saved in the language of whoever fetched it.

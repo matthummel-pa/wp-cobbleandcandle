@@ -3,7 +3,7 @@ Contributors: matthummel
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.4.2
+Stable tag: 1.4.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,6 +43,12 @@ Yes. Each location can use the built-in request form, an OpenTable or Resy widge
 Yes. Translation templates are in resources/lang/ (theme) and the plugin's languages/ folder. A wpml-config.xml is included for WPML and Polylang.
 
 == Changelog ==
+
+= 1.4.3 =
+* Support tickets follow your site's privacy tools: they are deleted on the same schedule as guest messages, and can be exported and erased from Tools.
+* The ticket form is easier to use with a screen reader or a keyboard: errors take focus and link to their fields, and the row actions are easier to tap.
+* The browser tab title names the open tab and guide. Guides load more lightly and show in each administrator's own language.
+* These changes are in Cobble & Candle Core: update it when WordPress asks (one click, from the copy inside the theme).
 
 = 1.4.2 =
 * Support tickets keep exactly what you type: a pasted Windows path or an error message with <angle brackets> is no longer cut short.
