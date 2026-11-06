@@ -398,7 +398,7 @@ function cobble_ticket_submit() {
 		array(
 			'post_type'    => 'cobble_ticket',
 			'post_status'  => 'private',
-			'post_title'   => wp_slash( $data['subject'] ), // wp_insert_post() expects slashed data and removes the slashes.
+			'post_title'   => wp_slash( wp_strip_all_tags( $data['subject'] ) ), // A tidy label with no markup; the exact subject is in meta. wp_insert_post() expects slashed data.
 			'post_content' => '', // The message is kept in post meta below: WordPress can rewrite post content (kses) for some users.
 			'post_author'  => $user_id,
 		),
