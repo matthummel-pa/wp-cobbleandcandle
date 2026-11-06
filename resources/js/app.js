@@ -142,7 +142,7 @@ Alpine.data('locationSwitcher', () => ({
   /* "Change location" buttons elsewhere dispatch cobble-open-locations; only a visible switcher answers. */
   openFromPage() {
     if (!this.$el.offsetParent) return
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
     this.show()
   },
   choose(index) {

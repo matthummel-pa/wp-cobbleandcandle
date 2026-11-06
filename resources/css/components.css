@@ -349,7 +349,7 @@ input::placeholder,textarea::placeholder{color:var(--color-muted);opacity:1}
 .form-ok[hidden],.form-error[hidden]{display:none}
 .form-error{color:var(--color-text)}
 .check{display:flex;align-items:center;gap:12px;min-height:44px;margin:4px 0 16px;font-size:var(--text-sm)}
-.check input{width:20px;height:20px;accent-color:var(--color-accent);flex:none}
+.check input{width:24px;height:24px;accent-color:var(--color-accent);flex:none}
 .fchips{display:flex;flex-wrap:wrap;gap:8px}
 .fchip{position:relative}
 .fchip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
@@ -598,6 +598,7 @@ input::placeholder,textarea::placeholder{color:var(--color-muted);opacity:1}
 .f-loc h3{font-size:var(--text-lg);margin-bottom:8px}
 .f-loc p{margin:12px 0;font-size:var(--text-sm)}
 .f-loc a{text-decoration:none}
+.f-loc h3 a{display:inline-block;min-height:24px;line-height:1.4}
 .f-loc a:hover{text-decoration:underline}
 .f-bottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px 24px;padding-top:20px;border-top:1px solid var(--color-line);font-size:var(--text-sm);color:var(--color-muted)}
 .f-bottom p{margin:0}

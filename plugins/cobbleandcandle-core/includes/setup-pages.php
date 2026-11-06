@@ -89,10 +89,10 @@ function cobble_setup_page_state( $slug ) {
  */
 function cobble_setup_page_extras() {
 	return array(
-		'menu'         => array( 'page-hero', 'chef-picks', 'hours-strip', 'events-list' ),
-		'reservations' => array( 'page-hero', 'hours-strip', 'houses', 'events-list' ),
-		'gallery'      => array( 'page-hero', 'gallery-mosaic', 'houses', 'hours-strip' ),
-		'story'        => array( 'page-hero', 'hours-strip', 'chef-picks' ),
+		'menu'         => array( 'chef-picks', 'hours-strip', 'events-list' ),
+		'reservations' => array( 'hours-strip', 'houses', 'events-list' ),
+		'gallery'      => array( 'gallery-mosaic', 'houses', 'hours-strip' ),
+		'story'        => array( 'hours-strip', 'chef-picks' ),
 		'contact'      => array( 'hours-strip', 'houses', 'reservations' ),
 		'private'      => array( 'houses', 'hours-strip', 'events-list' ),
 		'tavern'       => array( 'gallery-grid', 'events-list' ),
@@ -147,9 +147,9 @@ function cobble_setup_page_sections( $key ) {
 
 	$base = array();
 	if ( 'contact' === $key ) {
-		$base = array( 'page-hero', 'contact' );
+		$base = array( 'contact' );
 	} elseif ( 'private' === $key ) {
-		$base = array( 'page-hero', 'private-dining' );
+		$base = array( 'private-dining' );
 	}
 	$extra = $base ? array_merge( $base, cobble_setup_page_extras()[ $key ] ?? array() ) : ( cobble_setup_page_extras()[ $key ] ?? array() );
 	foreach ( $extra as $slug ) {
