@@ -274,3 +274,165 @@
 	min-height: 28px;
 	padding-block: 3px;
 }
+
+/* Theme Settings layout: a menu down the left (progress, the setup steps, help) and the open tab on the right. On the
+   Support tab the guides are listed under Support and the chosen one fills the right-hand side. Below 960px (where
+   WordPress folds its own menu) the menu sits above the content as wrapping buttons. */
+.cobble-admin-page .cobble-shell { display: grid; grid-template-columns: 252px minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 18px; }
+.cobble-admin-page .cobble-main { min-width: 0; }
+.cobble-admin-page .cobble-main > .cobble-card { margin-top: 0; }
+.cobble-nav {
+	position: sticky;
+	top: 48px;
+	max-height: calc(100vh - 64px);
+	overflow-y: auto;
+	padding: 14px 12px 16px;
+	background: #fff;
+	border: 1px solid var(--cobble-line);
+	border-radius: 12px;
+}
+.cobble-nav ol, .cobble-nav ul { margin: 0; padding: 0; list-style: none; }
+.cobble-nav-progress { padding: 0 6px 12px; margin-bottom: 4px; border-bottom: 1px solid var(--cobble-line); }
+.cobble-nav-progress-text { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: #50575e; }
+.cobble-meter { display: block; width: 100%; height: 8px; border: 0; border-radius: 99px; background: var(--cobble-line); overflow: hidden; -webkit-appearance: none; appearance: none; }
+.cobble-meter::-webkit-progress-bar { background: var(--cobble-line); }
+.cobble-meter::-webkit-progress-value { background: var(--cobble-gold-dark); border-radius: 99px; }
+.cobble-meter::-moz-progress-bar { background: var(--cobble-gold-dark); border-radius: 99px; }
+.cobble-nav-group { margin-top: 8px; border-top: 1px solid var(--cobble-line); padding-top: 6px; }
+.cobble-nav-group > summary {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 40px;
+	padding: 6px 8px;
+	border-radius: 8px;
+	cursor: pointer;
+	font-size: 13px;
+	font-weight: 600;
+	list-style: none;
+}
+.cobble-nav-group > summary::-webkit-details-marker { display: none; }
+.cobble-nav-group > summary::after {
+	content: "";
+	flex: none;
+	width: 7px;
+	height: 7px;
+	margin: 0 4px 3px 2px;
+	border-right: 2px solid #50575e;
+	border-bottom: 2px solid #50575e;
+	transform: rotate(45deg);
+	transition: transform .15s;
+}
+.cobble-nav-group[open] > summary::after { transform: rotate(-135deg); margin-bottom: -2px; }
+.cobble-nav-group > summary:hover { background: var(--cobble-paper); }
+.cobble-nav-group > summary:focus-visible { outline: 2px solid var(--cobble-gold-dark); outline-offset: 1px; }
+.cobble-nav-group-title { flex: none; }
+.cobble-nav-here { flex: 1 1 auto; min-width: 0; margin-left: auto; text-align: right; font-size: 12px; font-weight: 400; color: #50575e; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cobble-nav-group[open] .cobble-nav-here { visibility: hidden; }
+.cobble-nav-sub { margin: 10px 8px 4px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #50575e; }
+.cobble-nav-steps a, .cobble-nav-support {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 36px;
+	padding: 6px 8px;
+	border-radius: 8px;
+	color: #1d2327;
+	font-size: 13px;
+	text-decoration: none;
+}
+.cobble-nav a:hover { background: var(--cobble-paper); }
+.cobble-nav a:focus-visible { outline: 2px solid var(--cobble-gold-dark); outline-offset: 1px; }
+.cobble-nav a[aria-current] { background: var(--cobble-ink); color: var(--cobble-cream); }
+.cobble-nav-num {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 22px;
+	height: 22px;
+	border: 1px solid var(--cobble-line);
+	border-radius: 50%;
+	background: #fff;
+	color: #50575e;
+	font-size: 11px;
+	font-weight: 600;
+}
+.cobble-nav li.is-done > a .cobble-nav-num { background: var(--cobble-gold-dark); border-color: var(--cobble-gold-dark); color: #fff; }
+.cobble-nav a[aria-current] .cobble-nav-num { background: var(--cobble-cream); border-color: var(--cobble-cream); color: var(--cobble-ink); }
+.cobble-nav-topics { margin: 0 0 4px; }
+.cobble-nav-topics a { display: block; min-height: 24px; padding: 6px 8px; border-radius: 8px; color: #1d2327; font-size: 13px; line-height: 1.4; text-decoration: none; }
+.cobble-nav-note { margin: 4px 8px 0; font-size: 12px; color: #50575e; }
+
+/* Support content (the right-hand side). */
+.cobble-support { max-width: 800px; scroll-margin-top: 48px; }
+.cobble-support-title { margin-top: 0; }
+.cobble-support-title:focus-visible { outline: 2px solid var(--cobble-gold-dark); outline-offset: 4px; border-radius: 2px; }
+.cobble-support.is-loading .cobble-support-content { opacity: .45; }
+.cobble-support-content { transition: opacity .15s; }
+.cobble-docs-lede { margin: -2px 0 18px; font-size: 15px; color: #50575e; }
+.cobble-support-content h3, .cobble-docs-body h4, .cobble-docs-body h5 { scroll-margin-top: 48px; }
+.cobble-support-content h3 { margin: 26px 0 8px; font-size: 17px; }
+.cobble-docs-body > h3:first-child { margin-top: 4px; }
+.cobble-docs-body h4 { margin: 20px 0 6px; font-size: 15px; }
+.cobble-docs-list { margin: 0 0 16px 20px; }
+ul.cobble-docs-list { list-style: disc; }
+ol.cobble-docs-list { list-style: decimal; }
+.cobble-docs-list li { margin: 0 0 6px; }
+.cobble-docs-list .cobble-docs-list { margin: 6px 0 6px 18px; }
+.cobble-docs-list li.cobble-docs-task { list-style: none; margin-left: -18px; }
+.cobble-docs-box { margin-right: 6px; }
+.cobble-docs-table { position: relative; margin: 12px 0 20px; overflow-x: auto; } /* position: so the hidden screen-reader text inside the table is clipped by the scroller, not the page */
+.cobble-docs-table table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; }
+.cobble-docs-table th, .cobble-docs-table td { padding: 8px 10px; border: 1px solid var(--cobble-line); text-align: left; vertical-align: top; }
+.cobble-docs-table th { background: var(--cobble-paper); font-weight: 600; white-space: nowrap; }
+.cobble-docs-body code, .cobble-support-content p code, .cobble-docs-list code { padding: 1px 5px; border-radius: 4px; background: var(--cobble-paper); border: 1px solid var(--cobble-line); font-size: 12.5px; }
+.cobble-docs-code { margin: 12px 0 18px; padding: 12px 14px; border-radius: 8px; background: var(--cobble-ink-2); color: var(--cobble-cream); overflow-x: auto; font-size: 12.5px; line-height: 1.55; }
+.cobble-docs-code code { padding: 0; border: 0; background: none; color: inherit; }
+.cobble-docs-body blockquote { margin: 14px 0; padding: 4px 14px; border-left: 3px solid var(--cobble-gold); background: var(--cobble-paper); }
+.cobble-docs-body hr { margin: 22px 0; border: 0; border-top: 1px solid var(--cobble-line); }
+.cobble-docs-foot { margin-top: 28px; padding-top: 12px; border-top: 1px solid var(--cobble-line); font-size: 12px; color: #50575e; }
+.cobble-docs-body a:focus-visible, .cobble-docs-foot a:focus-visible { outline: 2px solid var(--cobble-gold-dark); outline-offset: 2px; border-radius: 2px; }
+
+/* Create a ticket: a link under the menu toggles, the form, and the list of what was sent. */
+.cobble-nav-cta { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--cobble-line); }
+.cobble-nav-ticket {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 40px;
+	padding: 6px 10px;
+	border-radius: 8px;
+	background: var(--cobble-paper);
+	border: 1px solid var(--cobble-gold);
+	color: #1d2327;
+	font-size: 13px;
+	font-weight: 600;
+	text-decoration: none;
+}
+.cobble-nav-ticket:hover { background: #fff; }
+.cobble-nav-ticket:focus-visible { outline: 2px solid var(--cobble-gold-dark); outline-offset: 1px; }
+.cobble-nav .cobble-nav-ticket[aria-current] { background: var(--cobble-ink); border-color: var(--cobble-ink); color: var(--cobble-cream); }
+.cobble-ticket { max-width: 800px; scroll-margin-top: 48px; }
+.cobble-req { color: #b32d2e; }
+.cobble-check { display: block; margin: 0 0 8px; max-width: 640px; }
+.cobble-ticket-form textarea, .cobble-ticket-form select { max-width: 100%; }
+.cobble-ticket-actions { white-space: nowrap; }
+.cobble-pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.6; border: 1px solid var(--cobble-line); background: var(--cobble-paper); color: #1d2327; }
+.cobble-pill.is-ok { background: #edfaef; border-color: #68b66e; color: #0a4b14; }
+.cobble-pill.is-bad, .cobble-pill.is-urgent { background: #fcf0f1; border-color: #d63638; color: #8a1f21; }
+.cobble-pill.is-high { background: #fcf9e8; border-color: #dba617; color: #614a00; }
+
+@media (max-width: 960px) {
+	.cobble-admin-page .cobble-shell { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+	.cobble-nav { position: static; max-height: none; overflow: visible; }
+	.cobble-nav-steps, .cobble-nav-topics { display: flex; flex-wrap: wrap; gap: 6px; }
+	.cobble-nav-steps a { border: 1px solid var(--cobble-line); border-radius: 999px; padding: 4px 12px 4px 6px; }
+	.cobble-nav-topics { margin: 0; padding: 0; }
+	.cobble-nav-topics a { border: 1px solid var(--cobble-line); border-radius: 999px; padding: 5px 12px; }
+	.cobble-nav-support { border: 1px solid var(--cobble-line); border-radius: 999px; padding: 4px 12px; }
+	.cobble-nav-cta { margin-top: 10px; padding-top: 10px; }
+	.cobble-nav-help { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.cobble-support-content, .cobble-nav-group > summary::after { transition: none; }
+}

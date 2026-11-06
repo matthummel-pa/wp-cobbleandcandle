@@ -20,6 +20,12 @@ Locations, opening hours, menus, events, reservations and restaurant structured 
 * Optional Eventbrite connection: your upcoming events arrive as drafts, with the Eventbrite page as the booking link.
 * Colour pickers for each style, with a readability check, Google Fonts served from your own site, an announcement bar, a setup checklist, and back up, move or reset for your settings.
 
+== External services ==
+
+Settings → Theme Settings → Support shows guides from the public documentation site. When an administrator opens that tab, the plugin asks GitHub for the list of guides and for each guide that is opened (https://raw.githubusercontent.com/matthummel-pa/wp-cobbleandcandle-docs/ and https://api.github.com/repos/matthummel-pa/wp-cobbleandcandle-docs/). Only a plain request for a public file is made: no site address, user or content is sent, although GitHub sees the server's IP address as with any request. Guides are kept for six hours. GitHub's terms and privacy statement apply: https://docs.github.com/site-policy. To turn this off, add `add_filter( 'cobble_support_remote_docs', '__return_false' );` or define `COBBLE_DISABLE_REMOTE_DOCS` as true; the built-in overview still works.
+
+Settings → Theme Settings → Create a ticket sends the ticket by email through your site's mailer to the support address, only when an administrator presses Send ticket. It contains what is typed into the form, the site address, the theme and plugin versions, and (if ticked) the system report.
+
 == Changelog ==
 
 = 1.3.2 =

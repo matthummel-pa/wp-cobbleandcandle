@@ -487,6 +487,81 @@ function cobble_setup_form_close( $step, $label = '' ) {
 }
 
 /**
+ * The menu down the left of Theme Settings: how far along setup is, the steps, and help. On the Support tab the guides
+ * from the documentation site are listed under Support.
+ *
+ * @param array<string, string> $steps Steps (key => label).
+ * @param array<string, mixed>  $state Wizard state.
+ * @param string                $step  Open tab ('support' or a step key).
+ * @param string                $topic Open guide on the Support tab ('' for the overview).
+ */
+function cobble_render_settings_nav( array $steps, array $state, $step, $topic ) {
+	$total = count( $steps );
+	$done  = count( array_intersect( array_keys( $steps ), $state['done'] ) );
+	$n     = 0;
+	?>
+	<nav class="cobble-nav" aria-label="<?php esc_attr_e( 'Theme settings', 'cobbleandcandle-core' ); ?>">
+		<div class="cobble-nav-progress">
+			<p class="cobble-nav-progress-text" id="cobble-nav-progress-text">
+				<?php
+				/* translators: 1: steps finished, 2: number of steps. */
+				echo esc_html( sprintf( __( '%1$d of %2$d steps done', 'cobbleandcandle-core' ), $done, $total ) );
+				?>
+			</p>
+			<progress class="cobble-meter" max="<?php echo esc_attr( (string) $total ); ?>" value="<?php echo esc_attr( (string) $done ); ?>" aria-labelledby="cobble-nav-progress-text"></progress>
+		</div>
+		<details class="cobble-nav-group" id="cobble-nav-setup">
+			<summary>
+				<span class="cobble-nav-group-title"><?php esc_html_e( 'Set up your site', 'cobbleandcandle-core' ); ?></span>
+				<?php if ( isset( $steps[ $step ] ) ) : ?>
+					<span class="cobble-nav-here"><span class="screen-reader-text"><?php esc_html_e( 'Open now:', 'cobbleandcandle-core' ); ?> </span><?php echo esc_html( $steps[ $step ] ); ?></span>
+				<?php endif; ?>
+			</summary>
+			<ol class="cobble-nav-steps">
+				<?php foreach ( $steps as $key => $label ) : ?>
+					<?php
+					++$n;
+					$is_done = in_array( $key, $state['done'], true );
+					?>
+					<li class="<?php echo esc_attr( trim( ( $is_done ? 'is-done ' : '' ) . ( $key === $step ? 'is-current' : '' ) ) ); ?>">
+						<a href="<?php echo esc_url( cobble_setup_url( $key ) ); ?>"<?php echo $key === $step ? ' aria-current="step"' : ''; ?>>
+							<span class="cobble-nav-num" aria-hidden="true"><?php echo $is_done ? '&#10003;' : esc_html( (string) $n ); ?></span>
+							<span class="cobble-nav-label"><?php echo esc_html( $label ); ?></span>
+							<?php if ( $is_done ) : ?>
+								<span class="screen-reader-text"><?php esc_html_e( '(done)', 'cobbleandcandle-core' ); ?></span>
+							<?php endif; ?>
+						</a>
+					</li>
+				<?php endforeach; ?>
+			</ol>
+		</details>
+		<details class="cobble-nav-group" id="cobble-nav-help">
+			<summary>
+				<span class="cobble-nav-group-title"><?php esc_html_e( 'Support', 'cobbleandcandle-core' ); ?></span>
+				<?php if ( 'support' === $step ) : ?>
+					<span class="cobble-nav-here" data-cobble-here><span class="screen-reader-text"><?php esc_html_e( 'Open now:', 'cobbleandcandle-core' ); ?> </span><?php echo esc_html( cobble_support_topic_label( $topic ) ); ?></span>
+				<?php endif; ?>
+			</summary>
+			<ul class="cobble-nav-help">
+				<li>
+					<a class="cobble-nav-support" href="<?php echo esc_url( cobble_support_topic_url() ); ?>" data-cobble-topic=""<?php echo ( 'support' === $step && '' === $topic ) ? ' aria-current="page"' : ''; ?>>
+						<span class="cobble-nav-label"><?php esc_html_e( 'Overview and contact', 'cobbleandcandle-core' ); ?></span>
+					</a>
+				</li>
+			</ul>
+			<?php cobble_render_support_topics( $topic, 'support' === $step ); ?>
+		</details>
+		<p class="cobble-nav-cta">
+			<a class="cobble-nav-ticket" href="<?php echo esc_url( cobble_setup_url( 'ticket' ) ); ?>"<?php echo 'ticket' === $step ? ' aria-current="page"' : ''; ?>>
+				<span class="cobble-nav-num" aria-hidden="true">+</span>
+				<span class="cobble-nav-label"><?php esc_html_e( 'Create a ticket', 'cobbleandcandle-core' ); ?></span>
+			</a>
+		</p>
+	</nav>
+	<?php
+}
+
+/**
  * The wizard screen.
  */
 function cobble_render_setup_page() {
@@ -500,18 +575,15 @@ function cobble_render_setup_page() {
 	$notice = isset( $_GET['notice'] ) ? sanitize_key( wp_unslash( $_GET['notice'] ) ) : '';
 	// phpcs:enable
 	$step  = array( 'place' => 'brand', 'settings' => 'brand' )[ $step ] ?? $step; // Links to the old Your place and More settings tabs.
-	$step  = array_key_exists( $step, $steps ) ? $step : 'brand';
+	// Support is a reference tab beside the steps, not a step: it saves nothing and never counts toward progress.
+	$step  = ( in_array( $step, array( 'support', 'ticket' ), true ) || array_key_exists( $step, $steps ) ) ? $step : 'brand';
+	$topic = 'support' === $step ? cobble_support_current_topic() : '';
 	?>
 	<div class="wrap cobble-admin">
 		<?php cobble_admin_header( __( 'Theme Settings', 'cobbleandcandle-core' ), __( 'Set up your site step by step. Every step can be changed again later. Nothing you already have is deleted or overwritten.', 'cobbleandcandle-core' ), cobble_setup_url(), false ); ?>
-		<ol class="cobble-steps" aria-label="<?php esc_attr_e( 'Setup steps', 'cobbleandcandle-core' ); ?>">
-			<?php foreach ( $steps as $key => $label ) : ?>
-				<li class="<?php echo in_array( $key, $state['done'], true ) ? 'is-done' : ''; ?>"<?php echo $key === $step ? ' aria-current="step"' : ''; ?>>
-					<a href="<?php echo esc_url( cobble_setup_url( $key ) ); ?>"><?php echo esc_html( $label ); ?></a>
-				</li>
-			<?php endforeach; ?>
-		</ol>
-
+		<div class="cobble-shell">
+		<?php cobble_render_settings_nav( $steps, $state, $step, $topic ); ?>
+		<div class="cobble-main">
 		<?php cobble_render_setup_summary(); ?>
 		<?php
 		$problems = get_transient( 'cobble_setup_errors_' . get_current_user_id() );
@@ -533,6 +605,10 @@ function cobble_render_setup_page() {
 			<div class="notice notice-error inline"><p><?php esc_html_e( 'The demo content could not be loaded. Reinstall Cobble & Candle Core and try again.', 'cobbleandcandle-core' ); ?></p></div>
 		<?php elseif ( 'location' === $notice ) : ?>
 			<div class="notice notice-success inline"><p><?php esc_html_e( 'Your location is saved. Add its opening hours under Locations.', 'cobbleandcandle-core' ); ?></p></div>
+		<?php elseif ( 'docs-refreshed' === $notice ) : ?>
+			<div class="notice notice-success inline"><p><?php esc_html_e( 'The guides are up to date with the documentation site.', 'cobbleandcandle-core' ); ?></p></div>
+		<?php elseif ( 'docs-failed' === $notice ) : ?>
+			<div class="notice notice-warning inline"><p><?php esc_html_e( 'The documentation site could not be reached, so the guides saved on your site are shown. Try again later.', 'cobbleandcandle-core' ); ?></p></div>
 		<?php endif; ?>
 
 		<section class="cobble-card">
@@ -641,16 +717,25 @@ function cobble_render_setup_page() {
 		<?php elseif ( 'connect' === $step ) : ?>
 			<?php cobble_render_connections_panel(); ?>
 
+		<?php elseif ( 'support' === $step ) : ?>
+			<?php cobble_render_support_tab( $topic ); ?>
+
+		<?php elseif ( 'ticket' === $step ) : ?>
+			<?php cobble_render_ticket_tab(); ?>
+
 		<?php else : ?>
 			<?php cobble_render_setup_checklist( $state ); ?>
 			<h3><?php esc_html_e( 'More to explore', 'cobbleandcandle-core' ); ?></h3>
 			<ul style="list-style:disc;margin-left:20px">
 				<li><a href="<?php echo esc_url( admin_url( 'site-editor.php' ) ); ?>"><?php esc_html_e( 'Fine-tune pages in the Site Editor', 'cobbleandcandle-core' ); ?></a></li>
 				<li><a href="<?php echo esc_url( admin_url( 'tools.php?page=cobble-status' ) ); ?>"><?php esc_html_e( 'Check your site’s health and send a test email', 'cobbleandcandle-core' ); ?></a></li>
+				<li><a href="<?php echo esc_url( cobble_setup_url( 'support' ) ); ?>"><?php esc_html_e( 'Install notes, setup help and how to reach support', 'cobbleandcandle-core' ); ?></a></li>
 			</ul>
 			<p><a class="button button-primary" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'View your site', 'cobbleandcandle-core' ); ?></a></p>
 		<?php endif; ?>
 		</section>
+		</div>
+		</div>
 	</div>
 	<?php
 }
