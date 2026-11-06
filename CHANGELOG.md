@@ -4,8 +4,13 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+## [1.4.4] — 2026-11-06
+
+Accessibility fixes from an axe, keyboard and Lighthouse audit against WCAG 2.2 AA. The setup wizard change is in the Core plugin, so existing sites are asked to update it (one click, from the copy bundled in the theme).
+
 ### Fixed
 
+- The theme now expects Cobble & Candle Core 1.4.4 or later (`CORE_MIN_VERSION`), so sites on an older Core plugin see the update notice.
 - **One page header per page.** The setup wizard added a Page Header block to the Contact and Private dining pages on top of the one the page template already shows, so each page had two H1 headings and two Breadcrumb landmarks. The wizard no longer adds it, and a second header found in a page's content is skipped on pages made earlier.
 - The Rooms page now uses H2 headings for the room cards, directly under the page H1 (no skipped heading level).
 - The "Change location" button scrolls to the top without animation for visitors who ask for reduced motion.
