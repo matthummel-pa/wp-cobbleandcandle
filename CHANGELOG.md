@@ -4,6 +4,10 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+## [1.4.6] — 2026-11-06
+
+A reflow fix found by the 320px axe audit. Theme only; the Core plugin has no changes, so there is no update notice.
+
 ### Fixed
 
 - Full-width buttons wrap a long label instead of forcing the page to scroll sideways at 320px. "Call Chandler's Wharf to book" on an event page was 5px too wide (WCAG 1.4.10 Reflow).
