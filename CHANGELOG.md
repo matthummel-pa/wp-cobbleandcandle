@@ -4,6 +4,10 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+## [1.4.7] — 2026-11-07
+
+The footer is one row of at most four columns on desktop. Theme only; the Core plugin has no changes, so there is no update notice.
+
 ### Changed
 
 - **Footer layout: one row, at most four columns on desktop.** The footer menu used to drop onto its own row under the brand. It now sits in the first column (in two short columns) under the brand, about line and social icons, and up to three locations fill the other three columns. With more than three locations the footer shows the first three and an "All locations" link to the Locations page. Tablets show two columns and phones one. A long site name wraps instead of running into the next column.

@@ -3,7 +3,7 @@ Contributors: matthummel
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.4.6
+Stable tag: 1.4.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,6 +43,9 @@ Yes. Each location can use the built-in request form, an OpenTable or Resy widge
 Yes. Translation templates are in resources/lang/ (theme) and the plugin's languages/ folder. A wpml-config.xml is included for WPML and Polylang.
 
 == Changelog ==
+
+= 1.4.7 =
+* The footer is one row of up to four columns on desktop: the brand and footer menu in the first column, then up to three locations. With more than three locations, an "All locations" link goes to the Locations page. Tablets show two columns and phones one.
 
 = 1.4.6 =
 * Long button labels (such as "Call <location> to book" on an event page) wrap on narrow screens instead of making the page scroll sideways.
