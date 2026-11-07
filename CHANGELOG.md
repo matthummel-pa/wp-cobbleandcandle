@@ -4,6 +4,12 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+### Fixed
+
+- **Text contrast on page headers (Daylight style, and the whole Bed & breakfast page).** The paper-grain texture was drawn over the header's light fade and turned it grey, so the terracotta eyebrow and highlighted words measured about 2.5 to 2.8:1. The grain now sits under the fade, Daylight's phone-width fade is more opaque at the top, its desktop fade holds longer, and the accent colour used for text on headers is a slightly deeper terracotta (`#8F3D1C`) so it stays at 4.5:1 or better where the fade is thin.
+- Gallery captions sit on a darker fade, so white caption text measures at least 4.5:1 on bright photos (Ashlar Iron and Daylight were between 3.6 and 4.4:1).
+- Ember Arch: text-style links and buttons (such as "Add to calendar") use a lighter orange (`--color-accent-text`) so they read at 4.5:1 on raised panels. Filled buttons are unchanged.
+
 ## [1.4.4] — 2026-11-06
 
 Accessibility fixes from an axe, keyboard and Lighthouse audit against WCAG 2.2 AA. The setup wizard change is in the Core plugin, so existing sites are asked to update it (one click, from the copy bundled in the theme).
