@@ -21,6 +21,8 @@ All fields are registered post meta (REST-enabled, schema-sanitized) and drive t
 | --- | --- | --- |
 | `cobble_currency` | Settings → Theme Settings → Brand or `USD` | ISO currency for prices and schema |
 | `cobble_money` | — | Format a price string |
+| `cobble_payment_options( $options )` | the sixteen methods in Brand → Payments | Add, remove or rename a payment method (slug => label) |
+| `cobble_legal_page_slugs( $groups )` | privacy, terms, accessibility, cookies, cancellation, allergens | Page addresses the Legal menu step looks for (one page per group) |
 | `cobble_booking_slot_step` | `30` | Minutes between table slots |
 | `cobble_last_seating_offset` | `90` | Minutes before closing for the last table |
 | `cobble_form_rate_limit` | `5` (`3` for rooms) | Submissions per IP per 10 minutes, per form |

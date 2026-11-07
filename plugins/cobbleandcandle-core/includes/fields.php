@@ -172,6 +172,20 @@ function cobble_field_schema() {
 					),
 				),
 			),
+			array(
+				'title'  => __( 'Payments accepted', 'cobbleandcandle-core' ),
+				'fields' => array(
+					'cobble_payments'      => array(
+						'type'    => 'checkboxes',
+						'label'   => __( 'Taken at this location (leave all empty to use the list in Theme Settings → Brand)', 'cobbleandcandle-core' ),
+						'options' => cobble_payment_options(),
+					),
+					'cobble_payments_note' => array(
+						'type'  => 'text',
+						'label' => __( 'Payment note (optional)', 'cobbleandcandle-core' ),
+					),
+				),
+			),
 		),
 		'cobble_menu_item' => array(
 			array(

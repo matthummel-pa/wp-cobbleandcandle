@@ -33,7 +33,8 @@ Settings → Theme Settings has a menu down the left with two toggles, **Set up 
 
 - [ ] **Locations**: set opening hours and holiday hours for each house ([guide](locations-and-hours.md)).
 - [ ] **Menus**: import your menu from a spreadsheet: Food & drink → Import / export ([guide](menus.md)).
-- [ ] **Settings → Theme Settings → Brand**: upload your logo, add social profiles, check currency.
+- [ ] **Settings → Theme Settings → Brand**: upload your logo, add social profiles, check currency, tick the payment methods you take.
+- [ ] **Legal pages**: publish your privacy policy, terms and accessibility statement, then run **Pages & menus** again so the footer links them ([guide](branding-and-styles.md#footer-legal-links-and-payments)).
 - [ ] **Tools → Cobble & Candle status**: send a test email; fix anything marked *Problem*.
 - [ ] **Rooms** (if you have them): set prices and paste your Airbnb / Booking.com calendar links ([guide](rooms-and-stays.md)).
 - [ ] Replace demo photos with your own (Media → Add New, then set each dish, room or page photo).

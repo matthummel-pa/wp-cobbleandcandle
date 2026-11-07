@@ -584,6 +584,15 @@ input::placeholder,textarea::placeholder{color:var(--color-muted);opacity:1}
 .nf-locs li{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--color-line)}
 .nf-locs a{font-weight:700}
 
+/* ---------- payments accepted: plain-text chips, in the footer and on a location page ---------- */
+.pay{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.pay-l{font-weight:700;color:var(--color-text);margin:0}
+.pay-chips{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.pay-chips li{padding:2px 10px;border:1px solid var(--color-line);border-radius:var(--radius-chip);color:var(--color-text);font-size:var(--text-sm);white-space:nowrap}
+.pay-n{margin:0;color:var(--color-muted);font-size:var(--text-sm)}
+.ldetail .pay{margin-top:24px}
+.ldetail .pay-l{flex-basis:100%}
+
 /* ---------- footer ---------- */
 .ftr{--color-bg:var(--footer-bg);--color-text:var(--footer-text);--color-muted:var(--footer-muted);--color-accent:var(--footer-accent);--color-accent-contrast:var(--footer-accent-contrast);--color-surface:var(--footer-surface);--color-eyebrow:var(--footer-accent);--color-focus:var(--footer-text);background:var(--color-bg);color:var(--color-text);padding:clamp(56px,6vw,88px) 0 32px;border-top:1px solid var(--color-line)}
 .news{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;padding-bottom:48px;border-bottom:1px solid var(--color-line)}
@@ -612,7 +621,9 @@ input::placeholder,textarea::placeholder{color:var(--color-muted);opacity:1}
 .f-loc a:hover{text-decoration:underline}
 .f-bottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px 24px;padding-top:20px;border-top:1px solid var(--color-line);font-size:var(--text-sm);color:var(--color-muted)}
 .f-bottom p{margin:0}
-.f-bottom ul{display:flex;flex-wrap:wrap;gap:0 22px;list-style:none;padding:0}
+.f-legal ul{display:flex;flex-wrap:wrap;gap:0 22px;list-style:none;margin:0;padding:0}
+/* Payments take their own line under the copyright and legal links, so any number of methods or links reads the same. */
+.f-bottom .pay{flex-basis:100%}
 .f-bottom a{display:inline-flex;align-items:center;min-height:44px;color:inherit}
 
 /* ---------- illustration variant toggles (only theme-aware selectors in this file) ---------- */

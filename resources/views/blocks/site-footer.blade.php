@@ -1,8 +1,10 @@
-{{-- Site Footer block: one row, at most four columns on desktop. Column 1: brand, about line, social links, footer menu. Columns 2 to 4: the first three locations (more link to the Locations page). The legal row sits underneath. --}}
+{{-- Site Footer block: one row, at most four columns on desktop. Column 1: brand, about line, social links, footer menu. Columns 2 to 4: the first three locations (more link to the Locations page). The bottom bar has the copyright, the legal links (privacy, terms, accessibility statement...) and the payment methods the business takes. --}}
 @php
   $footerLocations = \App\locations();
   $shownLocations = array_slice($footerLocations, 0, 3);
   $moreLocations = count($footerLocations) > count($shownLocations);
+  $legalMenu = \App\legal_menu();
+  $payments = \App\payments();
   $about = $attributes['about'] ?: get_bloginfo('description');
   // Profiles from Settings → Theme Settings → Brand, with this block's own fields (sanitized) as a fallback.
   $profiles = function_exists('cobble_social_profiles') ? cobble_social_profiles() : [];
@@ -64,10 +66,11 @@
         @endforeach
       </div>
       <div class="f-bottom">
-        <p>&copy; {{ wp_date('Y') }} {{ \App\site_name() }}</p>
-        @if (has_nav_menu('legal_navigation'))
-          <nav aria-label="{{ __('Legal', 'cobbleandcandle') }}">{!! \App\menu('legal_navigation') !!}</nav>
+        <p class="f-copy">&copy; {{ wp_date('Y') }} {{ \App\site_name() }}</p>
+        @if ($legalMenu !== '')
+          <nav class="f-legal" aria-label="{{ __('Legal', 'cobbleandcandle') }}">{!! $legalMenu !!}</nav>
         @endif
+        @include('partials.payment-chips', ['methods' => $payments['methods'], 'note' => $payments['note'], 'label' => __('We accept', 'cobbleandcandle')])
       </div>
     </div>
   </div>

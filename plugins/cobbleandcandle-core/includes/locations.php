@@ -55,6 +55,8 @@ function cobble_location( $location ) {
 		$map = 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode( $address );
 	}
 
+	$payments = cobble_location_payments( $id );
+
 	return array(
 		'id'                => $id,
 		'slug'              => $post->post_name,
@@ -76,6 +78,8 @@ function cobble_location( $location ) {
 		'status'            => cobble_location_status( $id ),
 		'hours'             => cobble_hours_grouped( $id ),
 		'today'             => cobble_today_hours( $id ),
+		'payments'          => $payments['methods'],
+		'payments_note'     => $payments['note'],
 	);
 }
 
