@@ -3,7 +3,7 @@ Contributors: matthummel
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.4.4
+Stable tag: 1.4.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,6 +43,11 @@ Yes. Each location can use the built-in request form, an OpenTable or Resy widge
 Yes. Translation templates are in resources/lang/ (theme) and the plugin's languages/ folder. A wpml-config.xml is included for WPML and Polylang.
 
 == Changelog ==
+
+= 1.4.5 =
+* Page header text (the small label and the highlighted words) is easier to read in the Daylight style and on the Bed & breakfast page.
+* Gallery captions are easier to read on bright photos.
+* Ember Arch: text links such as "Add to calendar" use a lighter orange.
 
 = 1.4.4 =
 * Contact and Private dining pages made by the setup wizard no longer show two page headings and two breadcrumbs; older pages show one.
