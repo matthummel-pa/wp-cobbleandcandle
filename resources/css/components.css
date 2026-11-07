@@ -593,9 +593,17 @@ input::placeholder,textarea::placeholder{color:var(--color-muted);opacity:1}
 .news-f label{display:block;font-weight:700;font-size:var(--text-sm);margin-bottom:8px}
 .news-row{display:flex;gap:10px}
 .news-row input{flex:1}
-.f-grid{display:grid;grid-template-columns:1.25fr repeat(3,1fr);gap:40px;padding:48px 0}
-.f-brand .brand{margin-bottom:18px}
+.f-grid{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:40px;padding:48px 0;align-items:start}
+.f-brand .brand{margin-bottom:18px;max-width:100%;min-width:0}
+.f-brand .brand-n{white-space:normal;line-height:1.2;overflow-wrap:anywhere}
 .f-brand p{font-size:var(--text-sm);max-width:36ch}
+.f-nav{margin-top:28px}
+.f-nav ul{list-style:none;margin:0;padding:0;columns:2;column-gap:32px}
+.f-nav li{break-inside:avoid}
+.f-nav a{display:flex;align-items:center;min-height:44px;text-decoration:none}
+.f-nav a:hover,.f-more a:hover{text-decoration:underline}
+.f-more{margin:4px 0 0;font-size:var(--text-sm)}
+.f-more a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
 .social{display:flex;gap:8px;margin-top:16px}
 .f-loc h3{font-size:var(--text-lg);margin-bottom:8px}
 .f-loc p{margin:12px 0;font-size:var(--text-sm)}
@@ -676,6 +684,7 @@ input::placeholder,textarea::placeholder{color:var(--color-muted);opacity:1}
   .util-phone{display:none}
   .menu-teaser,.split--board{grid-template-columns:minmax(0,1fr) 340px}
   .f-grid{grid-template-columns:1fr 1fr}
+  .f-brand{grid-column:1/-1}
 }
 @media (max-width:1023px){
   .grid-3{grid-template-columns:1fr 1fr}
