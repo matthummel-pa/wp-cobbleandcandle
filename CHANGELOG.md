@@ -4,6 +4,10 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+### Changed
+
+- **Footer layout: one row, at most four columns on desktop.** The footer menu used to drop onto its own row under the brand. It now sits in the first column (in two short columns) under the brand, about line and social icons, and up to three locations fill the other three columns. With more than three locations the footer shows the first three and an "All locations" link to the Locations page. Tablets show two columns and phones one. A long site name wraps instead of running into the next column.
+
 ## [1.4.6] — 2026-11-06
 
 A reflow fix found by the 320px axe audit. Theme only; the Core plugin has no changes, so there is no update notice.

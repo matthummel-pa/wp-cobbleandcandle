@@ -1,5 +1,8 @@
-{{-- Site Footer block: brand, about line, social links, footer + legal menus (location columns arrive with the Locations CPT). --}}
+{{-- Site Footer block: one row, at most four columns on desktop. Column 1: brand, about line, social links, footer menu. Columns 2 to 4: the first three locations (more link to the Locations page). The legal row sits underneath. --}}
 @php
+  $footerLocations = \App\locations();
+  $shownLocations = array_slice($footerLocations, 0, 3);
+  $moreLocations = count($footerLocations) > count($shownLocations);
   $about = $attributes['about'] ?: get_bloginfo('description');
   // Profiles from Settings → Theme Settings → Brand, with this block's own fields (sanitized) as a fallback.
   $profiles = function_exists('cobble_social_profiles') ? cobble_social_profiles() : [];
@@ -36,11 +39,17 @@
           @if ($footerSocialLinks !== '')
             <div class="social">{!! $footerSocialLinks !!}</div>
           @endif
+          @if (has_nav_menu('footer_navigation'))
+            <nav class="f-nav" aria-label="{{ __('Footer', 'cobbleandcandle') }}">{!! \App\menu('footer_navigation') !!}</nav>
+          @endif
+          @if ($moreLocations)
+            <p class="f-more"><a href="{!! esc_url(\App\page_link('/locations/')) !!}">{{ __('All locations', 'cobbleandcandle') }}</a></p>
+          @endif
         </div>
-        @if (\App\locations())
+        @if ($shownLocations)
           <h2 class="sr">{{ __('Our locations', 'cobbleandcandle') }}</h2>
         @endif
-        @foreach (\App\locations() as $l)
+        @foreach ($shownLocations as $l)
           <div class="f-loc">
             <h3 class="h4"><a href="{!! esc_url($l['url']) !!}">{{ $l['name'] }}</a></h3>
             <x-status :status="$l['status']" :of="$l['slug']" size="sm" />
@@ -53,9 +62,6 @@
             <x-hours :rows="$l['hours']" />
           </div>
         @endforeach
-        @if (has_nav_menu('footer_navigation'))
-          <nav class="f-nav" aria-label="{{ __('Footer', 'cobbleandcandle') }}">{!! \App\menu('footer_navigation') !!}</nav>
-        @endif
       </div>
       <div class="f-bottom">
         <p>&copy; {{ wp_date('Y') }} {{ \App\site_name() }}</p>
