@@ -55,6 +55,8 @@
 
 /* non-utility tokens (spacing rhythm, illustration palette, component knobs) */
 :root, [data-theme="lampwright"] {
+  /* accent used as TEXT (links, text buttons); a style overrides it when its accent is too dark or bright to read on every surface */
+  --color-accent-text: var(--color-accent);
   --space-1: .25rem;
   --space-2: .5rem;
   --space-3: .75rem;
@@ -123,6 +125,7 @@
 }
 
 [data-theme="ember-arch"] {
+  --color-accent-text: #F08A4B;
   --color-bg: #1F1410;
   --color-surface: #2C1D16;
   --color-surface-2: #38261D;
@@ -282,7 +285,7 @@
   --color-brand-alt: #4E6644;
   --color-hero: #F6EFE3;
   --color-hero-text: #2B2622;
-  --color-hero-accent: #B14E25;
+  --color-hero-accent: #8F3D1C;
   --color-focus: #B14E25;
   --color-success: #3F7A4A;
   --color-warn: #A8701A;
@@ -335,8 +338,8 @@
   --board-radius: 14px;
   --texture: radial-gradient(circle at 1px 1px, rgb(43 38 34 / .05) 1px, transparent 0) 0 0 / 22px 22px;
   --card-border: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);
-  --hero-scrim: linear-gradient(90deg, rgb(251 247 240 / .96) 0%, rgb(251 247 240 / .86) 36%, rgb(251 247 240 / .2) 64%, rgb(251 247 240 / 0) 100%);
-  --hero-scrim-m: linear-gradient(180deg, rgb(251 247 240 / .2) 0%, rgb(251 247 240 / .75) 32%, rgb(251 247 240 / .97) 58%);
+  --hero-scrim: linear-gradient(90deg, rgb(251 247 240 / .96) 0%, rgb(251 247 240 / .9) 42%, rgb(251 247 240 / .5) 68%, rgb(251 247 240 / 0) 100%);
+  --hero-scrim-m: linear-gradient(180deg, rgb(251 247 240 / .9) 0%, rgb(251 247 240 / .94) 32%, rgb(251 247 240 / .97) 58%);
   --wm-size: 21px;
   --nav-track: .12em;
   --nav-size: .875rem;
