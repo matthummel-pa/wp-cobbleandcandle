@@ -4,6 +4,10 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+## [1.4.5] — 2026-11-06
+
+Text contrast fixes, measured on rendered pixels across all four styles at desktop and phone widths. Theme only; the Core plugin has no changes, so there is no update notice.
+
 ### Fixed
 
 - **Text contrast on page headers (Daylight style, and the whole Bed & breakfast page).** The paper-grain texture was drawn over the header's light fade and turned it grey, so the terracotta eyebrow and highlighted words measured about 2.5 to 2.8:1. The grain now sits under the fade, Daylight's phone-width fade is more opaque at the top, its desktop fade holds longer, and the accent colour used for text on headers is a slightly deeper terracotta (`#8F3D1C`) so it stays at 4.5:1 or better where the fade is thin.
