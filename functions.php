@@ -80,6 +80,13 @@ if (! function_exists('cobbleandcandle_fs')) {
                 'has_paid_plans' => true,
                 'is_org_compliant' => false, // Sold from matthummel.com, not wp.org: no gatekeeper, no free build.
                 'menu' => [
+                    // Give Freemius a real settings page (Appearance → Theme licence, registered below).
+                    // Without a menu slug, a premium-only theme switches back to the previous theme as
+                    // soon as the owner opens any other admin page before activating the license. The
+                    // page belongs to the theme, not the Core plugin, so it exists even before Core is
+                    // installed; Freemius shows license activation there until the license is active.
+                    'slug' => 'cobbleandcandle-licence',
+                    'parent' => ['slug' => 'themes.php'],
                     'support' => false, // Support is by email (hello@matthummel.com), not a forum tab.
                 ],
             ]);
@@ -90,6 +97,61 @@ if (! function_exists('cobbleandcandle_fs')) {
 
     if (cobbleandcandle_fs()) {
         do_action('cobbleandcandle_fs_loaded');
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| Theme licence page
+|--------------------------------------------------------------------------
+|
+| Appearance → Theme licence. Freemius replaces this page with its license screen until the license is
+| active (see 'menu' above), then the page below shows. Registered before Freemius builds its menu
+| (it hooks admin_menu at WP_FS__LOWEST_PRIORITY), so Freemius always finds it.
+|
+*/
+
+add_action('admin_menu', function () {
+    if (! function_exists('cobbleandcandle_fs') || ! cobbleandcandle_fs()) {
+        return;
+    }
+
+    add_theme_page(
+        __('Cobble & Candle licence', 'cobbleandcandle'),
+        __('Theme licence', 'cobbleandcandle'),
+        'manage_options',
+        'cobbleandcandle-licence',
+        'cobbleandcandle_render_licence_page'
+    );
+}, 9);
+
+if (! function_exists('cobbleandcandle_render_licence_page')) {
+    /**
+     * Shown once the license is active: where to go next.
+     */
+    function cobbleandcandle_render_licence_page(): void
+    {
+        if (! current_user_can('manage_options')) {
+            wp_die(esc_html__('Sorry, you are not allowed to access this page.', 'cobbleandcandle'), 403);
+        }
+
+        $fs = cobbleandcandle_fs();
+        $wizard = menu_page_url('cobble-setup', false); // Empty until the Core plugin is active.
+        $account = $fs ? $fs->get_account_url() : '';
+        ?>
+        <div class="wrap">
+            <h1><?php esc_html_e('Cobble & Candle licence', 'cobbleandcandle'); ?></h1>
+            <p><?php esc_html_e('Your licence is active. Updates and support are switched on for this site.', 'cobbleandcandle'); ?></p>
+            <p>
+                <?php if ($wizard !== '') { ?>
+                    <a class="button button-primary" href="<?php echo esc_url($wizard); ?>"><?php esc_html_e('Open Theme Settings', 'cobbleandcandle'); ?></a>
+                <?php } ?>
+                <?php if ($account !== '') { ?>
+                    <a class="button" href="<?php echo esc_url($account); ?>"><?php esc_html_e('Licence and billing', 'cobbleandcandle'); ?></a>
+                <?php } ?>
+            </p>
+        </div>
+        <?php
     }
 }
 
