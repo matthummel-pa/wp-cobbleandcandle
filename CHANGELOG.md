@@ -4,6 +4,10 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+## [1.5.0] — 2026-11-07
+
+A big release: **the Journal** (a full blog with press quotes and diner write-ups), **newsletter sign-ups** and **social share icons**, plain **edit forms** for dishes, events and rooms, richer menu, event and room pages, demo content with photos, and a reorganised Theme Settings. Most of the work is in the Core plugin, so existing sites are asked to update it (one click, from the copy bundled in the theme).
+
 ### Added
 
 - **Click tracking now works, and the guides are corrected.** Buttons that carry tracking names (tickets, sign-up, Facebook event, add to calendar, share, call, newsletter sign-up) now send a message to the `dataLayer` for Google Tag Manager and fire a `cobble:track` event; before, the markup was there but nothing listened. A guest who ticks the newsletter box on the table request form is added to your Mailchimp audience or site list when one is set up. The block picker has a **Journal and newsletter** group. The documentation was checked against the admin screens and the pages: out-of-date edit-screen descriptions for dishes, events, rooms and locations were rewritten, a broken Click tracking link became a real guide, undocumented filters and actions were added, and the documentation site's copy was brought up to date.

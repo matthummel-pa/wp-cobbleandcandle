@@ -3,7 +3,7 @@ Contributors: matthummel
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.4.7
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,6 +27,16 @@ Settings → Theme Settings → Support shows guides from the public documentati
 Settings → Theme Settings → Create a ticket sends the ticket by email through your site's mailer to the support address, only when an administrator presses Send ticket. It contains what is typed into the form, the site address, the theme and plugin versions, and (if ticked) the system report.
 
 == Changelog ==
+
+= 1.5.0 =
+* The Journal: a full blog (posts, categories, press quotes and diner write-ups, search and sharing details, BlogPosting data) with new Journal, Journal Post, Latest from the Journal and Press and Diner Quotes blocks.
+* Newsletter sign-ups: a Newsletter tab (Mailchimp API, any form address, a pasted form, a sign-up link, or a list kept on the site) and a Newsletter Sign-up block. A guest who ticks the newsletter box on the table request form is added to the list.
+* Social & sharing tab: share buttons for posts and events, and profile links for 21 networks, with Simple Icons drawn inline.
+* Dishes, events and rooms are edited in a plain form with a photo picker. New fields: dish allergens, calories and sold out; event tickets, sign-ups, performers with photos, FAQs; room check-in and out, photos, policies, nearby places and FAQs.
+* Menus: a public JSON feed, CSV columns for allergens, calories and sold out, more ordering services, and menu details (intro, served, order link).
+* Theme Settings: setup steps and features and services in separate groups; saving a feature tab stays on it; a Where things live table and new checklist items.
+* Click tracking messages for Google Tag Manager; demo import with photos, posts and dates that stay in the future.
+* Fixes: calendar links stay editors-only in the plain form, password-protected posts expose no text, search and sort links keep their archive.
 
 = 1.4.7 =
 * No plugin changes. Version kept in step with the theme.
