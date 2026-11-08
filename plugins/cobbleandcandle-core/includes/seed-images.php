@@ -281,7 +281,8 @@ function cobble_seed_page_images( array $gallery, array $pages ) {
  * @return int Attachment ID or 0.
  */
 function cobble_sample_image_id( $slot ) {
-	$id = (int) ( (array) get_option( 'cobble_sample_ids', array() )[ sanitize_key( $slot ) ] ?? 0 );
+	$map = (array) get_option( 'cobble_sample_ids', array() );
+	$id  = (int) ( $map[ sanitize_key( $slot ) ] ?? 0 ); // The cast applies to the option first: with no photos imported yet there is no key.
 	return $id && 'attachment' === get_post_type( $id ) ? $id : 0;
 }
 
