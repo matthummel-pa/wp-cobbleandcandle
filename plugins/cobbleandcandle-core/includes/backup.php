@@ -74,7 +74,7 @@ function cobble_backup_text( $value, $max = 200 ) {
  * @return array<int, string>
  */
 function cobble_backup_brand_keys() {
-	return array_values( array_diff( array_keys( cobble_settings_fields() ), array( 'logo_id', 'creator_photo', 'webhook_url', 'webhook_secret', 'message_months', 'remove_data' ) ) );
+	return array_values( array_diff( array_keys( cobble_settings_fields() ), array( 'logo_id', 'webhook_url', 'webhook_secret', 'message_months', 'remove_data' ) ) );
 }
 
 /**

@@ -23,10 +23,6 @@ function cobble_settings_fields() {
 		'currency'    => array( __( 'Currency (ISO code)', 'cobbleandcandle-core' ), 'text', __( 'Used for menu and ticket prices in search results, e.g. USD, GBP, EUR.', 'cobbleandcandle-core' ) ),
 		'payments'      => array( __( 'Payment methods', 'cobbleandcandle-core' ), 'payments', __( 'Tick what you take. Shown in the footer as “We accept”, and the default on every location page. A location that takes something different has its own list: edit the location → Payments accepted.', 'cobbleandcandle-core' ) ),
 		'payments_note' => array( __( 'Payment note', 'cobbleandcandle-core' ), 'text', __( 'Optional, up to 120 characters, shown next to the list. e.g. “Cash only at the bar” or “Cards from £5”.', 'cobbleandcandle-core' ) ),
-		'creator_photo'        => array( __( 'Your photo or logo', 'cobbleandcandle-core' ), 'image', __( 'A small round picture in the demo strip. Square works best.', 'cobbleandcandle-core' ) ),
-		'creator_tagline'      => array( __( 'Tagline', 'cobbleandcandle-core' ), 'text', __( 'One short line about you, e.g. “Built by Jane Smith, WordPress developer in Gettysburg”. Up to 120 characters.', 'cobbleandcandle-core' ) ),
-		'creator_button_label' => array( __( 'Button text', 'cobbleandcandle-core' ), 'text', __( 'e.g. “Hire me” or “Get in touch”. Up to 30 characters. Leave the link empty to hide the button.', 'cobbleandcandle-core' ) ),
-		'creator_button_url'   => array( __( 'Button link', 'cobbleandcandle-core' ), 'url', __( 'Your contact page or booking link. Opens in a new tab.', 'cobbleandcandle-core' ) ),
 		'instagram'   => array( 'Instagram', 'url', '' ),
 		'facebook'    => array( 'Facebook', 'url', '' ),
 		'tiktok'      => array( 'TikTok', 'url', '' ),
@@ -132,26 +128,6 @@ function cobble_location_payments( $location_id ) {
 }
 
 /**
- * Whether this theme build has the demo strip (the store zip leaves it out), so the Brand tab only offers its settings
- * when there is a strip to show them in.
- *
- * @return bool
- */
-function cobble_demo_strip_available() {
-	return (bool) apply_filters( 'cobble_demo_strip_available', file_exists( get_theme_file_path( 'resources/views/partials/demo-strip.blade.php' ) ) );
-}
-
-/**
- * Is the demo bar (style and business-type switchers, "Get this theme") part of the active theme build? Only the demo zip
- * has it. The store zip leaves its view out, so the editor does not offer the "Show demo switchers" setting there.
- *
- * @return bool
- */
-function cobble_demo_bar_available() {
-	return (bool) apply_filters( 'cobble_demo_bar_available', file_exists( get_theme_file_path( 'resources/views/partials/demo-bar.blade.php' ) ) );
-}
-
-/**
  * One setting value (raw; escape on output).
  *
  * @param string $key     Setting key.
@@ -229,8 +205,8 @@ function cobble_sanitize_settings( $input ) {
 			$out[ $key ] = 3 === strlen( $code ) ? $code : '';
 		} elseif ( 'est' === $key ) {
 			$out[ $key ] = substr( preg_replace( '/[^0-9]/', '', (string) $value ), 0, 4 );
-		} elseif ( 'creator_tagline' === $key || 'creator_button_label' === $key || 'payments_note' === $key ) {
-			$out[ $key ] = mb_substr( trim( sanitize_text_field( (string) $value ) ), 0, 'creator_button_label' === $key ? 30 : 120 );
+		} elseif ( 'payments_note' === $key ) {
+			$out[ $key ] = mb_substr( trim( sanitize_text_field( (string) $value ) ), 0, 120 );
 		} else {
 			$out[ $key ] = sanitize_text_field( (string) $value );
 		}
@@ -288,7 +264,6 @@ function cobble_render_brand_fields() {
 		array( __( 'Brand', 'cobbleandcandle-core' ), __( 'How your name and mark appear across the site.', 'cobbleandcandle-core' ), array( 'logo_id', 'tagline', 'est' ) ),
 		array( __( 'Search & currency', 'cobbleandcandle-core' ), __( 'Shown to Google and other search engines.', 'cobbleandcandle-core' ), array( 'cuisine', 'price_range', 'currency' ) ),
 		array( __( 'Payments', 'cobbleandcandle-core' ), __( 'Shown in the footer’s bottom bar, and on each location page that has no list of its own.', 'cobbleandcandle-core' ), array( 'payments', 'payments_note' ) ),
-		array( __( 'Demo strip', 'cobbleandcandle-core' ), __( 'For showing the theme off. A strip under the demo bar says demo content is included and introduces you. The demo bar only shows while the header’s demo switchers are on, never on a live site.', 'cobbleandcandle-core' ), array( 'creator_photo', 'creator_tagline', 'creator_button_label', 'creator_button_url' ) ),
 		array( __( 'Connections', 'cobbleandcandle-core' ), __( 'Send new requests to another system. Booking and ordering links are set on each location.', 'cobbleandcandle-core' ), array( 'webhook_url', 'webhook_secret' ) ),
 		array( __( 'Data & privacy', 'cobbleandcandle-core' ), '', array( 'message_months', 'remove_data' ) ),
 	);
@@ -305,9 +280,6 @@ function cobble_render_brand_fields() {
 	</p>
 	<?php
 	foreach ( $groups as list( $heading, $intro, $keys ) ) :
-		if ( in_array( 'creator_photo', $keys, true ) && ! cobble_demo_strip_available() ) {
-			continue; // The theme build has no demo strip, so there is nothing to set.
-		}
 		?>
 		<h3><?php echo esc_html( $heading ); ?></h3>
 		<?php if ( '' !== $intro ) : ?>
@@ -366,7 +338,7 @@ function cobble_render_setting_row( $key, $label, $type, $help ) {
 				<div class="cobble-image-field">
 					<div class="cobble-image-preview"><?php echo $value ? wp_get_attachment_image( (int) $value, 'medium', false, array( 'style' => 'max-height:80px;width:auto' ) ) : ''; ?></div>
 					<input type="hidden" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>">
-					<button type="button" class="button cobble-image-choose"><?php 'creator_photo' === $key ? esc_html_e( 'Choose photo', 'cobbleandcandle-core' ) : esc_html_e( 'Choose logo', 'cobbleandcandle-core' ); ?></button>
+					<button type="button" class="button cobble-image-choose"><?php esc_html_e( 'Choose logo', 'cobbleandcandle-core' ); ?></button>
 					<button type="button" class="button-link cobble-image-remove"<?php echo $value ? '' : ' hidden'; ?>><?php esc_html_e( 'Remove', 'cobbleandcandle-core' ); ?></button>
 				</div>
 			<?php elseif ( 'checkbox' === $type ) : ?>

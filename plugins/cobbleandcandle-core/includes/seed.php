@@ -267,9 +267,8 @@ function cobble_import_demo( $update = false ) {
 
 /**
  * The Tavern and B&B demo home pages (from the theme's patterns), the front page marked as the
- * Restaurant one, and the Site Header's demo switchers turned on so the three can be compared.
- * Pages are matched by slug and never overwritten; the header override is only created when the
- * site has none.
+ * Restaurant one. Pages are matched by slug and never overwritten. (The demo bar that switches between
+ * them is the separate Demo Bar plugin.)
  *
  * @param array<string, int> $counts Running counts.
  */
@@ -294,42 +293,6 @@ function cobble_import_demo_pages( array &$counts ) {
 	$front = 'page' === get_option( 'show_on_front' ) ? (int) get_option( 'page_on_front' ) : 0;
 	if ( $front && ! get_post_meta( $front, 'cobble_kind', true ) ) {
 		update_post_meta( $front, 'cobble_kind', 'restaurant' );
-	}
-
-	// Demo switchers in the header (a Site Editor override of parts/header.html). Turn off in the block's settings.
-	$theme = get_stylesheet();
-	$found = get_posts(
-		array(
-			'post_type'      => 'wp_template_part',
-			'name'           => 'header',
-			'post_status'    => 'any',
-			'posts_per_page' => 1,
-			'tax_query'      => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- one-time import.
-				array(
-					'taxonomy' => 'wp_theme',
-					'field'    => 'name',
-					'terms'    => $theme,
-				),
-			),
-		)
-	);
-	// A Site Editor change: needs edit_theme_options (WP-CLI runs as the site owner).
-	$may_edit_theme = ( defined( 'WP_CLI' ) && WP_CLI ) || current_user_can( 'edit_theme_options' );
-	if ( ! $found && $may_edit_theme && 'cobbleandcandle' === get_template() ) {
-		$id = wp_insert_post(
-			array(
-				'post_type'    => 'wp_template_part',
-				'post_status'  => 'publish',
-				'post_name'    => 'header',
-				'post_title'   => __( 'Header', 'cobbleandcandle-core' ),
-				'post_content' => '<!-- wp:cobbleandcandle/site-header {"showStyleSwitcher":true} /-->',
-			),
-			true
-		);
-		if ( ! is_wp_error( $id ) ) {
-			wp_set_object_terms( $id, $theme, 'wp_theme' );
-			wp_set_object_terms( $id, 'header', 'wp_template_part_area' );
-		}
 	}
 }
 

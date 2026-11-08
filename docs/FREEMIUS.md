@@ -31,23 +31,20 @@ The SDK is GPL-3.0-only and the theme is GPL-2.0-or-later. Many GPL-2.0-or-later
 3. The workflow refuses a tag that does not match `style.css`. It then builds the zip and runs the smoke tests on it (install into clean WordPress sites on PHP 8.3 and 8.4, plus installs broken on purpose to check the preflight). Only if every smoke job passes does it attach that same tested `cobbleandcandle.zip` to the GitHub Release and upload it to Freemius. If a smoke job fails, nothing is published: fix it, delete the tag (`git push origin :refs/tags/v1.0.1`, `git tag -d v1.0.1`), and tag again. To rehearse without publishing, run **Actions → Release → Run workflow** on `main`: it runs the same gate and stops before the GitHub Release and the Freemius upload.
 4. In Freemius, **Deployment**: the new version is *pending*. Test it by installing the zip on staging, then set its release mode to **Released** (or **Beta**). Customers see updates only after that.
 
-## Two zips: store and demo
+## The theme zip and the Demo Bar plugin
 
-Every build produces two zips of the same theme. They differ by the two demo-tool files (`resources/views/partials/demo-bar.blade.php` and `resources/views/partials/demo-strip.blade.php`) and one line in `functions.php`: the demo zip has an empty `COBBLE_FREEMIUS_ID`, so Freemius never starts there (no opt-in screen, no license key prompt).
+There is one theme zip, `cobbleandcandle.zip`, for Freemius, buyers and the demo site alike. The demo bar (the slim bar above the header with the "Theme demo" label, the style and business-type switchers and "Get this theme", plus the strip under it with "Demo content included" and the creator's photo, tagline and button) is a separate plugin, `plugins/cobbleandcandle-demo-bar`. A customer's live site must never show it, so the theme carries none of it.
 
-| Zip | For | Demo bar and strip | Freemius |
-| --- | --- | --- | --- |
-| `cobbleandcandle.zip` | **Freemius and buyers.** The release workflow uploads this one to Freemius. | No | On |
-| `cobbleandcandle-demo.zip` | The theme shop demo site. Attached to the GitHub Release and to `theme-latest`, never uploaded to Freemius. | Yes | Off |
+| Zip | For | Goes to Freemius |
+| --- | --- | --- |
+| `cobbleandcandle.zip` | **Freemius, buyers and the demo site.** The release workflow uploads this one to Freemius. | Yes |
+| `cobbleandcandle-demo-bar.zip` | The theme shop demo site only. Attached to the GitHub Release and to `theme-latest`. | Never |
 
-The demo bar is the slim bar above the header with the "Theme demo" label, the style and business-type switchers and "Get this theme". The demo strip sits inside it: "Demo content included" with the creator's photo, tagline and button, set under Theme Settings → Brand → Demo strip. A customer's live site must never show either, so the store zip leaves both files out:
-
-- The Site Header only renders the bar, its pre-paint script and the menu-drawer switchers when the demo bar view exists, so the block's "Show demo switchers" setting (which the demo import turns on) does nothing in the store zip.
-- The Core plugin hides that setting in the editor and the Brand tab's strip settings when the files are missing (`cobble_demo_bar_available()` and `cobble_demo_strip_available()`, both filterable).
-
-- Build locally: `bash .github/scripts/pack-theme.sh cobbleandcandle` (store) and `bash .github/scripts/pack-theme.sh cobbleandcandle --demo` (writes `cobbleandcandle-demo.zip`).
-- CI checks that the two zips differ by exactly those files, installs both into clean WordPress sites (the demo zip on one leg), seeds the demo content (which asks for the switchers) and checks the bar, strip and drawer switchers are on the demo zip's pages only. The release job refuses to continue if the store zip contains either file.
-- Both zips use the same top folder, `cobbleandcandle`, so the demo site installs and updates exactly like a live one.
+- The demo site installs the theme zip, then the Demo Bar plugin. Its settings (the "Get this theme" link and the strip photo, tagline and button) are under **Settings → Demo bar**. Deactivate the plugin and the bar is gone.
+- The plugin defines `COBBLE_FREEMIUS_ID` as empty before the theme loads (`functions.php` only sets the product ID when none is defined), so Freemius never starts on the demo site: no opt-in screen, no license prompt.
+- The style and business-type switching itself is the theme's: the style directions are `data-theme` rules in the theme's CSS and the business kinds are page settings. The plugin only adds the buttons and remembers the visitor's pick.
+- Build locally: `bash .github/scripts/pack-theme.sh cobbleandcandle` and `bash .github/scripts/pack-demo-bar.sh` (writes `cobbleandcandle-demo-bar.zip`; needs `zip`).
+- CI checks the theme zip holds no demo bar file and still has the Freemius ID, installs it into clean WordPress sites, and on one leg installs the Demo Bar plugin on top and checks the bar shows with it and disappears when it is deactivated. The release job refuses to continue if the theme zip contains demo bar files.
 
 ## Checks before the first paid sale
 
