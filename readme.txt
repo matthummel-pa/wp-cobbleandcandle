@@ -3,11 +3,11 @@ Contributors: matthummel
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-A candlelit block theme for restaurants, taverns and bars: live opening hours, menus with dietary filters, reservations, events and locations.
+A candlelit block theme for restaurants, taverns and inns: live opening hours, menus with diet filters, table and room bookings, events and locations.
 
 == Description ==
 
@@ -43,6 +43,9 @@ Yes. Each location can use the built-in request form, an OpenTable or Resy widge
 Yes. Translation templates are in resources/lang/ (theme) and the plugin's languages/ folder. A wpml-config.xml is included for WPML and Polylang.
 
 == Changelog ==
+
+= 1.5.1 =
+* Fixed: the theme no longer switches back to your previous theme before the licence is activated. The licence screen now appears on Settings → Theme Settings, the first page you see after activating.
 
 = 1.5.0 =
 * The Journal: a full blog with categories, a featured post, search, press quotes and diner write-ups, a contents list, share buttons and a reading-progress bar on each post, and the Story page shows your latest posts and quotes.
