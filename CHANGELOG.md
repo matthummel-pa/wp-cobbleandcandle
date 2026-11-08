@@ -8,7 +8,7 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ### Fixed
 
-- **The theme no longer switches back to the previous theme before the licence is activated.** Freemius had no settings page for this premium-only theme, so opening any other admin page before activating the licence put the previous theme back, and the licence screen itself redirected into the setup wizard. The setup wizard (Settings → Theme Settings) is now Freemius’s settings page: the licence screen shows there until the licence is active, then the wizard returns.
+- **The theme no longer switches back to the previous theme before the licence is activated.** Freemius had no settings page for this premium-only theme, so opening any other admin page before activating the licence put the previous theme back, and the licence screen itself redirected into the setup wizard. The theme now has its own licence page, **Appearance → Theme licence**, and Freemius uses it as its settings page: the licence screen shows there until the licence is active. The page belongs to the theme, so it exists even before Cobble & Candle Core is installed.
 
 ### Changed
 
