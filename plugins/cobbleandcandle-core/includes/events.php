@@ -584,3 +584,33 @@ function cobble_event_offer_availability( $event_id ) {
 	}
 	return cobble_event_availability( (string) get_post_meta( $event_id, 'cobble_availability', true ) );
 }
+
+/**
+ * Event sign-ups hold seats as soon as they are sent, so allow fewer of them per address than the other forms.
+ *
+ * @param int    $limit Sends allowed per address in the window.
+ * @param string $form  Form name.
+ * @return int
+ */
+function cobble_event_signup_rate_limit( $limit, $form ) {
+	return 'event_signup' === $form ? min( (int) $limit, 3 ) : $limit;
+}
+add_filter( 'cobble_form_rate_limit', 'cobble_event_signup_rate_limit', 10, 2 );
+
+/**
+ * A trashed, restored or deleted sign-up changes the seats taken: forget the cached total for its event.
+ *
+ * @param int $post_id Message ID.
+ */
+function cobble_event_signup_cache_reset( $post_id ) {
+	if ( 'cobble_message' !== get_post_type( $post_id ) ) {
+		return;
+	}
+	$event_id = (int) get_post_meta( $post_id, 'cobble_event', true );
+	if ( $event_id ) {
+		wp_cache_delete( 'signups_' . $event_id, 'cobble_events' );
+	}
+}
+add_action( 'trashed_post', 'cobble_event_signup_cache_reset' );
+add_action( 'untrashed_post', 'cobble_event_signup_cache_reset' );
+add_action( 'before_delete_post', 'cobble_event_signup_cache_reset' );

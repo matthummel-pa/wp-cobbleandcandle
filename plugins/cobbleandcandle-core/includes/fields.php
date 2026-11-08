@@ -709,7 +709,7 @@ function cobble_sanitize_field( $value, array $field ) {
 		case 'image':
 			// A photo from the Media Library, kept as its ID. Anything that is not an image becomes "no photo".
 			$id = absint( $value );
-			return $id && wp_attachment_is_image( $id ) ? $id : 0;
+			return $id && wp_attachment_is_image( $id ) && ( ! is_user_logged_in() || current_user_can( 'read_post', $id ) ) ? $id : 0; // Logged-out runs are WP-CLI imports.
 		case 'locations':
 			return array_values( array_filter( array_map( 'absint', (array) $value ) ) );
 		case 'checkboxes':

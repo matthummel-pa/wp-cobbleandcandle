@@ -79,9 +79,10 @@
 			frame = wp.media( { title: strings.choose || 'Choose a photo', button: { text: strings.use || 'Use this photo' }, library: { type: 'image' }, multiple: false } );
 			frame.on( 'select', function () {
 				var a = frame.state().get( 'selection' ).first().toJSON();
-				var size = a.sizes && ( a.sizes.thumbnail || a.sizes.medium || a.sizes.full );
-				var big = a.sizes && ( a.sizes.medium || a.sizes.full );
-				show( box, a.id, ( box.classList.contains( 'cobble-cf-mini' ) ? size : big || size ).url || a.url );
+				var sizes = a.sizes || {};
+				var mini = box.classList.contains( 'cobble-cf-mini' );
+				var pick = mini ? ( sizes.thumbnail || sizes.medium || sizes.full ) : ( sizes.medium || sizes.large || sizes.full );
+				show( box, a.id, ( pick && pick.url ) || a.url );
 				box.querySelector( '[data-photo-choose]' ).focus();
 			} );
 			frames.set( box, frame );

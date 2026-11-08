@@ -68,7 +68,7 @@
           </div>
           @if (! $locked && $attributes['showShare'])
             <aside class="jpost-side" aria-label="{{ __('Share this post', 'cobbleandcandle') }}">
-              @include('partials.share-links', ['url' => $item['url'], 'title' => wp_strip_all_tags($item['title']), 'text' => wp_strip_all_tags($item['title']), 'trackId' => $item['id'], 'label' => __('Share this post', 'cobbleandcandle')])
+              @include('partials.share-links', ['url' => $item['url'], 'title' => wp_strip_all_tags($item['title']), 'text' => wp_strip_all_tags($item['title']), 'trackId' => $item['id'], 'shareLabel' => __('Share this post', 'cobbleandcandle')])
             </aside>
           @endif
         </div>

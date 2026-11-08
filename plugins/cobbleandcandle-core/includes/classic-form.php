@@ -325,6 +325,17 @@ function cobble_classic_form_list( $key, array $field, $value ) {
 }
 
 /**
+ * Whether the current user may see and change a field. Fields marked private (calendar links with secret tokens) are for
+ * editors only, the same rule the REST meta uses.
+ *
+ * @param array<string, mixed> $field Field definition.
+ * @return bool
+ */
+function cobble_classic_form_field_allowed( array $field ) {
+	return empty( $field['private'] ) || current_user_can( 'edit_others_posts' );
+}
+
+/**
  * Every field of a post type, by meta key (from the editor sidebar's field list).
  *
  * @param string $post_type Post type.
@@ -451,7 +462,7 @@ function cobble_classic_form_render( $post ) {
 				<div class="cobble-cf-fields">
 					<?php foreach ( (array) $keys as $key ) : ?>
 						<?php
-						if ( ! isset( $fields[ $key ] ) ) {
+						if ( ! isset( $fields[ $key ] ) || ! cobble_classic_form_field_allowed( $fields[ $key ] ) ) {
 							continue;
 						}
 						$field = $fields[ $key ];
@@ -527,7 +538,7 @@ function cobble_classic_form_save( $post_id, $post ) {
 	$fields = cobble_classic_form_fields( $post->post_type );
 	foreach ( cobble_classic_form_groups( $layout, $post, $post->post_type ) as $group ) {
 		foreach ( (array) $group[1] as $key ) {
-			if ( ! isset( $fields[ $key ] ) ) {
+			if ( ! isset( $fields[ $key ] ) || ! cobble_classic_form_field_allowed( $fields[ $key ] ) ) {
 				continue;
 			}
 			$field = $fields[ $key ];

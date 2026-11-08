@@ -493,6 +493,10 @@ Alpine.data('journalFilter', () => ({
     const url = new URL(a.href, location.href)
     if (url.origin !== location.origin) return
     e.preventDefault()
+    if (this.busy) {
+      location.href = url.href // A click during a swap just opens the page.
+      return
+    }
     this.go(url.href, true, a)
   },
   search(e) {
@@ -546,9 +550,14 @@ Alpine.data('journalFilter', () => ({
       if (box && freshBox) box.value = freshBox.value
       document.title = doc.title
       if (push) history.pushState({ journal: true }, '', href)
-      root.querySelector('[data-j="status"]').textContent = (root.querySelector('[data-j="head"] h1')?.textContent || '') + ' · ' + root.querySelectorAll('.jgrid .jcard, .jfeat').length
+      const count = root.querySelectorAll('.jgrid .jcard, .jfeat').length
+      const template = (count === 1 ? root.dataset.statusOne : root.dataset.statusOther) || '%d'
+      root.querySelector('[data-j="status"]').textContent = (root.querySelector('[data-j="head"] h1')?.textContent || '') + ' · ' + template.replace('%d', count)
       if (from && from.closest('.jpages')) {
+        // The page-number link was replaced: put focus back at the top of the posts, so keyboard users keep their place.
+        const heading = root.querySelector('[data-j="posts-heading"]')
         root.querySelector('.jr-list').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+        heading?.focus({ preventScroll: true })
       }
     } catch (err) {
       location.href = href

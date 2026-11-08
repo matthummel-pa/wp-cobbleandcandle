@@ -22,8 +22,9 @@
   $cats = get_categories(['hide_empty' => true, 'exclude' => [(int) get_option('default_category')]]);
   $current = is_category() ? (int) get_queried_object_id() : 0;
   $hid = wp_unique_id('jr-');
-  $here = is_home() ? $index : (string) (is_category() ? get_category_link($current) : $index);
+  $here = $main ? remove_query_arg(['sort', 'paged'], get_pagenum_link(1)) : $index;
   if (is_search()) {
+      /* translators: %s: the words searched for */
       $title = sprintf(__('Search: %s', 'cobbleandcandle'), cobble_plain_text(get_search_query(false)));
       $eyebrow = __('Journal search', 'cobbleandcandle');
       $intro = '';
@@ -40,7 +41,7 @@
   $crumbs = \App\crumbs();
 @endphp
 <div {!! $wrapper !!}>
-<div x-data="journalFilter" @click="link($event)" @submit="search($event)">
+<div x-data="journalFilter" data-status-one="{{ __('%d post', 'cobbleandcandle') }}" data-status-other="{{ __('%d posts', 'cobbleandcandle') }}" @click="link($event)" @submit="search($event)">
   <p class="sr" role="status" data-j="status" x-ref="status"></p>
   <section class="section section--first jr-head">
     <div class="container">
@@ -69,7 +70,7 @@
 
   <section class="section jr-list" aria-labelledby="{{ $hid }}-posts">
     <div class="container">
-      <h2 class="sr" id="{{ $hid }}-posts">{{ __('Posts', 'cobbleandcandle') }}</h2>
+      <h2 class="sr" id="{{ $hid }}-posts" tabindex="-1" data-j="posts-heading">{{ __('Posts', 'cobbleandcandle') }}</h2>
       <div class="jfade" data-j="feature">
       @if ($feature)
         <article class="jfeat">

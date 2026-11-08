@@ -79,11 +79,12 @@ function cobble_journal_post( $post ) {
 		}
 	}
 	$rating = (float) get_post_meta( $post->ID, 'cobble_press_rating', true );
+	$locked = post_password_required( $post ); // A protected post shows no text from itself in lists or data.
 	return array(
 		'id'        => $post->ID,
 		'title'     => cobble_plain_text( get_the_title( $post ) ),
 		'url'       => get_permalink( $post ),
-		'excerpt'   => cobble_plain_text( has_excerpt( $post ) ? get_the_excerpt( $post ) : wp_trim_words( wp_strip_all_tags( strip_shortcodes( $post->post_content ) ), 28 ) ),
+		'excerpt'   => $locked ? '' : cobble_plain_text( has_excerpt( $post ) ? get_the_excerpt( $post ) : wp_trim_words( wp_strip_all_tags( strip_shortcodes( $post->post_content ) ), 28 ) ),
 		'date'      => get_the_date( '', $post ),
 		'iso'       => get_the_date( DATE_ATOM, $post ),
 		'modified'  => get_the_modified_date( '', $post ),
@@ -94,10 +95,10 @@ function cobble_journal_post( $post ) {
 		'author'    => cobble_plain_text( get_the_author_meta( 'display_name', (int) $post->post_author ) ),
 		'author_id' => (int) $post->post_author,
 		'sticky'    => is_sticky( $post->ID ),
-		'source'    => cobble_plain_text( get_post_meta( $post->ID, 'cobble_press_source', true ) ),
-		'quote'     => cobble_plain_text( get_post_meta( $post->ID, 'cobble_press_quote', true ) ),
+		'source'    => $locked ? '' : cobble_plain_text( get_post_meta( $post->ID, 'cobble_press_source', true ) ),
+		'quote'     => $locked ? '' : cobble_plain_text( get_post_meta( $post->ID, 'cobble_press_quote', true ) ),
 		'rating'    => max( 0, min( 5, $rating ) ),
-		'link'      => (string) get_post_meta( $post->ID, 'cobble_press_url', true ),
+		'link'      => $locked ? '' : (string) get_post_meta( $post->ID, 'cobble_press_url', true ),
 	);
 }
 
@@ -133,16 +134,17 @@ function cobble_journal_posts( $limit = 3, $category = '', $exclude = 0 ) {
  * @param WP_Query $query Query.
  */
 function cobble_journal_sort( $query ) {
-	if ( is_admin() || ! $query->is_main_query() || ! ( $query->is_home() || $query->is_category() || $query->is_tag() || $query->is_search() ) ) {
+	if ( is_admin() || ! $query->is_main_query() || ! ( $query->is_home() || $query->is_category() || $query->is_tag() || $query->is_author() || $query->is_date() || $query->is_search() ) ) {
 		return;
+	}
+	// The site's search page is the Journal's, so it searches posts (the page lists and counts posts only).
+	if ( $query->is_search() ) {
+		$query->set( 'post_type', 'post' );
 	}
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read-only sort choice in the address.
 	if ( isset( $_GET['sort'] ) && 'oldest' === sanitize_key( wp_unslash( $_GET['sort'] ) ) ) {
 		$query->set( 'order', 'ASC' );
 		$query->set( 'ignore_sticky_posts', true );
-	}
-	if ( $query->is_search() && ! $query->get( 'post_type' ) ) {
-		$query->set( 'post_type', array( 'post', 'cobble_event', 'cobble_room', 'page' ) );
 	}
 }
 add_action( 'pre_get_posts', 'cobble_journal_sort' );

@@ -246,6 +246,10 @@ function cobble_seed_page_images( array $gallery, array $pages ) {
 		)
 	);
 	foreach ( $posts as $post ) {
+		// Only the pages the demo describes (by slug); another page of the site is never rewritten.
+		if ( ! isset( $pages[ $post->post_name ] ) && ! isset( $by_page[ $post->post_name ] ) ) {
+			continue;
+		}
 		$did = false;
 		if ( false !== strpos( $post->post_content, 'wp:cobbleandcandle/' ) ) {
 			$for = $images;

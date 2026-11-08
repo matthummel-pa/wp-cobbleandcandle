@@ -73,7 +73,7 @@ function cobble_menu_feed( WP_REST_Request $request ) {
 		$locations[ (int) $place->ID ] = (string) $place->post_name;
 	}
 	$only = (string) $request->get_param( 'location' );
-	$only = isset( $locations ) && in_array( $only, $locations, true ) ? $only : '';
+	$only = in_array( $only, $locations, true ) ? $only : '';
 	$out  = array();
 	$last = '';
 	foreach ( cobble_get_menus() as $menu ) {
