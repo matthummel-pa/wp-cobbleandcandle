@@ -429,6 +429,19 @@ function cobble_field_schema() {
 		),
 		'post'             => array(
 			array(
+				'title'  => __( 'Search and sharing (optional)', 'cobbleandcandle-core' ),
+				'fields' => array(
+					'cobble_seo_title'       => array(
+						'type'  => 'text',
+						'label' => __( 'Search title (about 60 characters; empty uses the post title)', 'cobbleandcandle-core' ),
+					),
+					'cobble_seo_description' => array(
+						'type'  => 'textarea',
+						'label' => __( 'Search description (up to 155 characters; empty uses the excerpt)', 'cobbleandcandle-core' ),
+					),
+				),
+			),
+			array(
 				'title'  => __( 'Press or diner review (optional)', 'cobbleandcandle-core' ),
 				'fields' => array(
 					'cobble_press_source' => array(

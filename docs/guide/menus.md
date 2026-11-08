@@ -2,19 +2,24 @@
 
 A **menu** (Tasting, À la carte, Cellar, Sunday lunch…) has **sections** (To begin, Mains, Puddings…), and each **dish** belongs to one or more menus and sections.
 
-## Edit a dish
+## Add or edit a dish
 
-**Food & drink → All menu items → (dish)**. Write the description under **Excerpt** and use the **Price & details** panel on the right:
+**Food & drink → Add menu item** (or **All menu items**, then the dish). It is a plain form, not the block editor, with everything in one place under the name:
 
-- **Price**, or **Sizes** for glass/bottle or starter/main.
-- **Dietary**: vegetarian, vegan, gluten-free, spicy. These drive the menu filters and the key.
-- **Contains (allergens)**: tick the major allergens in the dish: milk, eggs, fish, shellfish, tree nuts, peanuts, wheat, soy, sesame (the nine named by the US FDA). They show under the dish as “Contains milk, shellfish” and drive the **Hide dishes containing…** filter. **A dish with nothing ticked has no allergen information; it is not a promise that it is allergen-free.** Always keep your allergy note on the menu, and tell staff to ask guests about allergies.
-- **Calories**: optional. Shown on each dish when you turn on *Show calories* in the block settings.
-- **Sold out today**: dims the dish's price and adds a “Sold out today” label until you untick it. It also tells search engines the dish is out of stock.
-- **Flag**: a short badge such as *Chef’s pick* or *Popular*.
-- **Show in Chef’s picks**: puts the dish on the home page.
-- **Served at**: limit a dish to some houses (empty = every house).
-- **Menus / Menu sections** panels: where the dish appears. Order within a section by the *Order* field.
+- **Photo** (click **Choose photo**; **Remove photo** takes it off) beside the **Description**, the line shown under the dish's name. The photo shows in the *Photos* layout of the menu page.
+- **Price**: a price, or **Sizes** (glass and bottle, starter and main), each with its own price.
+- **Diet and allergens**:
+  - **Dietary**: vegetarian, vegan, gluten-free, spicy. These drive the menu filters and the key.
+  - **Contains (allergens)**: tick the major allergens in the dish: milk, eggs, fish, shellfish, tree nuts, peanuts, wheat, soy, sesame (the nine named by the US FDA). They show under the dish as “Contains milk, shellfish” and drive the **Hide dishes containing…** filter. **A dish with nothing ticked has no allergen information; it is not a promise that it is allergen-free.** Always keep your allergy note on the menu, and tell staff to ask guests about allergies.
+  - **Calories**: optional. Shown on each dish when you turn on *Show calories* in the Full Menu block's settings.
+- **On the menu**:
+  - **Flag**: a short badge such as *Chef’s pick* or *Popular*.
+  - **Show in Chef’s picks**: adds the dish to the Chef’s picks cards at the top of the menu page and to the Signature dishes block.
+  - **Sold out today**: dims the dish's price and adds a “Sold out today” label until you untick it. It also tells search engines the dish is out of stock.
+  - **Served at**: limit a dish to some houses (none ticked = every house).
+  - **Order in its section**: lower numbers come first; dishes with the same number are listed by name.
+
+In the right-hand column, tick the **Menus** and **Menu sections** the dish belongs to (add new ones there too).
 
 ## Import a whole menu from a spreadsheet
 

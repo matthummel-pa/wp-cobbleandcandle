@@ -11,7 +11,14 @@
     "showShare": { "type": "boolean", "default": true },
     "showAuthor": { "type": "boolean", "default": true },
     "showRelated": { "type": "boolean", "default": true },
-    "showNav": { "type": "boolean", "default": true }
+    "showNav": { "type": "boolean", "default": true },
+    "showToc": { "type": "boolean", "default": true },
+    "showNewsletter": { "type": "boolean", "default": true },
+    "showProgress": { "type": "boolean", "default": true },
+    "showCta": { "type": "boolean", "default": true },
+    "ctaEyebrow": { "type": "string", "default": "Hungry?" },
+    "ctaTitle": { "type": "string", "default": "Come and taste it" },
+    "ctaText": { "type": "string", "default": "Book a table and ask for what you just read about." }
   },
   "supports": { "html": false, "align": ["full"] }
 }

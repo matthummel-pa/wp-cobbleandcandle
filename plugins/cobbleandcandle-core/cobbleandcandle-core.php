@@ -61,6 +61,9 @@ require_once COBBLE_CORE_DIR . 'includes/ical.php';
 require_once COBBLE_CORE_DIR . 'includes/seo.php';
 
 require_once COBBLE_CORE_DIR . 'includes/journal.php';
+require_once COBBLE_CORE_DIR . 'includes/newsletter.php';
+require_once COBBLE_CORE_DIR . 'includes/social-icons.php';
+require_once COBBLE_CORE_DIR . 'includes/social.php';
 require_once COBBLE_CORE_DIR . 'includes/seed.php';
 require_once COBBLE_CORE_DIR . 'includes/seed-images.php';
 require_once COBBLE_CORE_DIR . 'includes/setup.php';

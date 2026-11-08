@@ -458,6 +458,10 @@ function cobble_meta_description() {
 	} elseif ( is_singular( 'cobble_event' ) ) {
 		$event = cobble_event( get_queried_object_id() );
 		$text  = trim( $event['when'] . '. ' . $event['excerpt'] );
+	} elseif ( is_singular( 'post' ) && post_password_required() ) {
+		$text = '';
+	} elseif ( is_singular( 'post' ) && function_exists( 'cobble_journal_seo_text' ) && '' !== cobble_journal_seo_text( get_queried_object_id(), 'description' ) ) {
+		$text = cobble_journal_seo_text( get_queried_object_id(), 'description' );
 	} elseif ( is_singular() ) {
 		$post = get_queried_object();
 		$text = has_excerpt( $post ) ? get_the_excerpt( $post ) : wp_trim_words( wp_strip_all_tags( strip_shortcodes( $post->post_content ) ), 30, '' );

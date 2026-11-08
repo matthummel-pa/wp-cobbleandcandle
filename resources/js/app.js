@@ -475,6 +475,66 @@ Alpine.data('gallery', () => ({
   },
 }))
 
+/* Newsletter form: our own forms send without leaving the page; the service's own forms post normally. */
+Alpine.data('newsletter', () => ({
+  async submit(e) {
+    if (this.$root.dataset.own !== '1') return
+    const form = e.target
+    if (!form.reportValidity()) {
+      e.preventDefault()
+      return
+    }
+    e.preventDefault()
+    const status = this.$refs.status
+    const button = this.$refs.button
+    const label = button.querySelector('span')
+    const original = label.textContent
+    button.disabled = true
+    label.textContent = this.$root.dataset.sending
+    try {
+      // getAttribute: the form has a field named action, which hides the form.action property.
+      const res = await fetch(form.getAttribute('action'), { method: 'POST', body: new FormData(form), headers: { 'X-Requested-With': 'fetch', Accept: 'application/json' } })
+      const data = await res.json()
+      status.textContent = data.message
+      status.classList.toggle('is-ok', data.status === 'ok')
+      status.classList.toggle('is-bad', data.status !== 'ok')
+      status.hidden = false
+      if (data.status === 'ok') {
+        form.reset()
+        // A conversion for tag tools: the page does not reload, so there is no address to watch for.
+        const done = { event: 'newsletter_signup', placement: this.$root.className.match(/nl--(\w+)/)?.[1] || '' }
+        window.dataLayer = window.dataLayer || []
+        window.dataLayer.push(done)
+        document.dispatchEvent(new CustomEvent('cobble:track', { detail: done }))
+      }
+    } catch (err) {
+      form.submit() // Anything unexpected: let the browser post it the usual way.
+      return
+    } finally {
+      button.disabled = false
+      label.textContent = original
+    }
+  },
+}))
+
+/* Reading progress on a journal post: a thin bar that fills as the article scrolls past. */
+Alpine.data('readProgress', () => ({
+  p: 0,
+  init() {
+    const article = this.$root.parentElement.querySelector('.jpost-text') || this.$root.parentElement
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const r = article.getBoundingClientRect()
+      const total = r.height - window.innerHeight * 0.6
+      // A short post fits on one screen: the bar is full once its end is in view.
+      this.p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : (r.bottom <= window.innerHeight ? 1 : 0)
+    }
+    window.addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(update) }, { passive: true })
+    update()
+  },
+}))
+
 /* Journal: categories, sort, search and page numbers swap the posts in place with a short fade. Real links stay in the
    markup, so without JavaScript (or on any error) the browser simply follows them. */
 Alpine.data('journalFilter', () => ({
@@ -637,4 +697,21 @@ Alpine.data('share', () => ({
 }))
 
 window.Alpine = Alpine
+/* Click tracking for Google Tag Manager and other tag tools: a click on an element with data-track="name" pushes
+   { event: name, ...its data-track-* values } to window.dataLayer and fires a "cobble:track" event on document, so any script can
+   listen. Nothing is sent anywhere by the theme itself, and nothing personal is in the values (only ids, names and places). */
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-track]')
+  if (!el) return
+  const data = { event: el.dataset.track }
+  Object.entries(el.dataset).forEach(([key, value]) => {
+    if (key.startsWith('track') && key !== 'track') {
+      data[key.slice(5).replace(/([A-Z])/g, '_$1').replace(/^_/, '').toLowerCase()] = value
+    }
+  })
+  window.dataLayer = window.dataLayer || []
+  window.dataLayer.push(data)
+  document.dispatchEvent(new CustomEvent('cobble:track', { detail: data }))
+})
+
 Alpine.start()

@@ -424,6 +424,17 @@ function cobble_render_connections_panel() {
 	?>
 	<h2><?php esc_html_e( 'Connect your services', 'cobbleandcandle-core' ); ?></h2>
 	<p><?php esc_html_e( 'Link the services you already use. Everything here is optional, and you can come back any time.', 'cobbleandcandle-core' ); ?></p>
+	<p class="description">
+		<?php
+		printf(
+			/* translators: 1: link to the Newsletter tab, 2: link to the Brand tab, 3: link to Locations. */
+			esc_html__( 'Looking for something else? Email lists (Mailchimp, Constant Contact) are on the %1$s tab. Sending requests to a CRM or Zapier is under Connections on the %2$s tab. Booking and ordering links are set on each location, under %3$s.', 'cobbleandcandle-core' ),
+			'<a href="' . esc_url( cobble_setup_url( 'newsletter' ) ) . '">' . esc_html__( 'Newsletter', 'cobbleandcandle-core' ) . '</a>',
+			'<a href="' . esc_url( cobble_setup_url( 'brand' ) ) . '">' . esc_html__( 'Brand', 'cobbleandcandle-core' ) . '</a>',
+			'<a href="' . esc_url( admin_url( 'edit.php?post_type=cobble_location' ) ) . '">' . esc_html__( 'Locations', 'cobbleandcandle-core' ) . '</a>'
+		);
+		?>
+	</p>
 
 	<?php if ( '' !== $error ) : ?>
 		<div class="notice notice-error inline" role="alert"><p><?php echo esc_html( $error ); ?></p></div>

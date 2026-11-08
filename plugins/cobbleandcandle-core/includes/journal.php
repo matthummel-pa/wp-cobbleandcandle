@@ -150,6 +150,116 @@ function cobble_journal_sort( $query ) {
 add_action( 'pre_get_posts', 'cobble_journal_sort' );
 
 /**
+ * Give the h2 and h3 headings of rendered post content anchor ids and list them for a table of contents.
+ *
+ * @param string $html Rendered post content.
+ * @return array{0: string, 1: array<int, array{id: string, text: string, level: int}>} The content with ids, and the headings.
+ */
+function cobble_journal_toc( $html ) {
+	$toc  = array();
+	$used = array();
+	$html = (string) preg_replace_callback(
+		'#<h([23])([^>]*)>(.*?)</h\1>#is',
+		static function ( $m ) use ( &$toc, &$used ) {
+			$text = cobble_plain_text( $m[3] );
+			if ( '' === $text ) {
+				return $m[0];
+			}
+			$attrs = $m[2];
+			if ( preg_match( '/\sid=("|\')([^"\']+)\1/i', $attrs, $found ) ) {
+				$id = $found[2];
+			} else {
+				$base = sanitize_title( $text );
+				$base = '' !== $base ? $base : 'section';
+				$id   = $base;
+				$n    = 2;
+				while ( isset( $used[ $id ] ) ) {
+					$id = $base . '-' . $n++;
+				}
+				$attrs .= ' id="' . esc_attr( $id ) . '"';
+			}
+			$used[ $id ] = true;
+			$toc[]       = array(
+				'id'    => $id,
+				'text'  => $text,
+				'level' => (int) $m[1],
+			);
+			return '<h' . $m[1] . $attrs . '>' . $m[3] . '</h' . $m[1] . '>';
+		},
+		(string) $html
+	);
+	return array( $html, $toc );
+}
+
+/**
+ * The search title and description an owner typed for a post (empty when none).
+ *
+ * @param int    $post_id Post ID.
+ * @param string $which   title | description.
+ * @return string
+ */
+function cobble_journal_seo_text( $post_id, $which ) {
+	return trim( (string) get_post_meta( $post_id, 'cobble_seo_' . $which, true ) );
+}
+
+/**
+ * Use the owner's search title for a post (only when no SEO plugin runs, since those have their own).
+ *
+ * @param string $title Document title.
+ * @return string
+ */
+function cobble_journal_document_title( $title ) {
+	if ( is_singular( 'post' ) && ! post_password_required() && function_exists( 'cobble_seo_plugin_active' ) && ! cobble_seo_plugin_active() ) {
+		$custom = cobble_journal_seo_text( get_queried_object_id(), 'title' );
+		if ( '' !== $custom ) {
+			return $custom . ' – ' . wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
+		}
+	}
+	return $title;
+}
+add_filter( 'pre_get_document_title', 'cobble_journal_document_title' );
+
+/**
+ * Article tags for sharing and search (published and updated time, section, tags, author) and a few more
+ * Open Graph and Twitter details for a post. Skipped when an SEO plugin runs.
+ */
+function cobble_journal_article_meta() {
+	if ( is_admin() || is_feed() || ! is_singular( 'post' ) || post_password_required() || ( function_exists( 'cobble_seo_plugin_active' ) && cobble_seo_plugin_active() ) ) {
+		return;
+	}
+	$post = cobble_journal_post( get_queried_object_id() );
+	if ( ! $post ) {
+		return;
+	}
+	$meta = array(
+		'article:published_time' => $post['iso'],
+		'article:modified_time'  => get_the_modified_date( DATE_ATOM, $post['id'] ),
+		'article:author'         => get_author_posts_url( $post['author_id'] ),
+	);
+	if ( $post['cats'] ) {
+		$meta['article:section'] = $post['cats'][0]['name'];
+	}
+	foreach ( $meta as $property => $content ) {
+		printf( '<meta property="%s" content="%s">' . "\n", esc_attr( $property ), esc_attr( $content ) );
+	}
+	foreach ( (array) get_the_tags( $post['id'] ) as $tag ) {
+		if ( $tag instanceof WP_Term ) {
+			printf( '<meta property="article:tag" content="%s">' . "\n", esc_attr( cobble_plain_text( $tag->name ) ) );
+		}
+	}
+	if ( $post['image_id'] ) {
+		$image = wp_get_attachment_image_src( $post['image_id'], 'large' );
+		if ( $image ) {
+			printf( '<meta property="og:image:width" content="%d">' . "\n" . '<meta property="og:image:height" content="%d">' . "\n", (int) $image[1], (int) $image[2] );
+			printf( '<meta property="og:image:alt" content="%s">' . "\n", esc_attr( cobble_plain_text( get_post_meta( $post['image_id'], '_wp_attachment_image_alt', true ) ) ?: $post['title'] ) );
+		}
+	}
+	printf( '<meta name="twitter:title" content="%s">' . "\n", esc_attr( $post['title'] ) );
+	printf( '<meta name="twitter:description" content="%s">' . "\n", esc_attr( function_exists( 'cobble_meta_description' ) ? cobble_meta_description() : $post['excerpt'] ) );
+}
+add_action( 'wp_head', 'cobble_journal_article_meta', 6 );
+
+/**
  * BlogPosting structured data for one post.
  *
  * @param int $post_id Post ID.
@@ -160,25 +270,57 @@ function cobble_schema_post( $post_id ) {
 	if ( ! $post ) {
 		return array();
 	}
-	$node = array(
+	$object = get_post( $post_id );
+	$images = array();
+	if ( $post['image_id'] && ! post_password_required( $object ) ) {
+		foreach ( array( 'full', 'large' ) as $size ) {
+			$url = wp_get_attachment_image_url( $post['image_id'], $size );
+			if ( $url ) {
+				$images[] = $url;
+			}
+		}
+	}
+	$tags = array();
+	foreach ( (array) get_the_tags( $post_id ) as $tag ) {
+		if ( $tag instanceof WP_Term ) {
+			$tags[] = cobble_plain_text( $tag->name );
+		}
+	}
+	$custom = cobble_journal_seo_text( $post_id, 'description' );
+	$node   = array(
 		'@type'            => 'BlogPosting',
-		'headline'         => wp_strip_all_tags( $post['title'] ),
+		'@id'              => $post['url'] . '#article',
+		'headline'         => mb_substr( wp_strip_all_tags( $post['title'] ), 0, 110 ),
 		'url'              => $post['url'],
 		'datePublished'    => $post['iso'],
 		'dateModified'     => get_the_modified_date( DATE_ATOM, $post_id ),
-		'description'      => wp_strip_all_tags( $post['excerpt'] ),
+		'description'      => wp_strip_all_tags( '' !== $custom ? $custom : $post['excerpt'] ),
+		'inLanguage'       => get_bloginfo( 'language' ),
+		'wordCount'        => str_word_count( wp_strip_all_tags( strip_shortcodes( (string) $object->post_content ) ) ),
+		'timeRequired'     => 'PT' . (int) $post['read_min'] . 'M',
+		'isPartOf'         => array( '@id' => home_url( '/#website' ) ),
+		'publisher'        => array( '@id' => home_url( '/#organization' ) ),
 		'author'           => array(
 			'@type' => 'Person',
 			'name'  => $post['author'],
+			'url'   => get_author_posts_url( $post['author_id'] ),
 		),
-		'mainEntityOfPage' => $post['url'],
+		'mainEntityOfPage' => array(
+			'@type' => 'WebPage',
+			'@id'   => $post['url'],
+		),
 	);
-	$image = $post['image_id'] ? wp_get_attachment_image_url( $post['image_id'], 'full' ) : '';
-	if ( $image ) {
-		$node['image'] = $image;
+	if ( post_password_required( $object ) ) {
+		unset( $node['description'], $node['wordCount'], $node['timeRequired'] );
+	}
+	if ( $images ) {
+		$node['image'] = $images;
 	}
 	if ( $post['cats'] ) {
 		$node['articleSection'] = $post['cats'][0]['name'];
+	}
+	if ( $tags ) {
+		$node['keywords'] = implode( ', ', $tags );
 	}
 	return $node;
 }

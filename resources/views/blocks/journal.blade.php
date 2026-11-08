@@ -147,9 +147,13 @@
   </div>
 
   @if ($attributes['showSubscribe'])
+    @php($nlOn = function_exists('cobble_newsletter_ready') && cobble_newsletter_ready() && cobble_newsletter('show_journal'))
     <section class="section section--alt jsub">
       <div class="container jsub-in">
-        <div>
+        @if ($nlOn)
+          <div class="jsub-nl">@include('partials.newsletter-form', ['place' => 'journal'])</div>
+        @endif
+        <div @if ($nlOn) class="jsub-rss" @endif>
           <p class="eyebrow">{{ __('Follow along', 'cobbleandcandle') }}</p>
           <h2 class="h3">{{ __('Never miss a post', 'cobbleandcandle') }}</h2>
           <p class="muted">{{ __('Add the journal to your feed reader, or book a table and see the news in person.', 'cobbleandcandle') }}</p>

@@ -10,6 +10,7 @@ Theme: Sage 11 (Acorn, Blade, Tailwind v4, Vite, Alpine.js), namespace `App`, te
 | Dish | `cobble_menu_item` | Taxonomies `cobble_menu`, `cobble_menu_section`; meta `cobble_price`, `cobble_variants`, `cobble_diet`, `cobble_flag`, `cobble_chef_pick`, `cobble_available_at` |
 | Event | `cobble_event` | `/events/{slug}/`; meta `cobble_start`, `cobble_end`, `cobble_location`, `cobble_type`, `cobble_price`, `cobble_availability`, `cobble_booking_url`, `cobble_courses` |
 | Room | `cobble_room` | `/rooms/{slug}/`; meta `cobble_price_night`, `cobble_price_weekend`, `cobble_min_nights`, `cobble_max_guests`, `cobble_units`, `cobble_beds`, `cobble_size`, `cobble_location`, `cobble_amenities`, `cobble_ical_import` (edit context only) |
+| Journal post | `post` | Core posts; meta `cobble_press_source`, `cobble_press_quote`, `cobble_press_rating`, `cobble_press_url`, `cobble_seo_title`, `cobble_seo_description`. `cobble_journal_post( $post )` returns a post's card data |
 | Booking | `cobble_booking` | Private; Editors+; meta `cobble_room`, `cobble_check_in`, `cobble_check_out`, `cobble_guests`, `cobble_status` (pending/confirmed/cancelled), `cobble_total`, `cobble_dinner` |
 | Message | `cobble_message` | Private; Editors+; table requests, inquiries, contact |
 
@@ -25,12 +26,20 @@ All fields are registered post meta (REST-enabled, schema-sanitized) and drive t
 | `cobble_menu_feed_item( $dish, $item )` | — | Change one dish in the JSON menu feed |
 | `cobble_event_providers( $providers )` | Eventbrite, Facebook, Meetup, Luma, Ticketmaster, DICE and others | Services a tickets link can go to (host fragment => name on the button) |
 | `cobble_hide_template_picker` | `true` | `false` brings back the Template picker on events, locations and rooms |
-| `cobble_classic_form_types( $types )` | dishes and events | The post types edited with the plain form (and how it is laid out). Remove `cobble_event` or `cobble_menu_item` to return it to the block editor |
+| `cobble_classic_form_types( $types )` | dishes, events and rooms | The post types edited with the plain form (and how it is laid out). Remove `cobble_event` or `cobble_menu_item` to return it to the block editor |
+| `cobble_journal_categories( $categories )` | News, Menu and seasons, Behind the pass, Events, Recipes, In the press, Diner write-ups | Categories the demo import creates for the Journal (slug => name) |
+| `cobble_sample_images_dirs( $dirs )` | the theme's `resources/sample-images/`, then the plugin's `data/sample-images/` | Folders the demo import looks in for sample photos |
+| `cobble_providers( $providers )` | the built-in booking, ordering and stay services | Services a booking, ordering or calendar link can be recognised as (host fragment => name) |
+| `cobble_connectors( $connectors )` | Eventbrite | Services listed under Connect services (a new one also needs its own connect and sync functions) |
+| `cobble_backup_sections( $sections )` | brand, look, blocks | The parts of the settings backup file: each has a label and export, import and reset functions |
+| `cobble_support_email( $email )` | `hello@matthummel.com` | The address the Support tab and tickets use (for resellers) |
+| `cobble_support_remote_docs( $on )` | `true` | `false` stops the Support tab reading guides from the documentation site (or define `COBBLE_DISABLE_REMOTE_DOCS`) |
+| `cobble_support_docs_repo( $repo )`, `cobble_support_docs_branch( $branch )`, `cobble_support_docs_ttl( $seconds )` | `matthummel-pa/wp-cobbleandcandle-docs`, `main`, 6 hours | Which documentation repository, branch and cache time the Support tab uses |
 | `cobble_event_signup_max` | `10` | Most guests one sign-up on an event page can hold |
 | `cobble_event_recipient( $to, $event_id )` | The event's house email, else the admin email | Where event sign-ups and questions are emailed |
 | `cobble_booking_slot_step` | `30` | Minutes between table slots |
 | `cobble_last_seating_offset` | `90` | Minutes before closing for the last table |
-| `cobble_form_rate_limit` | `5` (`3` for rooms) | Submissions per IP per 10 minutes, per form |
+| `cobble_form_rate_limit` | `5` (`3` for rooms and event sign-ups) | Submissions per IP per 10 minutes, per form |
 | `cobble_client_ip` | `REMOTE_ADDR` | IP used for rate limits (see below) |
 | `cobble_webhook_payload( $data, $event )` | — | Change a [webhook](webhooks.md) event’s `data`, or return an empty array to skip it |
 | `cobble_webhook_max_pending` | `200` | Webhook deliveries that may wait at once |
@@ -56,6 +65,8 @@ All fields are registered post meta (REST-enabled, schema-sanitized) and drive t
 | Action | Fires |
 | --- | --- |
 | `cobble_reservation_requested( $request, $sent, $stored )` | After a table request (keys **and** `*_label` values). `$sent`: the email went out. `$stored`: a copy was kept under Messages. When both are false the guest is shown an error |
+| `cobble_event_signup_requested( $event_id, $name, $email, $guests, $body )` | After an event sign-up is accepted (emailed or kept) |
+| `cobble_event_question_received( $event_id, $name, $email, $body )` | After an event question is accepted (emailed or kept) |
 | `cobble_room_booking_requested( $booking_id, $sent )` | After a room booking request |
 | `cobble_inquiry_requested( $subject, $body, $email, $location )` | After a private dining inquiry was accepted (emailed or kept). Plain text, not HTML-escaped: escape on output |
 | `cobble_contact_requested( $subject, $body, $email, $location )` | After a contact message was accepted. Same rules |
@@ -84,8 +95,8 @@ add_filter( 'cobble_client_ip', function ( $ip ) {
 ## WP-CLI
 
 ```bash
-wp cobbleandcandle seed            # demo locations, menus, events, rooms (skips existing)
-wp cobbleandcandle seed --update   # refresh existing demo posts
+wp cobbleandcandle seed            # demo locations, menus, events, rooms, journal posts and sample photos (skips existing)
+wp cobbleandcandle seed --update   # refresh the demo content you already have (dates stay in the future)
 ```
 
 ## Build and release

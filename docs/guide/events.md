@@ -2,20 +2,26 @@
 
 ## Events
 
-**Events → Add event.** Events use a plain form, not the block editor. Under the title is **Event details**, in groups that open and close; below it are the **description**, a one-line **summary**, and the **featured image** box. Fill in as much or as little as you like. Everything past the title and the start time is optional, and a field you leave empty simply does not show. Groups that already have details open by themselves when you edit an event.
+**Events → Add event.** Events use a plain form, not the block editor, with everything in one place under the title:
 
-Events made before this change open in the same form. Their description keeps its formatting. If you would rather edit events with the block editor, a developer can return them to it (see Developers).
+1. A card with the event's **Photo** (click **Choose photo** to pick or upload one) beside a one-line **Summary**.
+2. The **Description**.
+3. The **Event details**, in groups that open and close.
 
-The excerpt is the one-line summary under the title. The photo appears small beside the title. Whatever you write in the editor is the description, under **About this event**.
+Fill in as much or as little as you like. Everything past the title and the start time is optional, and a field you leave empty simply does not show. Groups that already have details open by themselves when you edit an event. Events you made earlier open in the same form with their current details, and their descriptions keep their formatting. If you would rather edit events with the block editor, a developer can return them to it (see [Developers](developers.md#filters)).
+
+On the event page the summary is the one-line text under the title, the photo appears small beside the title, and the description sits under **About this event**.
 
 ### What you can add
 
-| Panel | Fields |
+| Group | Fields |
 | --- | --- |
 | **When & where** | Start and end, doors open, the house, how people attend (in person, online, or both) and an online link, the type, and a **status** (going ahead, postponed, cancelled) |
-| **Tickets & registration** | Price, ticket types with their own prices, seats, an availability note, when registration closes, a **tickets or registration link**, a **Facebook event link**, and **Take sign-ups on this page** |
-| **About this event** | Hosted by, age or entry, what is included, performers or guests, extra details (dress code, parking, allergens), refunds and changes, and questions and answers |
+| **Tickets & registration** | Price, ticket types with their own prices and notes, seats, an availability note, when registration closes, a **tickets or registration link**, a **Facebook event link**, and **Take sign-ups on this page** |
+| **About this event** | Hosted by, age or entry, what is included, **performers or guests** (a name, a note and a photo each), extra details (dress code, parking, allergens), refunds and changes, and questions and answers |
 | **Menu for the evening** | The courses |
+
+**Performers and guests.** Click **Add performer**, type a name and a short note (for example *Jazz trio, 8 pm*), and click **Choose photo** to pick a picture from the Media Library. The photo shows as a small round picture beside the name on the event page. A row with no photo shows just the name.
 
 ### Tickets and sign-ups
 
@@ -31,7 +37,7 @@ Every event page ends with **Questions about this event?** It emails the event's
 
 ### Share and calendar
 
-The booking card has **Add to calendar** (Google Calendar, or a file for Apple and Outlook) and **Share this event** (Facebook, X, WhatsApp, email, copy link, and the phone's own share sheet where there is one). These are plain links: no share script is loaded. Facebook's own documentation no longer lists the simple share link the theme uses, so if it stops working, *Copy link* and the share sheet still do.
+The booking card has **Add to calendar** (Google Calendar, or a file for Apple and Outlook) and **Share this event**. You choose which share buttons show, and whether their names show beside the icons, under **Settings → Theme Settings → Social & sharing**: Facebook, X, WhatsApp, Telegram, Threads, email, copy link, and the phone's own share sheet where there is one. They are plain links: no share script is loaded. Facebook's own documentation no longer lists the simple share link the theme uses, so if it stops working, *Copy link* and the share sheet still do.
 
 ### Eventbrite and Facebook
 
@@ -43,12 +49,8 @@ Each event is described to Google as an Event, including its status, whether it 
 
 ### Click tracking
 
-Buttons on an event page send events to the data layer for Google Tag Manager: `event_register_click`, `event_signup_click`, `event_facebook_click`, `event_calendar_add` and `event_share`, each with the event's ID. Form results are not clicks: in GTM use a Page View trigger when the address contains `?signup=sent` or `?question=sent`. See [Click tracking](tracking.md) for how the data layer works.
+Buttons on an event page send events to the data layer for Google Tag Manager: `event_register_click`, `event_signup_click`, `event_facebook_click`, `event_calendar_add` and `event_share`, each with the event's ID. Form results are not clicks: in GTM use a Page View trigger when the address contains `?signup=sent` or `?question=sent`. See [Click tracking](tracking.md) for the full list and how to set it up.
 
 ## Private dining
 
 The **Private dining** block (on the home page in the demo) shows your rooms for groups and an inquiry form: date, guest range, occasion, house, message. Inquiries go to the house’s email and are saved under **Messages**.
-
-## Performers and guests
-
-In **Performers or guests**, click **Add performer**, type a name and a short note (for example *Jazz trio, 8 pm*), and click **Choose photo** to pick a picture from the Media Library. The photo shows as a small round picture beside the name on the event page. A row with no photo shows just the name.
