@@ -27,15 +27,40 @@ function cobble_setup_url( $step = '' ) {
  */
 function cobble_setup_steps() {
 	return array(
-		'brand'   => __( 'Brand', 'cobbleandcandle-core' ),
-		'look'    => __( 'Look', 'cobbleandcandle-core' ),
-		'fonts'   => __( 'Fonts', 'cobbleandcandle-core' ),
-		'content' => __( 'Content', 'cobbleandcandle-core' ),
-		'pages'   => __( 'Pages & menus', 'cobbleandcandle-core' ),
-		'blocks'  => __( 'Blocks', 'cobbleandcandle-core' ),
-		'connect' => __( 'Connect services', 'cobbleandcandle-core' ),
-		'done'    => __( 'Done', 'cobbleandcandle-core' ),
+		'brand'      => __( 'Brand', 'cobbleandcandle-core' ),
+		'look'       => __( 'Look', 'cobbleandcandle-core' ),
+		'fonts'      => __( 'Fonts', 'cobbleandcandle-core' ),
+		'content'    => __( 'Content', 'cobbleandcandle-core' ),
+		'pages'      => __( 'Pages & menus', 'cobbleandcandle-core' ),
+		'done'       => __( 'Checklist', 'cobbleandcandle-core' ),
+		'blocks'     => __( 'Blocks', 'cobbleandcandle-core' ),
+		'connect'    => __( 'Connect services', 'cobbleandcandle-core' ),
+		'newsletter' => __( 'Newsletter', 'cobbleandcandle-core' ),
+		'social'     => __( 'Social & sharing', 'cobbleandcandle-core' ),
 	);
+}
+
+/**
+ * The tabs in the menu, in two groups: the steps that take a new site from install to open (they count toward progress and
+ * lead one to the next), and the features and services that can be set any time in any order (each just saves).
+ *
+ * @return array<string, array{0: string, 1: string[]}> Group key => [label, step keys].
+ */
+function cobble_setup_step_groups() {
+	return array(
+		'setup' => array( __( 'Set up your site', 'cobbleandcandle-core' ), array( 'brand', 'look', 'fonts', 'content', 'pages', 'done' ) ),
+		'more'  => array( __( 'Features and services', 'cobbleandcandle-core' ), array( 'blocks', 'connect', 'newsletter', 'social' ) ),
+	);
+}
+
+/**
+ * Whether a tab is one of the features and services (free order, saves in place) rather than a setup step.
+ *
+ * @param string $step Step key.
+ * @return bool
+ */
+function cobble_setup_is_feature_tab( $step ) {
+	return in_array( $step, cobble_setup_step_groups()['more'][1], true );
 }
 
 /**
@@ -354,6 +379,24 @@ function cobble_setup_save() {
 				$stay = true;
 			}
 		}
+	} elseif ( 'social' === $step ) {
+		if ( isset( $_POST['cobble_social'] ) && is_array( $_POST['cobble_social'] ) ) {
+			$posted = (array) wp_unslash( $_POST['cobble_social'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every field is sanitized by cobble_social_sanitize().
+			update_option( 'cobbleandcandle_social', cobble_social_sanitize( $posted ) );
+		}
+		if ( isset( $_POST['cobbleandcandle_brand'] ) && is_array( $_POST['cobbleandcandle_brand'] ) ) {
+			$posted = (array) wp_unslash( $_POST['cobbleandcandle_brand'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every field is sanitized by cobble_sanitize_settings(), which keeps the settings that were not sent.
+			update_option( 'cobbleandcandle_brand', cobble_sanitize_settings( $posted ) );
+		}
+	} elseif ( 'newsletter' === $step ) {
+		if ( isset( $_POST['cobble_newsletter'] ) && is_array( $_POST['cobble_newsletter'] ) ) {
+			$posted = (array) wp_unslash( $_POST['cobble_newsletter'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every field is sanitized by cobble_newsletter_sanitize().
+			update_option( 'cobbleandcandle_newsletter', cobble_newsletter_sanitize( $posted ), false );
+			if ( 'mailchimp_api' === cobble_newsletter( 'mode' ) && cobble_newsletter_ready() ) {
+				set_transient( 'cobble_newsletter_check_' . get_current_user_id(), cobble_newsletter_mailchimp_check(), MINUTE_IN_SECONDS );
+				$stay = true; // Stay here to read the connection result.
+			}
+		}
 	} elseif ( 'look' === $step ) {
 		$clock = isset( $_POST['cobble_clock'] ) ? sanitize_key( wp_unslash( $_POST['cobble_clock'] ) ) : '';
 		$is24  = (bool) preg_match( '/[GH]/', (string) get_option( 'time_format' ) );
@@ -444,7 +487,12 @@ function cobble_setup_save() {
 		set_transient( 'cobble_setup_summary_' . get_current_user_id(), $summary, 10 * MINUTE_IN_SECONDS );
 	}
 
-	$keys = array_keys( cobble_setup_steps() );
+	if ( cobble_setup_is_feature_tab( $step ) ) {
+		// Features and services are not steps: save, stay on the tab, say so, and leave setup progress alone.
+		wp_safe_redirect( add_query_arg( 'notice', '' !== $notice ? $notice : 'saved', cobble_setup_url( $step ) ) );
+		exit;
+	}
+	$keys = array( 'brand', 'look', 'fonts', 'content', 'pages', 'done' );
 	$next = $stay ? $step : $keys[ min( count( $keys ) - 1, (int) array_search( $step, $keys, true ) + 1 ) ];
 	cobble_setup_update(
 		array(
@@ -475,7 +523,13 @@ function cobble_setup_form_open( $step ) {
  * @param string $label Continue label.
  */
 function cobble_setup_form_close( $step, $label = '' ) {
-	$keys = array_keys( cobble_setup_steps() );
+	if ( cobble_setup_is_feature_tab( $step ) ) {
+		echo '<p class="cobble-actions">';
+		submit_button( '' !== $label ? $label : __( 'Save changes', 'cobbleandcandle-core' ), 'primary', 'submit', false );
+		echo '</p></form>';
+		return;
+	}
+	$keys = array( 'brand', 'look', 'fonts', 'content', 'pages', 'done' );
 	$i    = (int) array_search( $step, $keys, true );
 	echo '<p class="cobble-actions">';
 	submit_button( '' !== $label ? $label : __( 'Save and continue', 'cobbleandcandle-core' ), 'primary', 'submit', false );
@@ -496,45 +550,51 @@ function cobble_setup_form_close( $step, $label = '' ) {
  * @param string                $topic Open guide on the Support tab ('' for the overview).
  */
 function cobble_render_settings_nav( array $steps, array $state, $step, $topic ) {
-	$total = count( $steps );
-	$done  = count( array_intersect( array_keys( $steps ), $state['done'] ) );
-	$n     = 0;
+	$groups = cobble_setup_step_groups();
+	$track  = array_values( array_diff( $groups['setup'][1], array( 'done' ) ) ); // The checklist is where setup ends, not a step to finish.
+	$total  = count( $track );
+	$done   = count( array_intersect( $track, $state['done'] ) );
 	?>
 	<nav class="cobble-nav" aria-label="<?php esc_attr_e( 'Theme settings', 'cobbleandcandle-core' ); ?>">
 		<div class="cobble-nav-progress">
 			<p class="cobble-nav-progress-text" id="cobble-nav-progress-text">
 				<?php
 				/* translators: 1: steps finished, 2: number of steps. */
-				echo esc_html( sprintf( __( '%1$d of %2$d steps done', 'cobbleandcandle-core' ), $done, $total ) );
+				echo esc_html( sprintf( __( '%1$d of %2$d setup steps done', 'cobbleandcandle-core' ), $done, $total ) );
 				?>
 			</p>
 			<progress class="cobble-meter" max="<?php echo esc_attr( (string) $total ); ?>" value="<?php echo esc_attr( (string) $done ); ?>" aria-labelledby="cobble-nav-progress-text"></progress>
 		</div>
-		<details class="cobble-nav-group" id="cobble-nav-setup">
-			<summary>
-				<span class="cobble-nav-group-title"><?php esc_html_e( 'Set up your site', 'cobbleandcandle-core' ); ?></span>
-				<?php if ( isset( $steps[ $step ] ) ) : ?>
-					<span class="cobble-nav-here"><span class="screen-reader-text"><?php esc_html_e( 'Open now:', 'cobbleandcandle-core' ); ?> </span><?php echo esc_html( $steps[ $step ] ); ?></span>
-				<?php endif; ?>
-			</summary>
-			<ol class="cobble-nav-steps" role="list">
-				<?php foreach ( $steps as $key => $label ) : ?>
-					<?php
-					++$n;
-					$is_done = in_array( $key, $state['done'], true );
-					?>
-					<li class="<?php echo esc_attr( trim( ( $is_done ? 'is-done ' : '' ) . ( $key === $step ? 'is-current' : '' ) ) ); ?>">
-						<a href="<?php echo esc_url( cobble_setup_url( $key ) ); ?>"<?php echo $key === $step ? ' aria-current="step"' : ''; ?>>
-							<span class="cobble-nav-num" aria-hidden="true"><?php echo $is_done ? '&#10003;' : esc_html( (string) $n ); ?></span>
-							<span class="cobble-nav-label"><?php echo esc_html( $label ); ?></span>
-							<?php if ( $is_done ) : ?>
-								<span class="screen-reader-text"><?php esc_html_e( '(done)', 'cobbleandcandle-core' ); ?></span>
-							<?php endif; ?>
-						</a>
-					</li>
-				<?php endforeach; ?>
-			</ol>
-		</details>
+		<?php foreach ( $groups as $group_key => list( $group_label, $group_steps ) ) : ?>
+			<?php $n = 0; ?>
+			<details class="cobble-nav-group" id="cobble-nav-<?php echo esc_attr( $group_key ); ?>"<?php echo in_array( $step, $group_steps, true ) ? ' open' : ''; ?>>
+				<summary>
+					<span class="cobble-nav-group-title"><?php echo esc_html( $group_label ); ?></span>
+					<?php if ( in_array( $step, $group_steps, true ) ) : ?>
+						<span class="cobble-nav-here"><span class="screen-reader-text"><?php esc_html_e( 'Open now:', 'cobbleandcandle-core' ); ?> </span><?php echo esc_html( $steps[ $step ] ); ?></span>
+					<?php endif; ?>
+				</summary>
+				<ol class="cobble-nav-steps" role="list">
+					<?php foreach ( $group_steps as $key ) : ?>
+						<?php
+						++$n;
+						$is_step = 'setup' === $group_key && 'done' !== $key;
+						$is_done = $is_step && in_array( $key, $state['done'], true );
+						$mark    = $is_done ? '&#10003;' : ( 'done' === $key ? '&#9733;' : ( 'setup' === $group_key ? esc_html( (string) $n ) : '&#8226;' ) );
+						?>
+						<li class="<?php echo esc_attr( trim( ( $is_done ? 'is-done ' : '' ) . ( $key === $step ? 'is-current' : '' ) ) ); ?>">
+							<a href="<?php echo esc_url( cobble_setup_url( $key ) ); ?>"<?php echo $key === $step ? ' aria-current="step"' : ''; ?>>
+								<span class="cobble-nav-num" aria-hidden="true"><?php echo $mark; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed entities, or an escaped number. ?></span>
+								<span class="cobble-nav-label"><?php echo esc_html( $steps[ $key ] ); ?></span>
+								<?php if ( $is_done ) : ?>
+									<span class="screen-reader-text"><?php esc_html_e( '(done)', 'cobbleandcandle-core' ); ?></span>
+								<?php endif; ?>
+							</a>
+						</li>
+					<?php endforeach; ?>
+				</ol>
+			</details>
+		<?php endforeach; ?>
 		<details class="cobble-nav-group" id="cobble-nav-help">
 			<summary>
 				<span class="cobble-nav-group-title"><?php esc_html_e( 'Support', 'cobbleandcandle-core' ); ?></span>
@@ -580,7 +640,7 @@ function cobble_render_setup_page() {
 	$topic = 'support' === $step ? cobble_support_current_topic() : '';
 	?>
 	<div class="wrap cobble-admin">
-		<?php cobble_admin_header( __( 'Theme Settings', 'cobbleandcandle-core' ), __( 'Set up your site step by step. Every step can be changed again later. Nothing you already have is deleted or overwritten.', 'cobbleandcandle-core' ), cobble_setup_url(), false ); ?>
+		<?php cobble_admin_header( __( 'Theme Settings', 'cobbleandcandle-core' ), __( 'Set up your site in a few steps, then use the features and services whenever you need them. Everything can be changed again later. Nothing you already have is deleted or overwritten.', 'cobbleandcandle-core' ), cobble_setup_url(), false ); ?>
 		<div class="cobble-shell">
 		<?php cobble_render_settings_nav( $steps, $state, $step, $topic ); ?>
 		<div class="cobble-main">
@@ -599,7 +659,9 @@ function cobble_render_setup_page() {
 				</ul>
 			</div>
 		<?php endif; ?>
-		<?php if ( 'demo' === $notice ) : ?>
+		<?php if ( 'saved' === $notice ) : ?>
+			<div class="notice notice-success inline" role="status"><p><?php esc_html_e( 'Saved.', 'cobbleandcandle-core' ); ?></p></div>
+		<?php elseif ( 'demo' === $notice ) : ?>
 			<div class="notice notice-success inline"><p><?php esc_html_e( 'Demo locations, menus, events and rooms are in. Replace them with your own whenever you like.', 'cobbleandcandle-core' ); ?></p></div>
 		<?php elseif ( 'demo-failed' === $notice ) : ?>
 			<div class="notice notice-error inline"><p><?php esc_html_e( 'The demo content could not be loaded. Reinstall Cobble & Candle Core and try again.', 'cobbleandcandle-core' ); ?></p></div>
@@ -717,6 +779,12 @@ function cobble_render_setup_page() {
 		<?php elseif ( 'connect' === $step ) : ?>
 			<?php cobble_render_connections_panel(); ?>
 
+		<?php elseif ( 'newsletter' === $step ) : ?>
+			<?php cobble_render_newsletter_tab(); ?>
+
+		<?php elseif ( 'social' === $step ) : ?>
+			<?php cobble_render_social_tab(); ?>
+
 		<?php elseif ( 'support' === $step ) : ?>
 			<?php cobble_render_support_tab( $topic ); ?>
 
@@ -725,17 +793,43 @@ function cobble_render_setup_page() {
 
 		<?php else : ?>
 			<?php cobble_render_setup_checklist( $state ); ?>
-			<h3><?php esc_html_e( 'More to explore', 'cobbleandcandle-core' ); ?></h3>
-			<ul style="list-style:disc;margin-left:20px">
-				<li><a href="<?php echo esc_url( admin_url( 'site-editor.php' ) ); ?>"><?php esc_html_e( 'Fine-tune pages in the Site Editor', 'cobbleandcandle-core' ); ?></a></li>
-				<li><a href="<?php echo esc_url( admin_url( 'tools.php?page=cobble-status' ) ); ?>"><?php esc_html_e( 'Check your site’s health and send a test email', 'cobbleandcandle-core' ); ?></a></li>
-				<li><a href="<?php echo esc_url( cobble_setup_url( 'support' ) ); ?>"><?php esc_html_e( 'Install notes, setup help and how to reach support', 'cobbleandcandle-core' ); ?></a></li>
-			</ul>
+			<?php cobble_render_where_things_live(); ?>
 			<p><a class="button button-primary" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'View your site', 'cobbleandcandle-core' ); ?></a></p>
 		<?php endif; ?>
 		</section>
 		</div>
 		</div>
 	</div>
+	<?php
+}
+
+/**
+ * A map of the admin: what lives where, so an owner knows which screen to open for each job.
+ */
+function cobble_render_where_things_live() {
+	$rows = array(
+		array( __( 'Food & drink', 'cobbleandcandle-core' ), admin_url( 'edit.php?post_type=cobble_menu_item' ), __( 'Dishes, menus and sections, allergens, photos. Import or export a spreadsheet here too.', 'cobbleandcandle-core' ) ),
+		array( __( 'Locations', 'cobbleandcandle-core' ), admin_url( 'edit.php?post_type=cobble_location' ), __( 'Each house: address, opening and holiday hours, booking and ordering links, payments.', 'cobbleandcandle-core' ) ),
+		array( __( 'Events', 'cobbleandcandle-core' ), admin_url( 'edit.php?post_type=cobble_event' ), __( 'Suppers, tastings and music: tickets, sign-ups, performers, questions.', 'cobbleandcandle-core' ) ),
+		array( __( 'Rooms & stays', 'cobbleandcandle-core' ), admin_url( 'edit.php?post_type=cobble_room' ), __( 'Rooms, prices, photos, policies, bookings and calendar sync.', 'cobbleandcandle-core' ) ),
+		array( __( 'Posts (the Journal)', 'cobbleandcandle-core' ), admin_url( 'edit.php' ), __( 'News, recipes, press quotes and diner write-ups. Pick the Journal page under Settings → Reading.', 'cobbleandcandle-core' ) ),
+		array( __( 'Messages', 'cobbleandcandle-core' ), admin_url( 'edit.php?post_type=cobble_message' ), __( 'Table requests, inquiries, contact messages and event questions, kept even if an email fails.', 'cobbleandcandle-core' ) ),
+		array( __( 'Appearance → Editor', 'cobbleandcandle-core' ), admin_url( 'site-editor.php' ), __( 'Header, footer, page layouts and the home page pattern.', 'cobbleandcandle-core' ) ),
+		array( __( 'Theme Settings: Newsletter', 'cobbleandcandle-core' ), cobble_setup_url( 'newsletter' ), __( 'Where newsletter sign-ups go (Mailchimp, Constant Contact and others) and the form’s text.', 'cobbleandcandle-core' ) ),
+		array( __( 'Theme Settings: Social & sharing', 'cobbleandcandle-core' ), cobble_setup_url( 'social' ), __( 'Share buttons for posts and events, and your profile links.', 'cobbleandcandle-core' ) ),
+		array( __( 'Theme Settings: Connect services', 'cobbleandcandle-core' ), cobble_setup_url( 'connect' ), __( 'Eventbrite, and booking and ordering links.', 'cobbleandcandle-core' ) ),
+		array( __( 'Tools → Cobble & Candle status', 'cobbleandcandle-core' ), admin_url( 'tools.php?page=cobble-status' ), __( 'A health check, a test email and the system report for support.', 'cobbleandcandle-core' ) ),
+	);
+	?>
+	<h3><?php esc_html_e( 'Where things live', 'cobbleandcandle-core' ); ?></h3>
+	<table class="widefat striped cobble-where">
+		<thead><tr><th scope="col"><?php esc_html_e( 'Open', 'cobbleandcandle-core' ); ?></th><th scope="col"><?php esc_html_e( 'For', 'cobbleandcandle-core' ); ?></th></tr></thead>
+		<tbody>
+			<?php foreach ( $rows as list( $label, $url, $text ) ) : ?>
+				<tr><th scope="row"><a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( $label ); ?></a></th><td><?php echo esc_html( $text ); ?></td></tr>
+			<?php endforeach; ?>
+		</tbody>
+	</table>
+	<p class="description"><?php esc_html_e( 'Not sure where to start? Install notes, setup help and how to reach support are under Support in the menu.', 'cobbleandcandle-core' ); ?></p>
 	<?php
 }

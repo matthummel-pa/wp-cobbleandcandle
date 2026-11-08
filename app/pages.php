@@ -38,7 +38,17 @@ function crumbs(): array
     $trail = [[__('Home', 'cobbleandcandle'), home_url('/')]];
     $post = context_post();
 
-    if ($post) {
+    if ($post && $post->post_type === 'post') {
+        $index = (int) get_option('page_for_posts');
+        if ($index) {
+            $trail[] = [plain_title($index), (string) get_permalink($index)];
+        }
+        $cats = array_values(array_filter((array) get_the_category($post->ID), fn ($c) => $c->slug !== 'uncategorized'));
+        if ($cats) {
+            $trail[] = [html_entity_decode($cats[0]->name, ENT_QUOTES, 'UTF-8'), (string) get_category_link($cats[0])];
+        }
+        $trail[] = [plain_title($post), ''];
+    } elseif ($post) {
         $type = get_post_type_object($post->post_type);
         if ($type && $type->has_archive) {
             $trail[] = [$type->labels->name, (string) get_post_type_archive_link($post->post_type)];

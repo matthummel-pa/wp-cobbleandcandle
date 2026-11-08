@@ -1,0 +1,17 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "cobbleandcandle/press-quotes",
+  "title": "Press and Diner Quotes",
+  "category": "cobbleandcandle",
+  "description": "Quote cards with stars taken from journal posts in a category (In the press, Diner write-ups). Add the quote, source and rating on each post.",
+  "keywords": ["reviews", "press", "quotes", "testimonials", "diners"],
+  "textdomain": "cobbleandcandle-core",
+  "attributes": {
+    "eyebrow": { "type": "string", "default": "In the press" },
+    "title": { "type": "string", "default": "What the papers say" },
+    "category": { "type": "string", "default": "press" },
+    "count": { "type": "number", "default": 3 }
+  },
+  "supports": { "html": false, "align": ["full"] }
+}

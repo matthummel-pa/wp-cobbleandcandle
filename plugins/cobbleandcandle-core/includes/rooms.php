@@ -151,6 +151,29 @@ function cobble_room( $room ) {
 		'size'          => (string) $meta( 'cobble_size' ),
 		'location_id'   => (int) $meta( 'cobble_location' ),
 		'amenities'     => array_values( array_intersect_key( $all, array_flip( (array) $meta( 'cobble_amenities' ) ) ) ),
+		'checkin'       => (string) $meta( 'cobble_checkin' ),
+		'checkout'      => (string) $meta( 'cobble_checkout' ),
+		'bathroom'      => (string) $meta( 'cobble_bathroom' ),
+		'view'          => (string) $meta( 'cobble_view' ),
+		'highlights'    => array_values( array_filter( array_map( 'trim', explode( "\n", (string) $meta( 'cobble_highlights' ) ) ) ) ),
+		'photos'        => array_values(
+			array_filter(
+				array_map(
+					static function ( $row ) {
+						return is_array( $row ) && ! empty( $row['image'] ) ? array(
+							'id'      => (int) $row['image'],
+							'caption' => (string) ( $row['caption'] ?? '' ),
+						) : null;
+					},
+					(array) $meta( 'cobble_photos' )
+				)
+			)
+		),
+		'breakfast'     => (string) $meta( 'cobble_breakfast' ),
+		'rules'         => array_values( array_filter( array_map( 'trim', explode( "\n", (string) $meta( 'cobble_house_rules' ) ) ) ) ),
+		'cancellation'  => (string) $meta( 'cobble_cancellation' ),
+		'nearby'        => array_values( array_filter( (array) $meta( 'cobble_nearby' ), static fn( $row ) => is_array( $row ) && '' !== trim( (string) ( $row['place'] ?? '' ) ) ) ),
+		'faqs'          => array_values( array_filter( (array) $meta( 'cobble_faqs' ), static fn( $row ) => is_array( $row ) && '' !== trim( (string) ( $row['question'] ?? '' ) ) && '' !== trim( (string) ( $row['answer'] ?? '' ) ) ) ),
 	);
 }
 

@@ -199,6 +199,12 @@ function cobble_handle_reservation() {
 	$occasion_label = $choices['occasions'][ $occasion ];
 	do_action( 'cobble_reservation_requested', compact( 'location', 'date', 'time', 'party', 'seating', 'occasion', 'seating_label', 'occasion_label', 'name', 'phone', 'email', 'requests', 'news' ), $sent, (bool) $stored );
 
+	// The guest ticked "newsletter": add them to the list set up under Theme Settings → Newsletter (Mailchimp or this site's list).
+	if ( $news && function_exists( 'cobble_newsletter_subscribe' ) && ( $sent || $stored ) ) {
+		$first_name = (string) strtok( $name, ' ' );
+		cobble_newsletter_subscribe( $email, $first_name, '' );
+	}
+
 	$done( $sent || $stored ? 'sent' : 'error' );
 }
 add_action( 'admin_post_cobble_reservation', 'cobble_handle_reservation' );

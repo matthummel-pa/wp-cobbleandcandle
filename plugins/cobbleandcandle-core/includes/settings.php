@@ -33,6 +33,19 @@ function cobble_settings_fields() {
 		'tripadvisor' => array( 'Tripadvisor', 'url', '' ),
 		'yelp'        => array( 'Yelp', 'url', '' ),
 		'google'      => array( __( 'Google Business Profile', 'cobbleandcandle-core' ), 'url', '' ),
+		'threads'     => array( 'Threads', 'url', '' ),
+		'bluesky'     => array( 'Bluesky', 'url', '' ),
+		'pinterest'   => array( 'Pinterest', 'url', '' ),
+		'whatsapp'    => array( 'WhatsApp', 'url', '' ),
+		'telegram'    => array( 'Telegram', 'url', '' ),
+		'spotify'     => array( 'Spotify', 'url', '' ),
+		'snapchat'    => array( 'Snapchat', 'url', '' ),
+		'mastodon'    => array( 'Mastodon', 'url', '' ),
+		'reddit'      => array( 'Reddit', 'url', '' ),
+		'tumblr'      => array( 'Tumblr', 'url', '' ),
+		'vimeo'       => array( 'Vimeo', 'url', '' ),
+		'twitch'      => array( 'Twitch', 'url', '' ),
+		'discord'     => array( 'Discord', 'url', '' ),
 		'webhook_url' => array( __( 'Webhook address', 'cobbleandcandle-core' ), 'webhook', __( 'Optional. An https:// address (Zapier, Make, n8n, your CRM). We send it a signed message when a guest sends a table request, an inquiry, a message or a room booking request. Leave empty to turn off.', 'cobbleandcandle-core' ) ),
 		'webhook_secret' => array( __( 'Webhook secret', 'cobbleandcandle-core' ), 'secret', __( 'Used to sign each message so the receiver can check it came from this site. Made for you when you save an address. Keep it private.', 'cobbleandcandle-core' ) ),
 		'message_months' => array( __( 'Keep guest messages and support tickets for (months)', 'cobbleandcandle-core' ), 'months', __( 'Messages and tickets older than this are deleted automatically, once a day. 0 keeps them forever. Bookings are never deleted.', 'cobbleandcandle-core' ) ),
@@ -80,7 +93,7 @@ function cobble_setting( $key, $fallback = '' ) {
  */
 function cobble_social_profiles() {
 	$out = array();
-	foreach ( array( 'instagram', 'facebook', 'tiktok', 'x', 'youtube', 'tripadvisor', 'yelp', 'google' ) as $service ) {
+	foreach ( cobble_profile_networks() as $service ) {
 		$url = cobble_setting( $service );
 		if ( '' !== $url ) {
 			$out[ $service ] = $url;
@@ -97,8 +110,15 @@ function cobble_social_profiles() {
  */
 function cobble_sanitize_settings( $input ) {
 	$input = is_array( $input ) ? $input : array();
+	$old   = (array) get_option( 'cobbleandcandle_brand', array() );
 	$out   = array();
 	foreach ( cobble_settings_fields() as $key => list( , $type ) ) {
+		// A setting that was not on the submitted form keeps its saved value (the social links have their own tab). An
+		// unticked checkbox is simply not sent, so it still turns off.
+		if ( ! array_key_exists( $key, $input ) && 'checkbox' !== $type && array_key_exists( $key, $old ) ) {
+			$out[ $key ] = $old[ $key ];
+			continue;
+		}
 		$value = isset( $input[ $key ] ) && is_scalar( $input[ $key ] ) ? (string) $input[ $key ] : ''; // options.php has already unslashed.
 		if ( 'image' === $type ) {
 			$id          = absint( $value );
@@ -179,11 +199,22 @@ function cobble_render_brand_fields() {
 	$groups = array(
 		array( __( 'Brand', 'cobbleandcandle-core' ), __( 'How your name and mark appear across the site.', 'cobbleandcandle-core' ), array( 'logo_id', 'tagline', 'est' ) ),
 		array( __( 'Search & currency', 'cobbleandcandle-core' ), __( 'Shown to Google and other search engines.', 'cobbleandcandle-core' ), array( 'cuisine', 'price_range', 'currency' ) ),
-		array( __( 'Social profiles', 'cobbleandcandle-core' ), __( 'Linked in the footer and in your search listing.', 'cobbleandcandle-core' ), array( 'instagram', 'facebook', 'tiktok', 'x', 'youtube', 'tripadvisor', 'yelp', 'google' ) ),
 		array( __( 'Demo strip', 'cobbleandcandle-core' ), __( 'For showing the theme off. A strip under the demo bar says demo content is included and introduces you. The demo bar only shows while the header’s demo switchers are on, never on a live site.', 'cobbleandcandle-core' ), array( 'creator_photo', 'creator_tagline', 'creator_button_label', 'creator_button_url' ) ),
 		array( __( 'Connections', 'cobbleandcandle-core' ), __( 'Send new requests to another system. Booking and ordering links are set on each location.', 'cobbleandcandle-core' ), array( 'webhook_url', 'webhook_secret' ) ),
 		array( __( 'Data & privacy', 'cobbleandcandle-core' ), '', array( 'message_months', 'remove_data' ) ),
 	);
+	?>
+	<p class="description">
+		<?php
+		printf(
+			/* translators: 1: link to the Social & sharing tab, 2: link to the Newsletter tab. */
+			esc_html__( 'Looking for your social profile links or the newsletter? They have their own tabs: %1$s and %2$s.', 'cobbleandcandle-core' ),
+			'<a href="' . esc_url( cobble_setup_url( 'social' ) ) . '">' . esc_html__( 'Social & sharing', 'cobbleandcandle-core' ) . '</a>',
+			'<a href="' . esc_url( cobble_setup_url( 'newsletter' ) ) . '">' . esc_html__( 'Newsletter', 'cobbleandcandle-core' ) . '</a>'
+		);
+		?>
+	</p>
+	<?php
 	foreach ( $groups as list( $heading, $intro, $keys ) ) :
 		if ( in_array( 'creator_photo', $keys, true ) && ! cobble_demo_strip_available() ) {
 			continue; // The theme build has no demo strip, so there is nothing to set.

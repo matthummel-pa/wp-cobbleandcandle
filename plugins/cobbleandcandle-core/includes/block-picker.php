@@ -54,6 +54,7 @@ function cobble_block_groups() {
 		'events'    => array( __( 'Events', 'cobbleandcandle-core' ), array( 'events-list', 'events-archive' ) ),
 		'rooms'     => array( __( 'Rooms and stays', 'cobbleandcandle-core' ), array( 'rooms-list' ) ),
 		'gallery'   => array( __( 'Gallery', 'cobbleandcandle-core' ), array( 'gallery-grid', 'gallery-mosaic' ) ),
+		'journal'   => array( __( 'Journal and newsletter', 'cobbleandcandle-core' ), array( 'journal', 'latest-posts', 'press-quotes', 'post-article', 'newsletter' ) ),
 		'frame'     => array( __( 'Site frame', 'cobbleandcandle-core' ), array( 'site-header', 'mobile-bar', 'not-found' ) ),
 	);
 	$placed = array_merge( ...array_map( static fn( $group ) => $group[1], array_values( $groups ) ) );
@@ -290,8 +291,7 @@ function cobble_render_blocks_tab() {
 		</p>
 	</form>
 	<p class="cobble-actions">
-		<a class="button" href="<?php echo esc_url( cobble_setup_url( 'pages' ) ); ?>"><?php esc_html_e( 'Back', 'cobbleandcandle-core' ); ?></a>
-		<a class="button" href="<?php echo esc_url( cobble_setup_url( 'connect' ) ); ?>"><?php esc_html_e( 'Continue', 'cobbleandcandle-core' ); ?></a>
+		<a class="button" href="<?php echo esc_url( cobble_setup_url( 'done' ) ); ?>"><?php esc_html_e( 'Back to the checklist', 'cobbleandcandle-core' ); ?></a>
 	</p>
 	<?php
 }

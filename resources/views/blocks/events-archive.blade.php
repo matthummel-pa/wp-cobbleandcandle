@@ -16,8 +16,8 @@
   <section class="section">
     <div class="container">
       @if ($featured)
-        <article class="feature card">
-          <x-media :image-id="$featured['image_id']" kind="table" ratio="r-16x9" class="feature-m" size="large" />
+        <article class="feature feature--compact card">
+          <x-media :image-id="$featured['image_id']" kind="table" ratio="r-4x3" class="feature-m" size="medium" />
           <div class="feature-b">
             <p class="eyebrow">{{ $featured['type'] !== '' ? sprintf(__('Next up · %s', 'cobbleandcandle'), $featured['type']) : __('Next up', 'cobbleandcandle') }}</p>
             <h2 class="h2"><a href="{!! esc_url($featured['url']) !!}">{{ $featured['title'] }}</a></h2>
@@ -31,15 +31,17 @@
               @if ($featured['location'] !== '')
                 <li><x-icon name="pin" />{{ $featured['location'] }}</li>
               @endif
-              @if ($featured['availability'] !== '')
-                <li><x-icon name="users" />{{ $featured['availability'] }}</li>
+              @if (\App\event_badge($featured) !== '')
+                <li><x-icon name="users" />{{ \App\event_badge($featured) }}</li>
               @endif
             </ul>
             <div class="cta-row">
-              @if ($featured['booking_url'] !== '')
-                <x-button :href="$featured['booking_url']" icon="calendar">{{ $featured['price'] !== '' ? sprintf(__('Book tickets · %s', 'cobbleandcandle'), $featured['price']) : __('Book tickets', 'cobbleandcandle') }}</x-button>
+              @php($featuredBook = $featured['booking_url'] !== '' && ($featured['state'] ?? 'open') === 'open')
+              @if ($featuredBook)
+                @php($featuredLabel = $featured['provider'] !== '' ? sprintf(__('Get tickets on %s', 'cobbleandcandle'), $featured['provider']) : __('Book tickets', 'cobbleandcandle'))
+                <x-button :href="$featured['booking_url']" icon="ticket" rel="noopener" data-track="event_register_click" :data-track-provider="strtolower($featured['provider'])" :data-track-event-id="$featured['id']" data-track-placement="archive_featured">{{ $featured['price'] !== '' ? sprintf(__('%1$s · %2$s', 'cobbleandcandle'), $featuredLabel, $featured['price']) : $featuredLabel }}</x-button>
               @endif
-              <x-button :href="$featured['url']" :variant="$featured['booking_url'] !== '' ? 'secondary' : 'primary'">{{ __('Details', 'cobbleandcandle') }}</x-button>
+              <x-button :href="$featured['url']" :variant="$featuredBook ? 'secondary' : 'primary'">{{ __('Details', 'cobbleandcandle') }}</x-button>
             </div>
           </div>
         </article>
@@ -78,8 +80,8 @@
                   @if ($event['price'] !== '')
                     <span><b>{{ $event['price'] }}</b></span>
                   @endif
-                  @if ($event['availability'] !== '')
-                    <span class="chip chip--quiet">{{ $event['availability'] }}</span>
+                  @if (\App\event_badge($event) !== '')
+                    <span class="chip chip--quiet">{{ \App\event_badge($event) }}</span>
                   @endif
                 </div>
                 <div class="evrow-a"><a class="btn btn--secondary btn--sm" href="{!! esc_url($event['url']) !!}"><span>{{ __('Details', 'cobbleandcandle') }}</span><span class="sr"> {{ sprintf(__('about %s', 'cobbleandcandle'), $event['title']) }}</span></a></div>

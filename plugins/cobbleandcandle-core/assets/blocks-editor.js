@@ -6,7 +6,7 @@
 const { registerBlockType } = wp.blocks
 const { createElement: el, Fragment } = wp.element
 const { InspectorControls, InnerBlocks, MediaUpload, MediaUploadCheck, useBlockProps } = wp.blockEditor
-const { Button, PanelBody, TextareaControl, TextControl, ToggleControl } = wp.components
+const { Button, PanelBody, SelectControl, TextareaControl, TextControl, ToggleControl } = wp.components
 const ServerSideRender = wp.serverSideRender
 const { useSelect } = wp.data
 const { __ } = wp.i18n
@@ -37,6 +37,15 @@ const LABELS = {
   locationsUrl: __('All locations link', 'cobbleandcandle-core'),
   menuUrl: __('Full menu link', 'cobbleandcandle-core'),
   pdfUrl: __('Printable PDF link', 'cobbleandcandle-core'),
+  defaultView: __('Menu layout when the page opens', 'cobbleandcandle-core'),
+  columns: __('Columns in the list layout (1 or 2)', 'cobbleandcandle-core'),
+  showSearch: __('Show the search box', 'cobbleandcandle-core'),
+  showAllergenFilter: __('Show the “Hide dishes containing” allergen filter', 'cobbleandcandle-core'),
+  showViewToggle: __('Show the List / Photos switch', 'cobbleandcandle-core'),
+  showPrint: __('Show the Print buttons', 'cobbleandcandle-core'),
+  showOrderTop: __('Show an Order online button at the top', 'cobbleandcandle-core'),
+  showCalories: __('Show calories on each dish', 'cobbleandcandle-core'),
+  showUpdated: __('Show “Menu updated” at the bottom', 'cobbleandcandle-core'),
   boardEyebrow: __('Board eyebrow', 'cobbleandcandle-core'),
   boardTitle: __('Board title', 'cobbleandcandle-core'),
   boardMenu: __('Board menu (slug, e.g. cellar)', 'cobbleandcandle-core'),
@@ -141,6 +150,10 @@ function control(key, schema, value, setAttributes) {
   if (key === 'imageIds') return el(ImageControl, { key, label, value, onChange, multiple: true })
   if (key === 'imageId') return el(ImageControl, { key, label, value, onChange, multiple: false })
   if (MULTILINE.includes(key)) return el(TextareaControl, { key, label, value: value || '', onChange, rows: 5, __nextHasNoMarginBottom: true })
+  if (schema.enum) {
+    const names = { list: __('List', 'cobbleandcandle-core'), photos: __('Photos', 'cobbleandcandle-core') }
+    return el(SelectControl, { key, label, value: value || schema.default, options: schema.enum.map((v) => ({ value: v, label: names[v] || v })), onChange, __next40pxDefaultSize: true, __nextHasNoMarginBottom: true })
+  }
   if (schema.type === 'boolean') return el(ToggleControl, { key, label, checked: !!value, onChange, __nextHasNoMarginBottom: true })
   if (schema.type === 'number' || schema.type === 'integer') {
     return el(TextControl, { key, label, type: 'number', min: 1, value: value ?? '', onChange: (v) => onChange(Number(v) || 0), __next40pxDefaultSize: true, __nextHasNoMarginBottom: true })

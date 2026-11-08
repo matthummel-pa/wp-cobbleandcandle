@@ -4,7 +4,7 @@
   "name": "cobbleandcandle/full-menu",
   "title": "Full Menu",
   "category": "cobbleandcandle",
-  "description": "Every menu as tabs, with section links, dietary filters, chef's picks, the allergen key and an order card.",
+  "description": "Every menu as tabs, with section links, search, dietary and allergen filters, a list or photo layout, print, chef's picks, the allergen key and an order card.",
   "keywords": ["menu", "dishes", "food", "allergens", "filter"],
   "textdomain": "cobbleandcandle-core",
   "attributes": {
@@ -13,7 +13,16 @@
     "allergenNote": { "type": "string", "default": "Please tell your server about any allergies before ordering. Our kitchens handle nuts, gluten and shellfish; we cannot guarantee any dish is allergen-free." },
     "orderTitle": { "type": "string", "default": "Order online" },
     "orderText": { "type": "string", "default": "Collect from any of our houses from 5pm." },
-    "orderUrl": { "type": "string", "default": "" }
+    "orderUrl": { "type": "string", "default": "" },
+    "defaultView": { "type": "string", "default": "list", "enum": ["list", "photos"] },
+    "columns": { "type": "number", "default": 2 },
+    "showSearch": { "type": "boolean", "default": true },
+    "showAllergenFilter": { "type": "boolean", "default": true },
+    "showViewToggle": { "type": "boolean", "default": true },
+    "showPrint": { "type": "boolean", "default": true },
+    "showOrderTop": { "type": "boolean", "default": true },
+    "showCalories": { "type": "boolean", "default": false },
+    "showUpdated": { "type": "boolean", "default": true }
   },
   "supports": { "html": false, "align": ["full"] }
 }

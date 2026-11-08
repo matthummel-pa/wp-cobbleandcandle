@@ -1,0 +1,11 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "cobbleandcandle/newsletter",
+  "title": "Newsletter Sign-up",
+  "category": "cobbleandcandle",
+  "description": "Your newsletter form. The text, fields and where the sign-ups go are set in Settings → Theme Settings → Newsletter.",
+  "keywords": ["newsletter", "subscribe", "email", "mailchimp", "constant contact"],
+  "textdomain": "cobbleandcandle-core",
+  "supports": { "html": false, "align": ["full"] }
+}

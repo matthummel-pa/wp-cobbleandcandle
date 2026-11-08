@@ -17,14 +17,30 @@
       'spicy' => [__('Spicy', 'cobbleandcandle'), 'chili'],
   ];
   $hid = wp_unique_id('fm-');
+  $view = ($attributes['defaultView'] ?? 'list') === 'photos' ? 'photos' : 'list';
+  $cols = (int) ($attributes['columns'] ?? 2) === 1 ? 1 : 2;
+  $allergenList = \App\allergens();
+  $showCal = (bool) ($attributes['showCalories'] ?? false);
+  $updatedGmt = '';
+  foreach ($menus as $menuForDate) {
+      $updatedGmt = max($updatedGmt, (string) ($menuForDate['updated'] ?? ''));
+  }
+  $updated = $updatedGmt !== '' ? wp_date(get_option('date_format'), strtotime($updatedGmt.' UTC')) : '';
+  $orderLinks = $attributes['orderUrl'] !== '' ? [['url' => $attributes['orderUrl'], 'label' => __('Start an order', 'cobbleandcandle')]] : ($current['order_links'] ?? []);
 @endphp
 @if ($menus)
   <div {!! $wrapper !!}>
-    <section class="section section--menu" x-data="menuFilter" aria-label="{{ __('Menus', 'cobbleandcandle') }}"
+    <section class="section section--menu" x-data="menuFilter" data-view="{{ $view }}" aria-label="{{ __('Menus', 'cobbleandcandle') }}"
              data-hidden-one="{{ __('1 dish hidden across the menus', 'cobbleandcandle') }}"
              {{-- translators: %d: number of dishes --}}
              data-hidden-many="{{ __('%d dishes hidden across the menus', 'cobbleandcandle') }}">
       <div class="container">
+        <div class="menu-print-head">
+          <p class="menu-print-site">{{ \App\site_name() }}</p>
+          @if ($current)
+            <p class="menu-print-where"><span x-text="$store.site.loc.name">{{ $current['name'] }}</span></p>
+          @endif
+        </div>
         <div class="menu-tools">
           @if ($current)
             <div class="menu-where">
@@ -42,9 +58,48 @@
             </div>
             <p class="filter-count" role="status" aria-live="polite" x-text="summary"></p>
           </fieldset>
+          <div class="menu-tools-r">
+          @if (($attributes['showOrderTop'] ?? true) && $attributes['orderTitle'] !== '')
+            <a class="btn btn--primary btn--sm menu-order-top" href="#order" @if ($attributes['orderUrl'] === '') x-show="$store.site.loc.order_links.length" @endif @if (! $orderLinks) hidden @endif><x-icon name="bag" /><span>{{ __('Order online', 'cobbleandcandle') }}</span></a>
+          @endif
           @if ($pdf !== '')
             <x-button :href="$pdf" variant="text" icon="download" class="menu-pdf">{{ __('Printable PDF', 'cobbleandcandle') }}</x-button>
           @endif
+          </div>
+        </div>
+
+        <div class="menu-tools2">
+          @if ($attributes['showSearch'] ?? true)
+            <div class="menu-search field">
+              <label for="{{ $hid }}-q">{{ __('Search the menu', 'cobbleandcandle') }}</label>
+              <div class="menu-search-in"><x-icon name="search" /><input id="{{ $hid }}-q" type="search" x-model.debounce.150ms="query" autocomplete="off" placeholder="{{ __('A dish, an ingredient…', 'cobbleandcandle') }}"></div>
+            </div>
+          @endif
+          @if (($attributes['showAllergenFilter'] ?? true) && $allergenList)
+            <details class="menu-allergens">
+              <summary><x-icon name="filter" /> {{ __('Hide dishes containing…', 'cobbleandcandle') }} <span class="menu-allergens-n" x-show="avoid.length" x-text="avoid.length" hidden></span></summary>
+              <div class="fchips">
+                @foreach ($allergenList as $key => $label)
+                  <label class="fchip"><input type="checkbox" value="{{ $key }}" x-model="avoid"><span>{{ $label }}</span></label>
+                @endforeach
+              </div>
+              <p class="muted">{{ __('Dishes with no allergen details stay on the list. Always tell your server about any allergy.', 'cobbleandcandle') }}</p>
+            </details>
+          @endif
+          <div class="menu-tools2-r">
+            @if ($attributes['showViewToggle'] ?? true)
+              <div class="fchips" role="group" aria-label="{{ __('Menu layout', 'cobbleandcandle') }}">
+                <button type="button" class="fchip-b" aria-pressed="{{ $view === 'list' ? 'true' : 'false' }}" :aria-pressed="(view === 'list').toString()" @click="setView('list')"><x-icon name="list" />{{ __('List', 'cobbleandcandle') }}</button>
+                <button type="button" class="fchip-b" aria-pressed="{{ $view === 'photos' ? 'true' : 'false' }}" :aria-pressed="(view === 'photos').toString()" @click="setView('photos')"><x-icon name="grid" />{{ __('Photos', 'cobbleandcandle') }}</button>
+              </div>
+            @endif
+            @if ($attributes['showPrint'] ?? true)
+              <button type="button" class="btn btn--secondary btn--sm" @click="print('current')"><x-icon name="print" /><span>{{ __('Print this menu', 'cobbleandcandle') }}</span></button>
+              @if (count($menus) > 1)
+                <button type="button" class="btn btn--text btn--sm" @click="print('all')"><span>{{ __('Print all menus', 'cobbleandcandle') }}</span></button>
+              @endif
+            @endif
+          </div>
         </div>
 
         <div x-data="tabs">
@@ -65,16 +120,27 @@
                   @endforeach
                 </ul>
               </nav>
-              <div class="menu-body">
+              <div class="menu-body" data-view="{{ $view }}" :data-view="view">
+                <h2 class="menu-print-title">{{ $m['term']->name }}</h2>
                 @if ($m['intro'] !== '')
                   <p class="tab-intro tab-intro--lg">{{ $m['intro'] }}</p>
+                @endif
+                @if (($m['served'] ?? '') !== '' || ! empty($m['order']))
+                  <p class="menu-served">
+                    @if (($m['served'] ?? '') !== '')
+                      <span><x-icon name="clock" />{{ $m['served'] }}</span>
+                    @endif
+                    @if (! empty($m['order']))
+                      <a class="btn btn--secondary btn--sm menu-order-own" href="{!! esc_url($m['order']['url']) !!}" target="_blank" rel="noopener"><x-icon name="bag" /><span>{{ $m['order']['label'] }}</span></a>
+                    @endif
+                  </p>
                 @endif
                 @if ($i === 0 && $picks)
                   <section class="mcat" aria-labelledby="{{ $hid }}-picks">
                     <h2 class="h3 mcat-h" id="{{ $hid }}-picks"><x-icon name="star" class="i i--fill i--accent" /> {{ __('Chef’s picks', 'cobbleandcandle') }}</h2>
                     <div class="grid-3 dish-grid dish-grid--menu">
                       @foreach ($picks as $k => $item)
-                        <x-dish-card :item="$item" :art="\App\dish_art($k)" data-locs="{{ $locs($item) }}" />
+                        <x-dish-card :item="$item" :art="\App\dish_art($k)" :show-calories="$showCal" data-locs="{{ $locs($item) }}" />
                       @endforeach
                     </div>
                   </section>
@@ -82,9 +148,9 @@
                 @foreach ($m['sections'] as $c => $section)
                   <section class="mcat" id="{{ $hid }}-{{ $i }}-{{ $c }}" aria-labelledby="{{ $hid }}-{{ $i }}-{{ $c }}-h">
                     <h2 class="h3 mcat-h" id="{{ $hid }}-{{ $i }}-{{ $c }}-h">{{ $section['term']->name }}</h2>
-                    <ul class="mlist mlist--2">
+                    <ul class="mlist mlist--{{ $cols }}">
                       @foreach ($section['items'] as $item)
-                        <x-menu-row :item="$item" heading="h3" data-locs="{{ $locs($item) }}" />
+                        <x-menu-row :item="$item" heading="h3" :show-calories="$showCal" data-locs="{{ $locs($item) }}" />
                       @endforeach
                     </ul>
                     <p class="mcat-empty" hidden>{{ __('No dishes in this section match your filters.', 'cobbleandcandle') }} <button type="button" class="btn--link" @click="clear()">{{ __('Clear filters', 'cobbleandcandle') }}</button></p>
@@ -107,6 +173,9 @@
           </div>
           @if ($attributes['allergenNote'] !== '')
             <p class="muted">{{ $attributes['allergenNote'] }}</p>
+          @endif
+          @if ($updated !== '' && ($attributes['showUpdated'] ?? true))
+            <p class="muted menu-updated">{{ sprintf(__('Menu updated %s', 'cobbleandcandle'), $updated) }}</p>
           @endif
         </div>
 

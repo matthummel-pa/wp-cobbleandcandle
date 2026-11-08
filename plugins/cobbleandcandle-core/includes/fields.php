@@ -206,6 +206,19 @@ function cobble_field_schema() {
 							'spicy' => __( 'Spicy', 'cobbleandcandle-core' ),
 						),
 					),
+					'cobble_allergens'    => array(
+						'type'    => 'checkboxes',
+						'label'   => __( 'Contains (allergens)', 'cobbleandcandle-core' ),
+						'options' => cobble_menu_allergens(),
+					),
+					'cobble_calories'     => array(
+						'type'  => 'number',
+						'label' => __( 'Calories (optional)', 'cobbleandcandle-core' ),
+					),
+					'cobble_soldout'      => array(
+						'type'  => 'boolean',
+						'label' => __( 'Sold out today (shows on the menu until you untick it)', 'cobbleandcandle-core' ),
+					),
 					'cobble_flag'         => array(
 						'type'  => 'text',
 						'label' => __( 'Flag (e.g. Chef’s pick, Popular)', 'cobbleandcandle-core' ),
@@ -225,42 +238,171 @@ function cobble_field_schema() {
 			array(
 				'title'  => __( 'When & where', 'cobbleandcandle-core' ),
 				'fields' => array(
-					'cobble_start'    => array(
+					'cobble_start'      => array(
 						'type'  => 'datetime',
 						'label' => __( 'Starts', 'cobbleandcandle-core' ),
 					),
-					'cobble_end'      => array(
+					'cobble_end'        => array(
 						'type'  => 'datetime',
 						'label' => __( 'Ends', 'cobbleandcandle-core' ),
 					),
-					'cobble_location' => array(
+					'cobble_doors'      => array(
+						'type'  => 'text',
+						'label' => __( 'Doors open (e.g. 6:30 pm)', 'cobbleandcandle-core' ),
+					),
+					'cobble_location'   => array(
 						'type'  => 'location',
 						'label' => __( 'Location', 'cobbleandcandle-core' ),
 					),
-					'cobble_type'     => array(
+					'cobble_mode'       => array(
+						'type'    => 'select',
+						'label'   => __( 'How people attend', 'cobbleandcandle-core' ),
+						'options' => array(
+							'in_person' => __( 'In person', 'cobbleandcandle-core' ),
+							'online'    => __( 'Online', 'cobbleandcandle-core' ),
+							'hybrid'    => __( 'In person and online', 'cobbleandcandle-core' ),
+						),
+						'default' => 'in_person',
+					),
+					'cobble_online_url' => array(
+						'type'  => 'url',
+						'label' => __( 'Online event or live-stream link (shown to everyone, so use a public page)', 'cobbleandcandle-core' ),
+					),
+					'cobble_type'       => array(
 						'type'  => 'text',
 						'label' => __( 'Type (e.g. Tasting, Live music)', 'cobbleandcandle-core' ),
+					),
+					'cobble_status'     => array(
+						'type'    => 'select',
+						'label'   => __( 'Status', 'cobbleandcandle-core' ),
+						'options' => array(
+							'scheduled' => __( 'Going ahead', 'cobbleandcandle-core' ),
+							'postponed' => __( 'Postponed', 'cobbleandcandle-core' ),
+							'cancelled' => __( 'Cancelled', 'cobbleandcandle-core' ),
+						),
+						'default' => 'scheduled',
 					),
 				),
 			),
 			array(
-				'title'  => __( 'Tickets', 'cobbleandcandle-core' ),
+				'title'  => __( 'Tickets & registration', 'cobbleandcandle-core' ),
 				'fields' => array(
 					'cobble_price'        => array(
 						'type'  => 'text',
 						'label' => __( 'Price (e.g. $145 pp, No cover)', 'cobbleandcandle-core' ),
 					),
+					'cobble_tiers'        => array(
+						'type'   => 'list',
+						'label'  => __( 'Ticket types (optional, for events with more than one price)', 'cobbleandcandle-core' ),
+						'add'    => __( 'Add ticket type', 'cobbleandcandle-core' ),
+						'fields' => array(
+							'name'  => array(
+								'type'  => 'text',
+								'label' => __( 'Name (e.g. General, Wine pairing)', 'cobbleandcandle-core' ),
+							),
+							'price' => array(
+								'type'  => 'text',
+								'label' => __( 'Price', 'cobbleandcandle-core' ),
+							),
+							'note'  => array(
+								'type'  => 'text',
+								'label' => __( 'Note (what it includes)', 'cobbleandcandle-core' ),
+							),
+						),
+					),
 					'cobble_capacity'     => array(
 						'type'  => 'number',
-						'label' => __( 'Seats', 'cobbleandcandle-core' ),
+						'label' => __( 'Seats (counts the sign-ups taken on this page)', 'cobbleandcandle-core' ),
 					),
 					'cobble_availability' => array(
 						'type'  => 'text',
-						'label' => __( 'Availability note (e.g. 12 seats left)', 'cobbleandcandle-core' ),
+						'label' => __( 'Availability note (e.g. 12 seats left, Sold out, Waitlist)', 'cobbleandcandle-core' ),
+					),
+					'cobble_sales_end'    => array(
+						'type'  => 'datetime',
+						'label' => __( 'Registration closes', 'cobbleandcandle-core' ),
 					),
 					'cobble_booking_url'  => array(
 						'type'  => 'url',
-						'label' => __( 'Booking link', 'cobbleandcandle-core' ),
+						'label' => __( 'Tickets or registration link (Eventbrite, Facebook, Meetup, Luma and similar)', 'cobbleandcandle-core' ),
+					),
+					'cobble_facebook_url' => array(
+						'type'  => 'url',
+						'label' => __( 'Facebook event link', 'cobbleandcandle-core' ),
+					),
+					'cobble_signup'       => array(
+						'type'  => 'boolean',
+						'label' => __( 'Take sign-ups on this page (used when there is no tickets link)', 'cobbleandcandle-core' ),
+					),
+				),
+			),
+			array(
+				'title'  => __( 'About this event', 'cobbleandcandle-core' ),
+				'fields' => array(
+					'cobble_host'     => array(
+						'type'  => 'text',
+						'label' => __( 'Hosted by', 'cobbleandcandle-core' ),
+					),
+					'cobble_age'      => array(
+						'type'  => 'text',
+						'label' => __( 'Age or entry (e.g. 18+, All ages)', 'cobbleandcandle-core' ),
+					),
+					'cobble_included' => array(
+						'type'  => 'textarea',
+						'label' => __( 'What’s included (one per line)', 'cobbleandcandle-core' ),
+					),
+					'cobble_lineup'   => array(
+						'type'   => 'list',
+						'label'  => __( 'Performers or guests', 'cobbleandcandle-core' ),
+						'add'    => __( 'Add performer', 'cobbleandcandle-core' ),
+						'fields' => array(
+							'name' => array(
+								'type'  => 'text',
+								'label' => __( 'Name', 'cobbleandcandle-core' ),
+							),
+							'note'  => array(
+								'type'  => 'text',
+								'label' => __( 'Note (e.g. Jazz trio, 8 pm)', 'cobbleandcandle-core' ),
+							),
+							'image' => array(
+								'type'  => 'image',
+								'label' => __( 'Photo', 'cobbleandcandle-core' ),
+							),
+						),
+					),
+					'cobble_details'  => array(
+						'type'   => 'list',
+						'label'  => __( 'More details (e.g. Dress code, Parking, Allergens)', 'cobbleandcandle-core' ),
+						'add'    => __( 'Add detail', 'cobbleandcandle-core' ),
+						'fields' => array(
+							'label' => array(
+								'type'  => 'text',
+								'label' => __( 'Label', 'cobbleandcandle-core' ),
+							),
+							'value' => array(
+								'type'  => 'text',
+								'label' => __( 'Detail', 'cobbleandcandle-core' ),
+							),
+						),
+					),
+					'cobble_refund'   => array(
+						'type'  => 'textarea',
+						'label' => __( 'Refunds and changes', 'cobbleandcandle-core' ),
+					),
+					'cobble_faqs'     => array(
+						'type'   => 'list',
+						'label'  => __( 'Questions and answers', 'cobbleandcandle-core' ),
+						'add'    => __( 'Add question', 'cobbleandcandle-core' ),
+						'fields' => array(
+							'question' => array(
+								'type'  => 'text',
+								'label' => __( 'Question', 'cobbleandcandle-core' ),
+							),
+							'answer'   => array(
+								'type'  => 'textarea',
+								'label' => __( 'Answer', 'cobbleandcandle-core' ),
+							),
+						),
 					),
 				),
 			),
@@ -281,6 +423,42 @@ function cobble_field_schema() {
 								'label' => __( 'Note', 'cobbleandcandle-core' ),
 							),
 						),
+					),
+				),
+			),
+		),
+		'post'             => array(
+			array(
+				'title'  => __( 'Search and sharing (optional)', 'cobbleandcandle-core' ),
+				'fields' => array(
+					'cobble_seo_title'       => array(
+						'type'  => 'text',
+						'label' => __( 'Search title (about 60 characters; empty uses the post title)', 'cobbleandcandle-core' ),
+					),
+					'cobble_seo_description' => array(
+						'type'  => 'textarea',
+						'label' => __( 'Search description (up to 155 characters; empty uses the excerpt)', 'cobbleandcandle-core' ),
+					),
+				),
+			),
+			array(
+				'title'  => __( 'Press or diner review (optional)', 'cobbleandcandle-core' ),
+				'fields' => array(
+					'cobble_press_source' => array(
+						'type'  => 'text',
+						'label' => __( 'Who said it (publication, or the diner’s first name)', 'cobbleandcandle-core' ),
+					),
+					'cobble_press_quote'  => array(
+						'type'  => 'textarea',
+						'label' => __( 'Pull quote shown on cards and the Story page', 'cobbleandcandle-core' ),
+					),
+					'cobble_press_rating' => array(
+						'type'  => 'number',
+						'label' => __( 'Rating out of 5 (leave 0 for none)', 'cobbleandcandle-core' ),
+					),
+					'cobble_press_url'    => array(
+						'type'  => 'url',
+						'label' => __( 'Link to the full review', 'cobbleandcandle-core' ),
 					),
 				),
 			),
@@ -324,12 +502,109 @@ function cobble_field_schema() {
 				),
 			),
 			array(
+				'title'  => __( 'At a glance', 'cobbleandcandle-core' ),
+				'fields' => array(
+					'cobble_checkin' => array(
+						'type'  => 'text',
+						'label' => __( 'Check-in from (e.g. 3 pm)', 'cobbleandcandle-core' ),
+					),
+					'cobble_checkout' => array(
+						'type'  => 'text',
+						'label' => __( 'Check-out by (e.g. 11 am)', 'cobbleandcandle-core' ),
+					),
+					'cobble_bathroom' => array(
+						'type'  => 'text',
+						'label' => __( 'Bathroom (e.g. Private ensuite with a walk-in shower)', 'cobbleandcandle-core' ),
+					),
+					'cobble_view' => array(
+						'type'  => 'text',
+						'label' => __( 'View (e.g. Over the harbour)', 'cobbleandcandle-core' ),
+					),
+					'cobble_highlights' => array(
+						'type'  => 'textarea',
+						'label' => __( 'What makes it special (one per line)', 'cobbleandcandle-core' ),
+					),
+				),
+			),
+			array(
 				'title'  => __( 'Amenities', 'cobbleandcandle-core' ),
 				'fields' => array(
 					'cobble_amenities' => array(
 						'type'    => 'checkboxes',
 						'label'   => __( 'In the room', 'cobbleandcandle-core' ),
 						'options' => cobble_room_amenities(),
+					),
+				),
+			),
+			array(
+				'title'  => __( 'Photos', 'cobbleandcandle-core' ),
+				'fields' => array(
+					'cobble_photos' => array(
+						'type'   => 'list',
+						'label'  => __( 'Room photos (the first one after the main photo)', 'cobbleandcandle-core' ),
+						'add'    => __( 'Add photo', 'cobbleandcandle-core' ),
+						'fields' => array(
+							'image' => array(
+								'type'  => 'image',
+								'label' => __( 'Photo', 'cobbleandcandle-core' ),
+							),
+							'caption' => array(
+								'type'  => 'text',
+								'label' => __( 'Caption (e.g. The writing desk by the window)', 'cobbleandcandle-core' ),
+							),
+						),
+					),
+				),
+			),
+			array(
+				'title'  => __( 'Breakfast and policies', 'cobbleandcandle-core' ),
+				'fields' => array(
+					'cobble_breakfast' => array(
+						'type'  => 'text',
+						'label' => __( 'Breakfast (e.g. Served 8 to 10 am in the dining room)', 'cobbleandcandle-core' ),
+					),
+					'cobble_house_rules' => array(
+						'type'  => 'textarea',
+						'label' => __( 'House rules (one per line)', 'cobbleandcandle-core' ),
+					),
+					'cobble_cancellation' => array(
+						'type'  => 'textarea',
+						'label' => __( 'Cancellation policy', 'cobbleandcandle-core' ),
+					),
+				),
+			),
+			array(
+				'title'  => __( 'Nearby and questions', 'cobbleandcandle-core' ),
+				'fields' => array(
+					'cobble_nearby' => array(
+						'type'   => 'list',
+						'label'  => __( 'Nearby (a place and how far)', 'cobbleandcandle-core' ),
+						'add'    => __( 'Add place', 'cobbleandcandle-core' ),
+						'fields' => array(
+							'place' => array(
+								'type'  => 'text',
+								'label' => __( 'Place (e.g. Cathedral Close)', 'cobbleandcandle-core' ),
+							),
+							'distance' => array(
+								'type'  => 'text',
+								'label' => __( 'How far (e.g. 3 min walk)', 'cobbleandcandle-core' ),
+							),
+						),
+					),
+					'cobble_faqs' => array(
+						'type'   => 'list',
+						'label'  => __( 'Questions and answers', 'cobbleandcandle-core' ),
+						'add'    => __( 'Add question', 'cobbleandcandle-core' ),
+						'fields' => array(
+							'question' => array(
+								'type'  => 'text',
+								'label' => __( 'Question', 'cobbleandcandle-core' ),
+							),
+							'answer' => array(
+								'type'  => 'textarea',
+								'label' => __( 'Answer', 'cobbleandcandle-core' ),
+							),
+						),
 					),
 				),
 			),
@@ -371,6 +646,7 @@ function cobble_field_rest_schema( array $field ) {
 		case 'boolean':
 			return array( 'type' => 'boolean' );
 		case 'location':
+		case 'image':
 			return array( 'type' => 'integer' );
 		case 'locations':
 			return array(
@@ -443,6 +719,10 @@ function cobble_sanitize_field( $value, array $field ) {
 			return preg_match( '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/', (string) $value ) ? (string) $value : '';
 		case 'location':
 			return absint( $value );
+		case 'image':
+			// A photo from the Media Library, kept as its ID. Anything that is not an image becomes "no photo".
+			$id = absint( $value );
+			return $id && wp_attachment_is_image( $id ) && ( ! is_user_logged_in() || current_user_can( 'read_post', $id ) ) ? $id : 0; // Logged-out runs are WP-CLI imports.
 		case 'locations':
 			return array_values( array_filter( array_map( 'absint', (array) $value ) ) );
 		case 'checkboxes':

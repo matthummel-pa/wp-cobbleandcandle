@@ -8,7 +8,11 @@
  *
  * Columns (header row, any order, case-insensitive): menu, section, name, description, price,
  * sizes ("Glass: $12 | Bottle: $48"), diet ("v, gf" or "vegetarian, gluten-free"), flag,
- * chef_pick (yes/no), menu_intro.
+ * chef_pick (yes/no), menu_intro, allergens ("milk, eggs, tree nuts"), calories, sold_out (yes/no),
+ * menu_served ("Brunch, Sat and Sun"), menu_order_url.
+ *
+ * Common spreadsheet headings are understood too (category = section, item or item name = name,
+ * dietary = diet, and so on), and a file with no menu column puts every dish in a menu called Menu.
  *
  * @package CobbleAndCandleCore
  */
@@ -21,7 +25,76 @@ defined( 'ABSPATH' ) || exit;
  * @return array<int, string>
  */
 function cobble_menu_csv_columns() {
-	return array( 'menu', 'section', 'name', 'description', 'price', 'sizes', 'diet', 'flag', 'chef_pick', 'menu_intro' );
+	return array( 'menu', 'section', 'name', 'description', 'price', 'sizes', 'diet', 'flag', 'chef_pick', 'menu_intro', 'allergens', 'calories', 'sold_out', 'menu_served', 'menu_order_url' );
+}
+
+/**
+ * Other names a column may have in a spreadsheet: heading (lowercase, spaces as underscores) => our column.
+ *
+ * @return array<string, string>
+ */
+function cobble_menu_csv_aliases() {
+	return array(
+		'category'          => 'section',
+		'categories'        => 'section',
+		'course'            => 'section',
+		'group'             => 'section',
+		'item'              => 'name',
+		'item_name'         => 'name',
+		'dish'              => 'name',
+		'dish_name'         => 'name',
+		'title'             => 'name',
+		'desc'              => 'description',
+		'details'           => 'description',
+		'cost'              => 'price',
+		'size'              => 'sizes',
+		'variations'        => 'sizes',
+		'dietary'           => 'diet',
+		'dietary_tags'      => 'diet',
+		'tags'              => 'flag',
+		'badge'             => 'flag',
+		'chef'              => 'chef_pick',
+		'chefs_pick'        => 'chef_pick',
+		'featured'          => 'chef_pick',
+		'allergen'          => 'allergens',
+		'contains'          => 'allergens',
+		'cal'               => 'calories',
+		'kcal'              => 'calories',
+		'soldout'           => 'sold_out',
+		'sold_out_today'    => 'sold_out',
+		'unavailable'       => 'sold_out',
+		'86d'               => 'sold_out',
+		'served'            => 'menu_served',
+		'menu_hours'        => 'menu_served',
+		'order_url'         => 'menu_order_url',
+		'menu_order_link'   => 'menu_order_url',
+	);
+}
+
+/**
+ * Allergen words accepted in a CSV: word => stored key. The keys and labels of the allergen list, plus a few usual spellings.
+ *
+ * @return array<string, string>
+ */
+function cobble_menu_csv_allergens() {
+	$words = array(
+		'dairy'               => 'milk',
+		'egg'                 => 'eggs',
+		'crustacean'          => 'shellfish',
+		'crustaceans'         => 'shellfish',
+		'crustacean shellfish' => 'shellfish',
+		'tree nut'            => 'tree_nuts',
+		'nuts'                => 'tree_nuts',
+		'peanut'              => 'peanuts',
+		'soya'                => 'soy',
+		'soybeans'            => 'soy',
+	);
+	foreach ( cobble_menu_allergens() as $key => $label ) {
+		$words[ $key ]                      = $key;
+		$words[ str_replace( '_', ' ', $key ) ] = $key;
+		$words[ strtolower( (string) $label ) ] = $key;
+	}
+	return $words;
 }
 
 /**
@@ -96,7 +169,15 @@ function cobble_parse_menu_csv( $path ) {
 		static fn( $cell ) => str_replace( ' ', '_', strtolower( trim( (string) preg_replace( '/^\xEF\xBB\xBF/', '', (string) $cell ) ) ) ),
 		$header
 	);
-	$missing   = array_diff( array( 'menu', 'section', 'name' ), $header );
+	$note         = static function ( $message ) use ( &$errors ) {
+		if ( count( $errors ) < 100 ) { // A broken file must not build a huge error list.
+			$errors[] = $message;
+		}
+	};
+	$aliases      = cobble_menu_csv_aliases();
+	$header       = array_map( static fn( $name ) => in_array( $name, cobble_menu_csv_columns(), true ) ? $name : ( $aliases[ $name ] ?? $name ), $header );
+	$default_menu = ! in_array( 'menu', $header, true ) && in_array( 'section', $header, true ) && in_array( 'name', $header, true );
+	$missing      = array_diff( $default_menu ? array( 'section', 'name' ) : array( 'menu', 'section', 'name' ), $header );
 	if ( $missing ) {
 		fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 		return array(
@@ -105,14 +186,13 @@ function cobble_parse_menu_csv( $path ) {
 			'errors' => array( sprintf( __( 'Missing columns: %s. The first row must name the columns.', 'cobbleandcandle-core' ), implode( ', ', $missing ) ) ),
 		);
 	}
-	$diets   = cobble_menu_csv_diets();
-	$line    = 1;
+	$diets     = cobble_menu_csv_diets();
+	$allergens = cobble_menu_csv_allergens();
+	$line      = 1;
+	if ( $default_menu ) {
+		$note( __( 'The file has no menu column, so every dish goes into a menu called Menu.', 'cobbleandcandle-core' ) );
+	}
 	$present = array_values( array_intersect( cobble_menu_csv_columns(), $header ) );
-	$note    = static function ( $message ) use ( &$errors ) {
-		if ( count( $errors ) < 100 ) { // A broken file must not build a huge error list.
-			$errors[] = $message;
-		}
-	};
 	while ( false !== ( $cells = fgetcsv( $handle, 0, ',', '"', '' ) ) ) { // phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition.FoundInWhileCondition
 		++$line;
 		if ( count( $rows ) >= 2000 || $line > 5000 ) {
@@ -135,7 +215,7 @@ function cobble_parse_menu_csv( $path ) {
 		$row  = array(
 			'line'        => $line,
 			'present'     => $present,
-			'menu'        => sanitize_text_field( $cell( 'menu' ) ),
+			'menu'        => $default_menu ? __( 'Menu', 'cobbleandcandle-core' ) : sanitize_text_field( $cell( 'menu' ) ),
 			'section'     => sanitize_text_field( $cell( 'section' ) ),
 			'name'        => sanitize_text_field( $cell( 'name' ) ),
 			'description' => sanitize_textarea_field( $cell( 'description' ) ),
@@ -143,8 +223,13 @@ function cobble_parse_menu_csv( $path ) {
 			'flag'        => sanitize_text_field( $cell( 'flag' ) ),
 			'chef_pick'   => in_array( strtolower( $cell( 'chef_pick' ) ), array( '1', 'yes', 'y', 'true', 'x' ), true ),
 			'menu_intro'  => sanitize_text_field( $cell( 'menu_intro' ) ),
+			'menu_served' => sanitize_text_field( $cell( 'menu_served' ) ),
+			'menu_order_url' => cobble_menu_csv_link( $cell( 'menu_order_url' ) ),
+			'calories'    => (int) preg_replace( '/[^0-9]/', '', $cell( 'calories' ) ),
+			'sold_out'    => in_array( strtolower( $cell( 'sold_out' ) ), array( '1', 'yes', 'y', 'true', 'x' ), true ),
 			'variants'    => array(),
 			'diet'        => array(),
+			'allergens'   => array(),
 		);
 		if ( '' === $row['menu'] || '' === $row['section'] || '' === $row['name'] ) {
 			/* translators: %d: line number */
@@ -167,13 +252,33 @@ function cobble_parse_menu_csv( $path ) {
 			}
 		}
 		$row['diet'] = array_values( array_unique( $row['diet'] ) );
-		$rows[]      = $row;
+		foreach ( array_filter( array_map( 'trim', preg_split( '/[,;|]/', strtolower( $cell( 'allergens' ) ) ) ?: array() ) ) as $word ) {
+			if ( isset( $allergens[ $word ] ) ) {
+				$row['allergens'][] = $allergens[ $word ];
+			} else {
+				/* translators: 1: line number, 2: unknown word */
+				$note( sprintf( __( 'Line %1$d: unknown allergen "%2$s" ignored.', 'cobbleandcandle-core' ), $line, $word ) );
+			}
+		}
+		$row['allergens'] = array_values( array_unique( $row['allergens'] ) );
+		$rows[]           = $row;
 	}
 	fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 	return array(
 		'rows'   => $rows,
 		'errors' => $errors,
 	);
+}
+
+/**
+ * A web link from a cell, or an empty string.
+ *
+ * @param string $value Cell.
+ * @return string
+ */
+function cobble_menu_csv_link( $value ) {
+	$url = esc_url_raw( (string) $value );
+	return '' !== $url && cobble_is_web_link( $url ) ? $url : '';
 }
 
 /**
@@ -342,9 +447,18 @@ function cobble_handle_menu_import_run() {
 			++$counts['skipped'];
 			continue;
 		}
-		if ( '' !== $row['menu_intro'] && ! isset( $intros[ $menu_id ] ) ) {
+		if ( ! isset( $intros[ $menu_id ] ) ) {
 			$intros[ $menu_id ] = true;
-			update_term_meta( $menu_id, 'cobble_intro', $row['menu_intro'] );
+			// Menu-level cells: set once per menu from its first filled-in row, never blanked by an empty cell.
+			foreach ( array(
+				'cobble_intro'     => $row['menu_intro'],
+				'cobble_served'    => $row['menu_served'],
+				'cobble_order_url' => $row['menu_order_url'],
+			) as $term_key => $term_value ) {
+				if ( '' !== $term_value ) {
+					update_term_meta( $menu_id, $term_key, $term_value );
+				}
+			}
 		}
 		$key      = $menu_id . '-' . $section_id;
 		$existing = cobble_menu_csv_match( $row ); // Re-check: the preview may be 30 minutes old.
@@ -358,6 +472,9 @@ function cobble_handle_menu_import_run() {
 			'diet'      => array( 'cobble_diet', $row['diet'] ),
 			'flag'      => array( 'cobble_flag', $row['flag'] ),
 			'chef_pick' => array( 'cobble_chef_pick', $row['chef_pick'] ),
+			'allergens' => array( 'cobble_allergens', $row['allergens'] ),
+			'calories'  => array( 'cobble_calories', $row['calories'] ),
+			'sold_out'  => array( 'cobble_soldout', $row['sold_out'] ),
 		);
 		$present = (array) ( $row['present'] ?? cobble_menu_csv_columns() );
 		$postarr = array(
@@ -447,13 +564,15 @@ function cobble_handle_menu_export() {
 	$sample = ! empty( $_GET['sample'] );
 	$lines  = array();
 	if ( $sample ) {
-		$lines[] = array( 'Dinner', 'Starters', 'Oyster, cucumber & dill', 'Buttermilk, caviar', '$9', '', 'gf', '', 'no', 'Served from 5:30pm' );
-		$lines[] = array( 'Dinner', 'Mains', 'Dry-aged duck, two ways', 'Cherry, chicory, duck-fat potatoes', '$42', '', '', 'Signature', 'yes', '' );
-		$lines[] = array( 'Wine', 'By the glass', 'House red', 'Ask for today’s pour', '', 'Glass: $12 | Bottle: $48', 'vg', '', 'no', '' );
+		$lines[] = array( 'Dinner', 'Starters', 'Oyster, cucumber & dill', 'Buttermilk, caviar', '$9', '', 'gf', '', 'no', 'Served from 5:30pm', 'shellfish, milk', '180', 'no', 'Dinner, from 5:30 pm', '' );
+		$lines[] = array( 'Dinner', 'Mains', 'Dry-aged duck, two ways', 'Cherry, chicory, duck-fat potatoes', '$42', '', '', 'Signature', 'yes', '', '', '', 'no', '', '' );
+		$lines[] = array( 'Wine', 'By the glass', 'House red', 'Ask for today’s pour', '', 'Glass: $12 | Bottle: $48', 'vg', '', 'no', '', '', '', 'no', '', '' );
 	} else {
 		$diet_words = array_flip( array( 'v', 'vg', 'gf', 'spicy' ) );
 		foreach ( cobble_get_menus() as $menu ) {
-			$intro = (string) get_term_meta( $menu['term']->term_id, 'cobble_intro', true );
+			$intro  = (string) get_term_meta( $menu['term']->term_id, 'cobble_intro', true );
+			$served = (string) $menu['served'];
+			$order  = (string) get_term_meta( $menu['term']->term_id, 'cobble_order_url', true );
 			foreach ( $menu['sections'] as $section ) {
 				$section_name = $section['term']->name;
 				foreach ( $section['items'] as $item ) {
@@ -476,8 +595,15 @@ function cobble_handle_menu_export() {
 						(string) get_post_meta( $item['id'], 'cobble_flag', true ),
 						get_post_meta( $item['id'], 'cobble_chef_pick', true ) ? 'yes' : 'no',
 						$intro,
+						implode( ', ', array_map( static fn( $key ) => str_replace( '_', ' ', $key ), (array) $item['allergens'] ) ),
+						$item['calories'] > 0 ? (string) $item['calories'] : '',
+						$item['soldout'] ? 'yes' : 'no',
+						$served,
+						$order,
 					);
-					$intro    = ''; // Once per menu is enough.
+					$intro    = ''; // Menu-level cells once per menu are enough.
+					$served   = '';
+					$order    = '';
 				}
 			}
 		}

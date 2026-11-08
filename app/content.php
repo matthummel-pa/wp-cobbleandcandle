@@ -89,3 +89,45 @@ function rooms(int $limit = 50): array
         'from' => $room['price_night'] > 0 ? cobble_money(min(array_filter([$room['price_night'], $room['price_weekend']]))) : '',
     ], array_slice(cobble_get_rooms(), 0, $limit));
 }
+
+/**
+ * The allergens a dish can be marked with: key => label (empty when the Core plugin is not active).
+ *
+ * @return array<string, string>
+ */
+function allergens(): array
+{
+    return function_exists('cobble_menu_allergens') ? (array) cobble_menu_allergens() : [];
+}
+
+/**
+ * Labels for a dish's allergen keys, in the list's order.
+ *
+ * @param  list<string>  $keys  Allergen keys from a cobble_menu_item() array.
+ * @return list<string>
+ */
+function allergen_labels(array $keys): array
+{
+    return array_values(array_intersect_key(allergens(), array_flip($keys)));
+}
+
+/**
+ * The short status label for an event on a card or row: Cancelled, Postponed, Sold out, Registration closed, "3 seats left",
+ * or the editor's own availability note. Empty when there is nothing to say.
+ *
+ * @param  array<string, mixed>  $event  A cobble_event() array.
+ */
+function event_badge(array $event): string
+{
+    $left = $event['seats_left'] ?? null;
+
+    return match ($event['state'] ?? 'open') {
+        'cancelled' => __('Cancelled', 'cobbleandcandle'),
+        'postponed' => __('Postponed', 'cobbleandcandle'),
+        'sold_out' => __('Sold out', 'cobbleandcandle'),
+        'closed' => __('Registration closed', 'cobbleandcandle'),
+        'past' => '',
+        // translators: %d: number of seats left.
+        default => $left !== null ? sprintf(_n('%d seat left', '%d seats left', (int) $left, 'cobbleandcandle'), (int) $left) : (string) ($event['availability'] ?? ''),
+    };
+}
