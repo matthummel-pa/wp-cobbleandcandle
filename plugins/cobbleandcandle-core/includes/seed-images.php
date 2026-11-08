@@ -2,7 +2,7 @@
 /**
  * Sample photos for the demo content import.
  *
- * The photos live in data/sample-images/ (small WebP files; credits.json names the photographer and licence of each).
+ * The photos live in the theme, in resources/sample-images/ (small WebP files; credits.json names the photographer and licence of each).
  * The importer copies one into the Media Library the first time it is used, then reuses it. It only fills places that
  * have no photo yet: a photo you chose is never replaced.
  *
@@ -12,6 +12,27 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * The folder that holds the sample photos: the theme's resources/sample-images/ (the plugin zip stays small), or the plugin's own
+ * data/sample-images/ if a site keeps them there.
+ *
+ * @return string Folder path with a trailing slash, or an empty string when there is none.
+ */
+function cobble_seed_images_dir() {
+	$dirs = array( trailingslashit( get_template_directory() ) . 'resources/sample-images/', COBBLE_CORE_DIR . 'data/sample-images/' );
+	/**
+	 * Folders to look in for the sample photos (first one that exists wins).
+	 *
+	 * @param string[] $dirs Folder paths with a trailing slash.
+	 */
+	foreach ( (array) apply_filters( 'cobble_sample_images_dirs', $dirs ) as $dir ) {
+		if ( is_dir( $dir ) ) {
+			return $dir;
+		}
+	}
+	return '';
+}
+
+/**
  * The credits file: slot => title, author, licence, source, alt.
  *
  * @return array<string, array<string, string>>
@@ -19,8 +40,8 @@ defined( 'ABSPATH' ) || exit;
 function cobble_seed_credits() {
 	static $credits = null;
 	if ( null === $credits ) {
-		$file    = COBBLE_CORE_DIR . 'data/sample-images/credits.json';
-		$decoded = is_readable( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : array(); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local plugin file.
+		$file    = cobble_seed_images_dir() . 'credits.json';
+		$decoded = '' !== cobble_seed_images_dir() && is_readable( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : array(); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local plugin file.
 		$credits = is_array( $decoded ) ? $decoded : array();
 	}
 	return $credits;
@@ -78,8 +99,8 @@ function cobble_seed_image( $slot, $category = '' ) {
  * @return int Attachment ID or 0.
  */
 function cobble_seed_add_image( $slot ) {
-	$source = COBBLE_CORE_DIR . 'data/sample-images/' . $slot . '.webp';
-	if ( ! is_readable( $source ) ) {
+	$source = cobble_seed_images_dir() . $slot . '.webp';
+	if ( '' === cobble_seed_images_dir() || ! is_readable( $source ) ) {
 		return 0;
 	}
 	$upload = wp_upload_dir();

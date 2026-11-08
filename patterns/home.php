@@ -96,7 +96,7 @@
 <!-- /wp:quote -->
 <!-- /wp:cobbleandcandle/reviews -->
 
-<!-- wp:cobbleandcandle/gallery-mosaic {"align": "full", "imageIds": <?php echo wp_json_encode(function_exists('cobble_sample_gallery_ids') ? cobble_sample_gallery_ids(6) : array()); ?>} /-->
+<!-- wp:cobbleandcandle/gallery-mosaic {"align": "full", "imageIds": <?php echo wp_json_encode(function_exists('cobble_sample_gallery_ids') ? cobble_sample_gallery_ids(6) : []); ?>} /-->
 
 <!-- wp:cobbleandcandle/private-dining {"align": "full", "imageId": <?php echo function_exists('cobble_sample_image_id') ? (int) cobble_sample_image_id('private') : 0; ?>} -->
 <!-- wp:paragraph {"className": "eyebrow"} -->
