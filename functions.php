@@ -80,6 +80,12 @@ if (! function_exists('cobbleandcandle_fs')) {
                 'has_paid_plans' => true,
                 'is_org_compliant' => false, // Sold from matthummel.com, not wp.org: no gatekeeper, no free build.
                 'menu' => [
+                    // Give Freemius a real settings page: the setup wizard. Freemius shows license
+                    // activation there until the license is active. Without a menu slug, a premium-only
+                    // theme switches back to the previous theme as soon as the owner opens any other
+                    // admin page before activating the license.
+                    'slug' => 'cobble-setup',
+                    'parent' => ['slug' => 'options-general.php'],
                     'support' => false, // Support is by email (hello@matthummel.com), not a forum tab.
                 ],
             ]);
