@@ -186,22 +186,52 @@ Alpine.data('tabs', () => ({
 /* Full menu: dietary filters (AND logic) and per-location availability, with a live count (HANDOFF §3, §8). */
 Alpine.data('menuFilter', () => ({
   diets: [],
+  avoid: [],
+  query: '',
+  view: 'list',
   summary: '',
   init() {
+    this.view = this.$root.dataset.view || 'list'
+    // A visitor's own choice of layout is remembered on this device.
+    try { const saved = localStorage.getItem('cobble-menu-view'); if (saved === 'list' || saved === 'photos') this.view = saved } catch {}
     Alpine.effect(() => this.apply())
+  },
+  setView(view) {
+    this.view = view
+    try { localStorage.setItem('cobble-menu-view', view) } catch {}
   },
   clear() {
     this.diets = []
+    this.avoid = []
+    this.query = ''
+  },
+  /* Print the menu being looked at ('current') or every menu ('all'). The print styles read data-printing on the page. */
+  print(scope) {
+    // The other menus are hidden with the hidden attribute, which no print style can override: show them for the print and put them back after.
+    const others = scope === 'all' ? [...this.$root.querySelectorAll('.menu-panel[hidden]')] : []
+    const done = () => {
+      delete root.dataset.printing
+      others.forEach((el) => { el.hidden = true })
+      window.removeEventListener('afterprint', done)
+    }
+    others.forEach((el) => { el.hidden = false })
+    root.dataset.printing = scope
+    window.addEventListener('afterprint', done)
+    window.print()
   },
   apply() {
     const slug = Alpine.store('site').loc.slug || ''
     const diets = [...this.diets]
+    const avoid = [...this.avoid]
+    const query = this.query.trim().toLowerCase()
+    const filtering = diets.length > 0 || avoid.length > 0 || query !== ''
     let hidden = 0
     this.$root.querySelectorAll('.mrow, .dish').forEach((el) => {
       const diet = (el.dataset.diet || '').split(' ')
+      const allergens = (el.dataset.allergens || '').split(' ').filter(Boolean)
       const locs = (el.dataset.locs || '').split(' ').filter(Boolean)
       const here = !slug || !locs.length || locs.includes(slug)
-      const match = diets.every((d) => diet.includes(d))
+      const match = diets.every((d) => diet.includes(d)) && !avoid.some((a) => allergens.includes(a)) && (!query || (el.dataset.search || '').includes(query))
       el.hidden = !(here && match)
       if (here && !match) hidden++
     })
@@ -209,11 +239,11 @@ Alpine.data('menuFilter', () => ({
     this.$root.querySelectorAll('.mcat').forEach((section) => {
       const empty = !section.querySelector('.mrow:not([hidden]), .dish:not([hidden])')
       const note = section.querySelector('.mcat-empty')
-      section.hidden = empty && (!diets.length || !note)
+      section.hidden = empty && (!filtering || !note)
       if (note) note.hidden = !empty
     })
     const { hiddenOne, hiddenMany } = this.$root.dataset
-    this.summary = !diets.length ? '' : hidden === 1 ? hiddenOne : hiddenMany.replace('%d', hidden)
+    this.summary = !filtering ? '' : hidden === 1 ? hiddenOne : hiddenMany.replace('%d', hidden)
   },
 }))
 
@@ -445,6 +475,91 @@ Alpine.data('gallery', () => ({
   },
 }))
 
+/* Journal: categories, sort, search and page numbers swap the posts in place with a short fade. Real links stay in the
+   markup, so without JavaScript (or on any error) the browser simply follows them. */
+Alpine.data('journalFilter', () => ({
+  busy: false,
+  cache: new Map(),
+  init() {
+    history.replaceState({ journal: true }, '', location.href)
+    window.addEventListener('popstate', (e) => {
+      if (e.state && e.state.journal) this.go(location.href, false)
+    })
+  },
+  link(e) {
+    const a = e.target.closest('a')
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    if (!a.closest('[data-j="chips"], [data-j="sort"], .jpages')) return
+    const url = new URL(a.href, location.href)
+    if (url.origin !== location.origin) return
+    e.preventDefault()
+    this.go(url.href, true, a)
+  },
+  search(e) {
+    const form = e.target.closest('.jsearch')
+    if (!form) return
+    e.preventDefault()
+    const url = new URL(form.action, location.href)
+    url.search = ''
+    new FormData(form).forEach((v, k) => url.searchParams.set(k, v))
+    this.go(url.href, true)
+  },
+  async fetchDoc(href) {
+    if (!this.cache.has(href)) {
+      const res = await fetch(href, { headers: { 'X-Requested-With': 'fetch' } })
+      if (!res.ok) throw new Error('bad response')
+      this.cache.set(href, new DOMParser().parseFromString(await res.text(), 'text/html'))
+    }
+    return this.cache.get(href)
+  },
+  async go(href, push, from) {
+    if (this.busy) return
+    this.busy = true
+    const root = this.$root
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const fading = [...root.querySelectorAll('.jfade')]
+    fading.forEach((el) => el.classList.add('is-fading'))
+    try {
+      const [doc] = await Promise.all([this.fetchDoc(href), new Promise((r) => setTimeout(r, reduce ? 0 : 200))])
+      const next = doc.querySelector('[x-data="journalFilter"]')
+      if (!next) throw new Error('not a journal page')
+      for (const key of ['head', 'feature', 'grid', 'extras']) {
+        const old = root.querySelector(`[data-j="${key}"]`)
+        const fresh = next.querySelector(`[data-j="${key}"]`)
+        if (old && fresh) old.replaceChildren(...[...fresh.childNodes].map((n) => document.importNode(n, true)))
+      }
+      // Chips keep their place (and focus); only which one is current changes.
+      const chipLinks = [...next.querySelectorAll('[data-j="chips"] a')]
+      root.querySelectorAll('[data-j="chips"] a').forEach((a) => {
+        const match = chipLinks.find((c) => c.getAttribute('href') === a.getAttribute('href'))
+        if (match && match.hasAttribute('aria-current')) a.setAttribute('aria-current', match.getAttribute('aria-current'))
+        else a.removeAttribute('aria-current')
+      })
+      const sort = root.querySelector('[data-j="sort"]')
+      const wasSort = from && from.closest('[data-j="sort"]')
+      const index = wasSort ? [...from.parentNode.children].indexOf(from) : -1
+      const freshSort = next.querySelector('[data-j="sort"]')
+      if (sort && freshSort) sort.replaceChildren(...[...freshSort.childNodes].map((n) => document.importNode(n, true)))
+      if (index > -1) sort.querySelectorAll('a')[index]?.focus()
+      const box = root.querySelector('.jsearch input[type="search"]')
+      const freshBox = next.querySelector('.jsearch input[type="search"]')
+      if (box && freshBox) box.value = freshBox.value
+      document.title = doc.title
+      if (push) history.pushState({ journal: true }, '', href)
+      root.querySelector('[data-j="status"]').textContent = (root.querySelector('[data-j="head"] h1')?.textContent || '') + ' · ' + root.querySelectorAll('.jgrid .jcard, .jfeat').length
+      if (from && from.closest('.jpages')) {
+        root.querySelector('.jr-list').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+      }
+    } catch (err) {
+      location.href = href
+      return
+    } finally {
+      requestAnimationFrame(() => fading.forEach((el) => el.classList.remove('is-fading')))
+      this.busy = false
+    }
+  },
+}))
+
 /* Site Header drawer: focus trap, inert page, scroll lock, Esc, focus return (HANDOFF §8). */
 Alpine.data('siteHeader', () => ({
   open: false,
@@ -483,6 +598,32 @@ Alpine.data('demoBar', () => ({
   hide() {
     this.hidden = true
     try { sessionStorage.setItem('rm-demobar', 'hidden') } catch {}
+  },
+}))
+
+/* Share links (event pages): copy the link, and the device's own share sheet where the browser has one. The other share
+   links are plain anchors that open the service's own share page, so they need no script. */
+Alpine.data('share', () => ({
+  canShare: typeof navigator.share === 'function',
+  note: '',
+  timer: 0,
+  say(text) {
+    this.note = text
+    clearTimeout(this.timer)
+    this.timer = setTimeout(() => { this.note = '' }, 4000)
+  },
+  async copy() {
+    const { url, copied } = this.$root.dataset
+    try {
+      await navigator.clipboard.writeText(url)
+      this.say(copied)
+    } catch {
+      this.say(url) // No clipboard access: show the link so it can be copied by hand.
+    }
+  },
+  async native() {
+    const { url, title, text } = this.$root.dataset
+    try { await navigator.share({ title, text, url }) } catch {} // Cancelling the sheet is not an error.
   },
 }))
 

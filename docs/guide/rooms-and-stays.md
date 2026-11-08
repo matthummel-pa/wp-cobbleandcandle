@@ -34,3 +34,16 @@ No card is taken. Ask for a deposit by phone or a payment link if you need one.
 ## Prices on Google
 
 Room pages tell search engines the room, occupancy, bed and nightly price (HotelRoom + Offer).
+
+## What goes on a room page
+
+**Rooms & stays → Add room** is a plain form. Fill in the groups you need; anything left empty does not show on the page:
+
+- **Rates & capacity**: price, weekend price, minimum nights, guests, beds, size, and the house.
+- **At a glance**: check-in and check-out times, bathroom, view, and a short list of what makes the room special.
+- **Amenities**: tick what the room has.
+- **Photos**: add pictures with captions. They show as a mosaic under the room's name and open in a full-screen viewer.
+- **Breakfast and policies**: breakfast details, house rules (one per line) and your cancellation policy.
+- **Nearby and questions**: places guests walk to, and answers to what they usually ask (parking, check-in, dogs, dinner).
+
+Guests see the booking calendar and request form beside all of this.

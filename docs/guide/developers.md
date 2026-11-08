@@ -21,6 +21,13 @@ All fields are registered post meta (REST-enabled, schema-sanitized) and drive t
 | --- | --- | --- |
 | `cobble_currency` | Settings → Theme Settings → Brand or `USD` | ISO currency for prices and schema |
 | `cobble_money` | — | Format a price string |
+| `cobble_menu_allergens( $allergens )` | the nine US FDA major allergens | Add or remove an allergen a dish can be marked with (key => label), for example the EU's other allergens |
+| `cobble_menu_feed_item( $dish, $item )` | — | Change one dish in the JSON menu feed |
+| `cobble_event_providers( $providers )` | Eventbrite, Facebook, Meetup, Luma, Ticketmaster, DICE and others | Services a tickets link can go to (host fragment => name on the button) |
+| `cobble_hide_template_picker` | `true` | `false` brings back the Template picker on events, locations and rooms |
+| `cobble_classic_form_types( $types )` | dishes and events | The post types edited with the plain form (and how it is laid out). Remove `cobble_event` or `cobble_menu_item` to return it to the block editor |
+| `cobble_event_signup_max` | `10` | Most guests one sign-up on an event page can hold |
+| `cobble_event_recipient( $to, $event_id )` | The event's house email, else the admin email | Where event sign-ups and questions are emailed |
 | `cobble_booking_slot_step` | `30` | Minutes between table slots |
 | `cobble_last_seating_offset` | `90` | Minutes before closing for the last table |
 | `cobble_form_rate_limit` | `5` (`3` for rooms) | Submissions per IP per 10 minutes, per form |

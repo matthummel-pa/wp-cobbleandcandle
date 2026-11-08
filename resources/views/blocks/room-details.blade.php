@@ -5,6 +5,10 @@
   $room = $post && $post->post_type === 'cobble_room' && function_exists('cobble_room') ? cobble_room($post) : [];
   $place = ($room['location_id'] ?? 0) && function_exists('cobble_location') ? cobble_location($room['location_id']) : [];
   $notes = array_filter(array_map('trim', explode("\n", $attributes['notes'])));
+  // The block's default notes are placeholders: the room's own check-in, breakfast and cancellation details replace them.
+  if ($room && ($room['checkin'] !== '' || $room['breakfast'] !== '' || $room['cancellation'] !== '')) {
+      $notes = [];
+  }
   $related = $room ? array_slice(array_values(array_filter(\App\rooms(), fn ($r) => $r['id'] !== $room['id'])), 0, (int) $attributes['related']) : [];
   $crumbs = \App\crumbs();
   $locked = $room && post_password_required($post);
@@ -44,7 +48,7 @@
             @endforeach
           </ol>
         </nav>
-        <header class="ev-head">
+        <header class="ev-head room-head">
           {{-- translators: %s: house (location) name --}}
           <p class="eyebrow">{{ $place ? sprintf(__('Rooms at %s', 'cobbleandcandle'), $place['name']) : __('Rooms & stays', 'cobbleandcandle') }}</p>
           <h1 class="h1 h1--page">{{ $room['name'] }}</h1>
@@ -59,26 +63,147 @@
             @if ($room['size'] !== '')
               <li><x-icon name="size" />{{ $room['size'] }}</li>
             @endif
+            @if ($room['view'] !== '')
+              <li><x-icon name="pin" />{{ $room['view'] }}</li>
+            @endif
           </ul>
+          @if (! $locked && $room['price_night'] > 0)
+            <p class="room-quick">
+              {{-- translators: %s: nightly price --}}
+              <span class="room-quick-p">{!! wp_kses_post(sprintf(esc_html__('From %s a night', 'cobbleandcandle'), '<b>'.esc_html(cobble_money($room['price_night'])).'</b>')) !!}</span>
+              <a class="btn btn--primary" href="#book"><x-icon name="calendar" /><span>{{ __('Check dates', 'cobbleandcandle') }}</span></a>
+            </p>
+          @endif
         </header>
-        <x-media :image-id="$room['image_id']" kind="room" ratio="r-16x9" class="ev-hero" size="full" eager />
+
+        @php
+          $shots = [];
+          if ($room['image_id']) {
+              $shots[] = ['id' => $room['image_id'], 'caption' => $room['name']];
+          }
+          foreach ($room['photos'] as $photo) {
+              $shots[] = ['id' => $photo['id'], 'caption' => $photo['caption']];
+          }
+        @endphp
+        @if (count($shots) > 1)
+          <div class="rgal" x-data="gallery">
+            <ul class="rgal-g rgal-g--{{ min(count($shots), 5) }}">
+              @foreach ($shots as $n => $shot)
+                <li class="gitem rgal-i{{ $n === 0 ? ' rgal-i--main' : '' }}">
+                  @php($full = (string) wp_get_attachment_image_url($shot['id'], 'full'))
+                  <a href="{!! esc_url($full) !!}" class="gbtn" data-full="{{ $full }}" @click.prevent="open($el)"
+                     aria-label="{{ $shot['caption'] !== '' ? sprintf(__('Open photo: %s', 'cobbleandcandle'), $shot['caption']) : __('Open photo', 'cobbleandcandle') }}">
+                    <x-media :image-id="$shot['id']" kind="room" ratio="r-fill" size="{{ $n === 0 ? 'large' : 'medium_large' }}" :eager="$n === 0" />
+                    @if ($shot['caption'] !== '')
+                      <span class="gcap">{{ $shot['caption'] }}</span>
+                    @endif
+                    @if ($n === min(count($shots), 5) - 1 && count($shots) > 5)
+                      <span class="rgal-more"><x-icon name="expand" />{{ sprintf(__('All %d photos', 'cobbleandcandle'), count($shots)) }}</span>
+                    @endif
+                  </a>
+                </li>
+              @endforeach
+            </ul>
+            <dialog class="lb" x-ref="dialog" aria-label="{{ __('Photo viewer', 'cobbleandcandle') }}" @close="closed()" @keydown.arrow-left="show(index + (document.dir === 'rtl' ? 1 : -1))" @keydown.arrow-right="show(index + (document.dir === 'rtl' ? -1 : 1))">
+              <div class="lb-in">
+                <figure class="lb-fig">
+                  <div class="lb-media" x-ref="media"></div>
+                  <figcaption><span class="lb-cap" x-text="caption"></span><span class="lb-count" x-text="count"></span></figcaption>
+                </figure>
+                <button type="button" class="icon-btn lb-close" @click="$refs.dialog.close()"><x-icon name="close" /><span class="sr">{{ __('Close', 'cobbleandcandle') }}</span></button>
+                <button type="button" class="icon-btn lb-prev" @click="show(index - 1)"><x-icon name="chev-left" /><span class="sr">{{ __('Previous photo', 'cobbleandcandle') }}</span></button>
+                <button type="button" class="icon-btn lb-next" @click="show(index + 1)"><x-icon name="chev-right" /><span class="sr">{{ __('Next photo', 'cobbleandcandle') }}</span></button>
+              </div>
+            </dialog>
+          </div>
+        @else
+          <x-media :image-id="$room['image_id']" kind="room" ratio="r-16x9" class="ev-hero" size="full" eager />
+        @endif
+
+        @unless ($locked)
+          <dl class="glance">
+            @if ($room['checkin'] !== '')
+              <div><dt><x-icon name="clock" />{{ __('Check-in', 'cobbleandcandle') }}</dt><dd>{{ $room['checkin'] }}</dd></div>
+            @endif
+            @if ($room['checkout'] !== '')
+              <div><dt><x-icon name="clock" />{{ __('Check-out', 'cobbleandcandle') }}</dt><dd>{{ $room['checkout'] }}</dd></div>
+            @endif
+            @if ($room['breakfast'] !== '')
+              <div><dt><x-icon name="check" />{{ __('Breakfast', 'cobbleandcandle') }}</dt><dd>{{ $room['breakfast'] }}</dd></div>
+            @endif
+            <div><dt><x-icon name="calendar" />{{ __('Minimum stay', 'cobbleandcandle') }}</dt><dd>{{ sprintf(_n('%d night', '%d nights', $room['min_nights'], 'cobbleandcandle'), $room['min_nights']) }}</dd></div>
+          </dl>
+        @endunless
+
         <div class="ev-layout">
-          <div class="prose">
+          <div class="prose room-body">
             @if ($locked)
               {!! get_the_password_form($post) !!}
-            @elseif (trim($post->post_content) !== '' && ! has_block('cobbleandcandle/room-details', $post))
-              {{-- has_block(): this block inside its own room's content would render itself forever. --}}
-              <h2 class="h3">{{ __('About the room', 'cobbleandcandle') }}</h2>
-              {!! apply_filters('the_content', $post->post_content) !!}
+            @else
+              <nav class="onpage" aria-label="{{ __('On this page', 'cobbleandcandle') }}">
+                <a href="#room-about">{{ __('The room', 'cobbleandcandle') }}</a>
+                @if ($room['amenities'])<a href="#room-amenities">{{ __('Amenities', 'cobbleandcandle') }}</a>@endif
+                @if ($room['rules'] || $room['cancellation'] !== '' || $notes)<a href="#room-policies">{{ __('Policies', 'cobbleandcandle') }}</a>@endif
+                @if ($room['nearby'])<a href="#room-nearby">{{ __('Nearby', 'cobbleandcandle') }}</a>@endif
+                @if ($room['faqs'])<a href="#room-faq">{{ __('Questions', 'cobbleandcandle') }}</a>@endif
+              </nav>
             @endif
-            @if ($room['amenities'])
-              <h2 class="h3">{{ __('In the room', 'cobbleandcandle') }}</h2>
-              <ul class="ticks amenities">@foreach ($room['amenities'] as $amenity)<li>{{ $amenity }}</li>@endforeach</ul>
-            @endif
-            @if ($notes)
-              <h2 class="h3">{{ __('Good to know', 'cobbleandcandle') }}</h2>
-              <ul class="ticks">@foreach ($notes as $note)<li>{{ $note }}</li>@endforeach</ul>
-            @endif
+            @unless ($locked)
+              <section id="room-about" class="room-sec">
+                @if (trim($post->post_content) !== '' && ! has_block('cobbleandcandle/room-details', $post))
+                  {{-- has_block(): this block inside its own room's content would render itself forever. --}}
+                  <h2 class="h3">{{ __('About the room', 'cobbleandcandle') }}</h2>
+                  {!! apply_filters('the_content', $post->post_content) !!}
+                @endif
+                @if ($room['highlights'])
+                  <ul class="highlights">@foreach ($room['highlights'] as $item)<li><x-icon name="check" />{{ $item }}</li>@endforeach</ul>
+                @endif
+                @if ($room['bathroom'] !== '' || $room['beds'] !== '')
+                  <dl class="ev-dl room-spec">
+                    @if ($room['beds'] !== '')<div><dt>{{ __('Sleeping', 'cobbleandcandle') }}</dt><dd>{{ $room['beds'] }}, {{ sprintf(_n('up to %d guest', 'up to %d guests', $room['max_guests'], 'cobbleandcandle'), $room['max_guests']) }}</dd></div>@endif
+                    @if ($room['bathroom'] !== '')<div><dt>{{ __('Bathroom', 'cobbleandcandle') }}</dt><dd>{{ $room['bathroom'] }}</dd></div>@endif
+                    @if ($room['view'] !== '')<div><dt>{{ __('View', 'cobbleandcandle') }}</dt><dd>{{ $room['view'] }}</dd></div>@endif
+                    @if ($room['size'] !== '')<div><dt>{{ __('Size', 'cobbleandcandle') }}</dt><dd>{{ $room['size'] }}</dd></div>@endif
+                  </dl>
+                @endif
+              </section>
+              @if ($room['amenities'])
+                <section id="room-amenities" class="room-sec">
+                  <h2 class="h3">{{ __('In the room', 'cobbleandcandle') }}</h2>
+                  <ul class="ticks amenities">@foreach ($room['amenities'] as $amenity)<li>{{ $amenity }}</li>@endforeach</ul>
+                </section>
+              @endif
+              @if ($room['rules'] || $room['cancellation'] !== '' || $notes)
+                <section id="room-policies" class="room-sec">
+                  <h2 class="h3">{{ __('Good to know', 'cobbleandcandle') }}</h2>
+                  @if ($notes)
+                    <ul class="ticks">@foreach ($notes as $note)<li>{{ $note }}</li>@endforeach</ul>
+                  @endif
+                  @if ($room['rules'])
+                    <h3 class="h5 room-sub">{{ __('House rules', 'cobbleandcandle') }}</h3>
+                    <ul class="ticks">@foreach ($room['rules'] as $rule)<li>{{ $rule }}</li>@endforeach</ul>
+                  @endif
+                  @if ($room['cancellation'] !== '')
+                    <div class="callout">
+                      <h3 class="h5"><x-icon name="info" />{{ __('Cancellation policy', 'cobbleandcandle') }}</h3>
+                      <p>{{ $room['cancellation'] }}</p>
+                    </div>
+                  @endif
+                </section>
+              @endif
+              @if ($room['nearby'])
+                <section id="room-nearby" class="room-sec">
+                  <h2 class="h3">{{ $place ? sprintf(__('Around %s', 'cobbleandcandle'), $place['name']) : __('Nearby', 'cobbleandcandle') }}</h2>
+                  <ul class="nearby">@foreach ($room['nearby'] as $spot)<li><span><x-icon name="pin" />{{ $spot['place'] }}</span>@if (($spot['distance'] ?? '') !== '')<b>{{ $spot['distance'] }}</b>@endif</li>@endforeach</ul>
+                </section>
+              @endif
+              @if ($room['faqs'])
+                <section id="room-faq" class="room-sec">
+                  <h2 class="h3">{{ __('Questions about this room', 'cobbleandcandle') }}</h2>
+                  @foreach ($room['faqs'] as $faq)<details class="faq"><summary><span>{{ $faq['question'] }}</span><x-icon name="chev-down" /></summary><p>{{ $faq['answer'] }}</p></details>@endforeach
+                </section>
+              @endif
+            @endunless
           </div>
 
           @unless ($locked)

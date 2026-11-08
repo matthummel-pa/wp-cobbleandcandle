@@ -73,7 +73,7 @@ function cobble_import_demo( $update = false ) {
 	$location_ids = array();
 
 	foreach ( $data['locations'] as $order => $loc ) {
-		$location_ids[] = cobble_seed_post(
+		$location_id = cobble_seed_post(
 			'cobble_location',
 			$loc['name'],
 			array( 'menu_order' => $order ),
@@ -93,6 +93,8 @@ function cobble_import_demo( $update = false ) {
 			$update,
 			$counts
 		);
+		cobble_seed_thumbnail( $location_id, $loc['image'] ?? '' );
+		$location_ids[] = $location_id;
 	}
 
 	foreach ( $data['menus'] as $menu_order => $menu ) {
@@ -100,6 +102,13 @@ function cobble_import_demo( $update = false ) {
 		foreach ( $menu['sections'] as $section_order => $section ) {
 			$section_term = cobble_seed_term( 'cobble_menu_section', $section['name'], sanitize_title( $menu['name'] . '-' . $section['name'] ), $section_order );
 			foreach ( $section['items'] as $item_order => $item ) {
+				// Optional fields: only the ones this dish defines.
+				$dish_extra = array();
+				foreach ( array( 'allergens', 'calories' ) as $field ) {
+					if ( isset( $item[ $field ] ) ) {
+						$dish_extra[ 'cobble_' . $field ] = $item[ $field ];
+					}
+				}
 				$id = cobble_seed_post(
 					'cobble_menu_item',
 					$item['name'],
@@ -113,13 +122,14 @@ function cobble_import_demo( $update = false ) {
 						'cobble_diet'      => $item['diet'],
 						'cobble_flag'      => $item['flag'],
 						'cobble_chef_pick' => $item['chef_pick'],
-					),
+					) + $dish_extra,
 					$update,
 					$counts,
 					// Same dish can appear on several menus: match on title + menu + section.
 					array( $menu_term, $section_term )
 				);
 				if ( $id ) {
+					cobble_seed_thumbnail( $id, $item['image'] ?? '' );
 					wp_set_object_terms( $id, $menu_term, 'cobble_menu', true );
 					wp_set_object_terms( $id, $section_term, 'cobble_menu_section', true );
 				}
@@ -128,11 +138,44 @@ function cobble_import_demo( $update = false ) {
 	}
 
 	foreach ( $data['events'] as $event ) {
+		// Optional detail fields: only the ones this event defines, so a re-seed never blanks what an owner has added.
+		$extra = array();
+		foreach ( array( 'doors', 'host', 'age', 'included', 'refund', 'details', 'lineup', 'faqs', 'tiers', 'capacity', 'signup', 'booking_url', 'mode', 'status' ) as $field ) {
+			if ( isset( $event[ $field ] ) ) {
+				$extra[ 'cobble_' . $field ] = $event[ $field ];
+			}
+		}
+		// A performer's photo is a sample photo name in demo.json; store the Media Library ID.
+		if ( ! empty( $extra['cobble_lineup'] ) ) {
+			foreach ( $extra['cobble_lineup'] as $i => $who ) {
+				$extra['cobble_lineup'][ $i ]['image'] = ! empty( $who['image'] ) ? cobble_seed_image( (string) $who['image'] ) : 0;
+			}
+		}
+		// Dates: "start_in_days" + "time" keeps the demo in the future whenever it is imported; "start" is a fixed date.
+		$start = (string) ( $event['start'] ?? '' );
+		if ( isset( $event['start_in_days'] ) || isset( $event['next_on'] ) ) {
+			$day = new DateTimeImmutable( 'today', wp_timezone() );
+			if ( isset( $event['next_on'] ) ) {
+				// "next_on": "12-24" is the next 24 December, this year or next.
+				$day = new DateTimeImmutable( $day->format( 'Y' ) . '-' . $event['next_on'], wp_timezone() );
+				if ( $day < new DateTimeImmutable( 'today', wp_timezone() ) ) {
+					$day = $day->modify( '+1 year' );
+				}
+			} else {
+				$day = $day->modify( '+' . (int) $event['start_in_days'] . ' days' );
+			}
+			$when = $day->setTime( (int) substr( (string) ( $event['time'] ?? '19:00' ), 0, 2 ), (int) substr( (string) ( $event['time'] ?? '19:00' ), 3, 2 ) );
+			$start = $when->format( 'Y-m-d\TH:i' );
+			if ( isset( $event['hours'] ) ) {
+				$extra['cobble_end'] = $when->modify( '+' . (int) $event['hours'] . ' hours' )->format( 'Y-m-d\TH:i' );
+			}
+			$extra['cobble_sales_end'] = $when->modify( '-1 day' )->format( 'Y-m-d\TH:i' );
+		}
 		$content = '';
 		foreach ( (array) ( $event['content'] ?? array() ) as $paragraph ) {
 			$content .= "<!-- wp:paragraph -->\n<p>" . esc_html( $paragraph ) . "</p>\n<!-- /wp:paragraph -->\n\n";
 		}
-		cobble_seed_post(
+		$event_id = cobble_seed_post(
 			'cobble_event',
 			$event['title'],
 			array(
@@ -140,16 +183,17 @@ function cobble_import_demo( $update = false ) {
 				'post_content' => $content,
 			),
 			array(
-				'cobble_start'        => $event['start'],
+				'cobble_start'        => $start,
 				'cobble_location'     => $location_ids[ $event['location'] ] ?? 0,
 				'cobble_type'         => $event['type'],
 				'cobble_price'        => $event['price'],
 				'cobble_availability' => $event['availability'],
 				'cobble_courses'      => $event['courses'] ?? array(),
-			),
+			) + $extra,
 			$update,
 			$counts
 		);
+		cobble_seed_thumbnail( $event_id, $event['image'] ?? '' );
 	}
 
 	foreach ( (array) ( $data['rooms'] ?? array() ) as $order => $room ) {
@@ -157,7 +201,23 @@ function cobble_import_demo( $update = false ) {
 		foreach ( (array) ( $room['content'] ?? array() ) as $paragraph ) {
 			$content .= "<!-- wp:paragraph -->\n<p>" . esc_html( $paragraph ) . "</p>\n<!-- /wp:paragraph -->\n\n";
 		}
-		cobble_seed_post(
+		// Optional detail fields: only the ones this room defines.
+		$room_extra = array();
+		foreach ( array( 'checkin', 'checkout', 'bathroom', 'view', 'highlights', 'breakfast', 'house_rules', 'cancellation', 'nearby', 'faqs' ) as $field ) {
+			if ( isset( $room[ $field ] ) ) {
+				$room_extra[ 'cobble_' . $field ] = is_array( $room[ $field ] ) && array_is_list( $room[ $field ] ) && is_string( $room[ $field ][0] ?? null ) ? implode( "\n", $room[ $field ] ) : $room[ $field ];
+			}
+		}
+		if ( ! empty( $room['photos'] ) ) {
+			$room_extra['cobble_photos'] = array();
+			foreach ( $room['photos'] as $photo ) {
+				$room_extra['cobble_photos'][] = array(
+					'image'   => cobble_seed_image( (string) $photo['image'] ),
+					'caption' => (string) ( $photo['caption'] ?? '' ),
+				);
+			}
+		}
+		$room_id = cobble_seed_post(
 			'cobble_room',
 			$room['title'],
 			array(
@@ -175,10 +235,11 @@ function cobble_import_demo( $update = false ) {
 				'cobble_size'          => $room['size'],
 				'cobble_amenities'     => $room['amenities'],
 				'cobble_location'      => $location_ids[ $room['location'] ] ?? 0,
-			),
+			) + $room_extra,
 			$update,
 			$counts
 		);
+		cobble_seed_thumbnail( $room_id, $room['image'] ?? '' );
 	}
 
 	// Demo brand details, only on a site that has none yet.
@@ -195,7 +256,11 @@ function cobble_import_demo( $update = false ) {
 		);
 	}
 
+	cobble_import_demo_journal( (array) ( $data['posts'] ?? array() ), $update, $counts );
 	cobble_import_demo_pages( $counts );
+
+	// Sample photos for every page that has an empty photo slot (hero, story, private dining, gallery) and the page headers.
+	cobble_seed_page_images( (array) ( $data['gallery'] ?? array() ), (array) ( $data['pages'] ?? array() ) );
 
 	return $counts;
 }
@@ -370,4 +435,162 @@ function cobble_seed_term( $taxonomy, $name, $slug, $order, $intro = '' ) {
 
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	WP_CLI::add_command( 'cobbleandcandle seed', 'cobble_cli_seed' );
+}
+
+/**
+ * Turn a demo post's simple body list into block markup: strings are paragraphs; h2, list and quote are headings,
+ * bullet lists and pull quotes.
+ *
+ * @param array<int, mixed> $body Body items.
+ * @return string
+ */
+function cobble_seed_post_blocks( array $body ) {
+	$out = '';
+	foreach ( $body as $item ) {
+		if ( is_string( $item ) ) {
+			$out .= "<!-- wp:paragraph -->
+<p>" . esc_html( $item ) . "</p>
+<!-- /wp:paragraph -->
+
+";
+		} elseif ( isset( $item['h2'] ) ) {
+			$out .= "<!-- wp:heading -->
+<h2 class=\"wp-block-heading\">" . esc_html( $item['h2'] ) . "</h2>
+<!-- /wp:heading -->
+
+";
+		} elseif ( isset( $item['list'] ) ) {
+			$out .= "<!-- wp:list -->
+<ul class=\"wp-block-list\">";
+			foreach ( $item['list'] as $li ) {
+				$out .= "<!-- wp:list-item --><li>" . esc_html( $li ) . "</li><!-- /wp:list-item -->";
+			}
+			$out .= "</ul>
+<!-- /wp:list -->
+
+";
+		} elseif ( isset( $item['quote'] ) ) {
+			$out .= "<!-- wp:quote {\"className\":\"pull\"} -->
+<blockquote class=\"wp-block-quote pull\"><!-- wp:paragraph -->
+<p>" . esc_html( $item['quote'] ) . "</p>
+<!-- /wp:paragraph --><cite>" . esc_html( $item['cite'] ?? '' ) . "</cite></blockquote>
+<!-- /wp:quote -->
+
+";
+		}
+	}
+	return $out;
+}
+
+/**
+ * The journal: categories, sample posts with photos, tags, press and diner write-up details, the Journal page set as the
+ * posts page (only when the site has none), and the Story page's new sections (added only if it has none of them).
+ *
+ * @param array<int, array<string, mixed>> $posts  Demo posts.
+ * @param bool                             $update Update posts that already exist.
+ * @param array<string, int>               $counts Running counts.
+ */
+function cobble_import_demo_journal( array $posts, $update, array &$counts ) {
+	if ( ! $posts || ! function_exists( 'cobble_journal_categories' ) ) {
+		return;
+	}
+	$cat_ids = array();
+	foreach ( cobble_journal_categories() as $slug => $name ) {
+		$term = get_term_by( 'slug', $slug, 'category' );
+		if ( ! $term ) {
+			$made = wp_insert_term( $name, 'category', array( 'slug' => $slug ) );
+			$cat_ids[ $slug ] = is_wp_error( $made ) ? 0 : (int) $made['term_id'];
+		} else {
+			$cat_ids[ $slug ] = (int) $term->term_id;
+		}
+	}
+	$admins = get_users(
+		array(
+			'role'   => 'administrator',
+			'number' => 1,
+			'fields' => 'ID',
+		)
+	);
+	$author = $admins ? (int) $admins[0] : 1;
+	foreach ( $posts as $post ) {
+		$date = gmdate( 'Y-m-d H:i:s', time() - (int) ( $post['days_ago'] ?? 0 ) * DAY_IN_SECONDS - 3600 * 5 );
+		$meta = array();
+		foreach ( array( 'source' => 'cobble_press_source', 'quote' => 'cobble_press_quote', 'rating' => 'cobble_press_rating', 'link' => 'cobble_press_url' ) as $key => $meta_key ) {
+			if ( isset( $post[ $key ] ) ) {
+				$meta[ $meta_key ] = $post[ $key ];
+			}
+		}
+		$id = cobble_seed_post(
+			'post',
+			$post['title'],
+			array(
+				'post_excerpt'  => $post['excerpt'],
+				'post_content'  => cobble_seed_post_blocks( (array) $post['content'] ),
+				'post_date_gmt' => $date,
+				'post_date'     => get_date_from_gmt( $date ),
+				'post_author'   => $author,
+				'post_category' => array_values( array_filter( array_map( static fn( $slug ) => $cat_ids[ $slug ] ?? 0, (array) $post['categories'] ) ) ),
+				'tags_input'    => (array) ( $post['tags'] ?? array() ),
+			),
+			$meta,
+			$update,
+			$counts
+		);
+		if ( $id ) {
+			cobble_seed_thumbnail( $id, $post['image'] ?? '' );
+			if ( ! empty( $post['sticky'] ) ) {
+				stick_post( $id );
+			}
+		}
+	}
+
+	// WordPress's own untouched \"Hello world!\" post would sit among the sample posts: move it to the trash (recoverable).
+	$hello = get_page_by_path( 'hello-world', OBJECT, 'post' );
+	if ( $hello && 'publish' === $hello->post_status && $hello->post_date === $hello->post_modified && 1 === (int) $hello->post_author ) {
+		wp_trash_post( $hello->ID );
+	}
+
+	// The Journal page, used as the posts page when the site does not have one and shows a static front page.
+	if ( 'page' === get_option( 'show_on_front' ) && ! (int) get_option( 'page_for_posts' ) ) {
+		$page = get_page_by_path( 'journal', OBJECT, 'page' );
+		$page_id = $page ? (int) $page->ID : (int) wp_insert_post(
+			array(
+				'post_type'    => 'page',
+				'post_status'  => 'publish',
+				'post_title'   => __( 'Journal', 'cobbleandcandle-core' ),
+				'post_name'    => 'journal',
+				'post_content' => '',
+			)
+		);
+		if ( $page_id ) {
+			update_option( 'page_for_posts', $page_id );
+		}
+	}
+
+	// The Story page: press quotes, diner write-ups and the latest posts before its call to action.
+	$story = get_page_by_path( 'story', OBJECT, 'page' );
+	if ( $story && false === strpos( $story->post_content, 'cobbleandcandle/latest-posts' ) && false === strpos( $story->post_content, 'cobbleandcandle/press-quotes' ) ) {
+		$extra   = '<!-- wp:cobbleandcandle/press-quotes {"align":"full"} /-->' . "
+
+";
+		$extra  .= '<!-- wp:cobbleandcandle/press-quotes {"align":"full","eyebrow":"From our tables","title":"Diner write-ups","category":"diner-writeups"} /-->' . "
+
+";
+		$extra  .= '<!-- wp:cobbleandcandle/latest-posts {"align":"full"} /-->' . "
+
+";
+		$content = (string) $story->post_content;
+		$cta     = strrpos( $content, '<!-- wp:cobbleandcandle/cta-band' );
+		$content = false !== $cta ? substr( $content, 0, $cta ) . $extra . substr( $content, $cta ) : rtrim( $content ) . "
+
+" . $extra;
+		wp_update_post(
+			wp_slash(
+				array(
+					'ID'           => $story->ID,
+					'post_content' => $content,
+				)
+			)
+		);
+	}
 }

@@ -17,3 +17,4 @@
 ^\s*\$footerSocialLinks\s*$
 # Shared placeholder art: a <svg><use> whose attributes are esc_attr'd (app/art.php).
 ^\s*\\?App\\art_ref\s*\(
+^\$photo$

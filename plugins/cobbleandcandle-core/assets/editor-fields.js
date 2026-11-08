@@ -160,6 +160,8 @@
 				return el( LocationsField, { field, value, onChange, multiple: false } );
 			case 'locations':
 				return el( LocationsField, { field, value, onChange, multiple: true } );
+			case 'image':
+				return el( TextControl, { ...common, type: 'number', label: field.label + ' (Media Library ID)', value: value || '', onChange: ( v ) => onChange( v === '' ? 0 : Number( v ) ) } );
 			case 'number':
 				return el( TextControl, { ...common, type: 'number', label: field.label, value: value ?? '', onChange: ( v ) => onChange( v === '' ? 0 : Number( v ) ) } );
 			case 'date':

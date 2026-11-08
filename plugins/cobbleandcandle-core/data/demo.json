@@ -74,7 +74,8 @@
 			"transit": "Harbour ferry stop, 3 min. Tram 4 to Customs Steps.",
 			"accessibility": "Step-free entrance via Ropewalk Lane; accessible restroom on ground floor.",
 			"booking_mode": "native",
-			"price_range": "$$$"
+			"price_range": "$$$",
+			"image": "wharf"
 		},
 		{
 			"name": "Cathedral Close",
@@ -146,7 +147,8 @@
 			"transit": "Bus 12 and 19 to Cathedral Gate.",
 			"accessibility": "Two steps at the entrance; portable ramp on request.",
 			"booking_mode": "opentable",
-			"price_range": "$$$"
+			"price_range": "$$$",
+			"image": "close"
 		},
 		{
 			"name": "Old Mint Quarter",
@@ -218,7 +220,8 @@
 			"transit": "Tram 2 to Mint Square.",
 			"accessibility": "Fully step-free; lift to the mezzanine.",
 			"booking_mode": "call",
-			"price_range": "$$$"
+			"price_range": "$$$",
+			"image": "mint"
 		}
 	],
 	"menus": [
@@ -238,7 +241,14 @@
 								"gf"
 							],
 							"flag": "",
-							"chef_pick": false
+							"chef_pick": false,
+							"allergens": [
+								"milk",
+								"fish",
+								"shellfish"
+							],
+							"image": "oyster",
+							"calories": 160
 						},
 						{
 							"name": "Ember-roasted beetroot",
@@ -249,7 +259,13 @@
 								"v"
 							],
 							"flag": "",
-							"chef_pick": false
+							"chef_pick": false,
+							"image": "beetroot",
+							"allergens": [
+								"milk",
+								"wheat"
+							],
+							"calories": 240
 						},
 						{
 							"name": "Hand-dived scallop",
@@ -260,7 +276,14 @@
 								"gf"
 							],
 							"flag": "Chef’s pick",
-							"chef_pick": true
+							"chef_pick": true,
+							"image": "scallop",
+							"allergens": [
+								"milk",
+								"shellfish",
+								"tree_nuts"
+							],
+							"calories": 310
 						},
 						{
 							"name": "Chicken liver parfait",
@@ -269,7 +292,14 @@
 							"variants": [],
 							"diet": [],
 							"flag": "",
-							"chef_pick": false
+							"chef_pick": false,
+							"image": "parfait",
+							"allergens": [
+								"milk",
+								"eggs",
+								"wheat"
+							],
+							"calories": 430
 						}
 					]
 				},
@@ -283,7 +313,10 @@
 							"variants": [],
 							"diet": [],
 							"flag": "Popular",
-							"chef_pick": true
+							"chef_pick": true,
+							"image": "duck",
+							"allergens": [],
+							"calories": 720
 						},
 						{
 							"name": "Turbot on the bone",
@@ -294,7 +327,13 @@
 								"gf"
 							],
 							"flag": "",
-							"chef_pick": false
+							"chef_pick": false,
+							"image": "turbot",
+							"allergens": [
+								"fish",
+								"shellfish"
+							],
+							"calories": 560
 						},
 						{
 							"name": "Wild mushroom pithivier",
@@ -305,7 +344,13 @@
 								"v"
 							],
 							"flag": "",
-							"chef_pick": false
+							"chef_pick": false,
+							"image": "pithivier",
+							"allergens": [
+								"wheat",
+								"tree_nuts"
+							],
+							"calories": 610
 						},
 						{
 							"name": "Venison loin, juniper",
@@ -317,7 +362,10 @@
 								"spicy"
 							],
 							"flag": "",
-							"chef_pick": false
+							"chef_pick": false,
+							"image": "venison",
+							"allergens": [],
+							"calories": 520
 						}
 					]
 				},
@@ -334,7 +382,12 @@
 								"gf"
 							],
 							"flag": "",
-							"chef_pick": false
+							"chef_pick": false,
+							"image": "carrots",
+							"allergens": [
+								"milk"
+							],
+							"calories": 140
 						},
 						{
 							"name": "Duck-fat potatoes",
@@ -345,7 +398,10 @@
 								"gf"
 							],
 							"flag": "",
-							"chef_pick": false
+							"chef_pick": false,
+							"image": "potatoes",
+							"allergens": [],
+							"calories": 260
 						},
 						{
 							"name": "Leaves from the walled garden",
@@ -357,7 +413,10 @@
 								"gf"
 							],
 							"flag": "",
-							"chef_pick": false
+							"chef_pick": false,
+							"image": "leaves",
+							"allergens": [],
+							"calories": 70
 						},
 						{
 							"name": "Sourdough & cultured butter",
@@ -368,7 +427,13 @@
 								"v"
 							],
 							"flag": "",
-							"chef_pick": false
+							"chef_pick": false,
+							"image": "sourdough",
+							"allergens": [
+								"wheat",
+								"milk"
+							],
+							"calories": 290
 						}
 					]
 				},
@@ -384,7 +449,14 @@
 								"v"
 							],
 							"flag": "Chef’s pick",
-							"chef_pick": true
+							"chef_pick": true,
+							"image": "custard",
+							"allergens": [
+								"milk",
+								"eggs",
+								"wheat"
+							],
+							"calories": 480
 						},
 						{
 							"name": "Dark chocolate & stout",
@@ -395,7 +467,13 @@
 								"v"
 							],
 							"flag": "",
-							"chef_pick": false
+							"chef_pick": false,
+							"image": "chocolate",
+							"allergens": [
+								"milk",
+								"wheat"
+							],
+							"calories": 520
 						},
 						{
 							"name": "Poached quince",
@@ -406,7 +484,10 @@
 								"vg"
 							],
 							"flag": "",
-							"chef_pick": false
+							"chef_pick": false,
+							"image": "quince",
+							"allergens": [],
+							"calories": 280
 						},
 						{
 							"name": "British cheeses",
@@ -417,7 +498,12 @@
 								"v"
 							],
 							"flag": "",
-							"chef_pick": false
+							"chef_pick": false,
+							"allergens": [
+								"milk"
+							],
+							"image": "cheese",
+							"calories": 560
 						}
 					]
 				}
@@ -437,7 +523,15 @@
 							"variants": [],
 							"diet": [],
 							"flag": "",
-							"chef_pick": false
+							"chef_pick": false,
+							"image": "croquettes",
+							"allergens": [
+								"fish",
+								"wheat",
+								"eggs",
+								"milk"
+							],
+							"calories": 380
 						},
 						{
 							"name": "Devilled hen’s eggs",
@@ -450,7 +544,12 @@
 								"spicy"
 							],
 							"flag": "",
-							"chef_pick": false
+							"chef_pick": false,
+							"image": "eggs",
+							"allergens": [
+								"eggs"
+							],
+							"calories": 190
 						},
 						{
 							"name": "Potted shrimp",
@@ -459,7 +558,14 @@
 							"variants": [],
 							"diet": [],
 							"flag": "Popular",
-							"chef_pick": false
+							"chef_pick": false,
+							"image": "shrimp",
+							"allergens": [
+								"shellfish",
+								"milk",
+								"wheat"
+							],
+							"calories": 340
 						},
 						{
 							"name": "Charred leeks",
@@ -471,7 +577,46 @@
 								"gf"
 							],
 							"flag": "",
-							"chef_pick": false
+							"chef_pick": false,
+							"image": "leeks",
+							"allergens": [
+								"tree_nuts"
+							],
+							"calories": 210
+						},
+						{
+							"name": "Welsh rarebit",
+							"desc": "Cellar ale, mustard, toasted sourdough",
+							"price": "$11",
+							"variants": [],
+							"diet": [
+								"v"
+							],
+							"flag": "New",
+							"chef_pick": false,
+							"image": "rarebit",
+							"allergens": [
+								"milk",
+								"wheat"
+							],
+							"calories": 460
+						},
+						{
+							"name": "Roasted tomato soup",
+							"desc": "Basil oil, cheddar toastie soldiers",
+							"price": "$10",
+							"variants": [],
+							"diet": [
+								"v"
+							],
+							"flag": "New",
+							"chef_pick": false,
+							"image": "soup",
+							"allergens": [
+								"milk",
+								"wheat"
+							],
+							"calories": 220
 						}
 					]
 				},
@@ -485,7 +630,13 @@
 							"variants": [],
 							"diet": [],
 							"flag": "",
-							"chef_pick": false
+							"chef_pick": true,
+							"image": "chicken",
+							"allergens": [
+								"milk",
+								"wheat"
+							],
+							"calories": 1100
 						},
 						{
 							"name": "Market fish",
@@ -496,7 +647,13 @@
 								"gf"
 							],
 							"flag": "",
-							"chef_pick": false
+							"chef_pick": false,
+							"image": "fish",
+							"allergens": [
+								"fish",
+								"shellfish"
+							],
+							"calories": 480
 						},
 						{
 							"name": "Barley risotto",
@@ -516,7 +673,13 @@
 								"v"
 							],
 							"flag": "",
-							"chef_pick": false
+							"chef_pick": false,
+							"image": "risotto",
+							"allergens": [
+								"milk",
+								"wheat"
+							],
+							"calories": 520
 						},
 						{
 							"name": "Rib of beef",
@@ -527,7 +690,40 @@
 								"gf"
 							],
 							"flag": "",
-							"chef_pick": false
+							"chef_pick": false,
+							"image": "beef",
+							"allergens": [],
+							"calories": 1400
+						},
+						{
+							"name": "Crisp haddock & chips",
+							"desc": "Cobbler’s ale batter, dripping chips, tartare",
+							"price": "$26",
+							"variants": [],
+							"diet": [],
+							"flag": "Pub classic",
+							"chef_pick": false,
+							"image": "haddock",
+							"allergens": [
+								"fish",
+								"wheat",
+								"eggs"
+							],
+							"calories": 880
+						},
+						{
+							"name": "Slow lamb shoulder",
+							"desc": "Flageolet beans, mint, anchovy",
+							"price": "$34",
+							"variants": [],
+							"diet": [],
+							"flag": "New",
+							"chef_pick": false,
+							"image": "lamb",
+							"allergens": [
+								"fish"
+							],
+							"calories": 640
 						}
 					]
 				}
@@ -554,11 +750,12 @@
 									"price": "$96"
 								}
 							],
-							"diet": [
-								"vg"
-							],
+							"diet": [],
 							"flag": "Sommelier’s pick",
-							"chef_pick": false
+							"chef_pick": false,
+							"image": "redwine",
+							"allergens": [],
+							"calories": 125
 						},
 						{
 							"name": "Rioja Gran Reserva, 2015",
@@ -574,11 +771,12 @@
 									"price": "$76"
 								}
 							],
-							"diet": [
-								"vg"
-							],
+							"diet": [],
 							"flag": "",
-							"chef_pick": false
+							"chef_pick": false,
+							"image": "rioja",
+							"allergens": [],
+							"calories": 130
 						},
 						{
 							"name": "Chablis 1er Cru, 2021",
@@ -594,11 +792,12 @@
 									"price": "$84"
 								}
 							],
-							"diet": [
-								"vg"
-							],
+							"diet": [],
 							"flag": "",
-							"chef_pick": false
+							"chef_pick": false,
+							"image": "chablis",
+							"allergens": [],
+							"calories": 120
 						},
 						{
 							"name": "English sparkling, Brut",
@@ -614,11 +813,12 @@
 									"price": "$72"
 								}
 							],
-							"diet": [
-								"vg"
-							],
+							"diet": [],
 							"flag": "",
-							"chef_pick": false
+							"chef_pick": false,
+							"image": "sparkling",
+							"allergens": [],
+							"calories": 95
 						}
 					]
 				},
@@ -639,11 +839,12 @@
 									"price": "$140"
 								}
 							],
-							"diet": [
-								"v"
-							],
+							"diet": [],
 							"flag": "",
-							"chef_pick": false
+							"chef_pick": false,
+							"image": "port",
+							"allergens": [],
+							"calories": 95
 						},
 						{
 							"name": "Malmsey Madeira, 10-year",
@@ -659,22 +860,24 @@
 									"price": "$110"
 								}
 							],
-							"diet": [
-								"vg"
-							],
+							"diet": [],
 							"flag": "",
-							"chef_pick": false
+							"chef_pick": false,
+							"image": "madeira",
+							"allergens": [],
+							"calories": 90
 						},
 						{
 							"name": "Cobble & Candle Old Fashioned",
 							"desc": "Rye, burnt honey, orange",
 							"price": "$17",
 							"variants": [],
-							"diet": [
-								"vg"
-							],
+							"diet": [],
 							"flag": "House cocktail",
-							"chef_pick": false
+							"chef_pick": false,
+							"image": "oldfashioned",
+							"allergens": [],
+							"calories": 170
 						},
 						{
 							"name": "Calvados, Pays d’Auge",
@@ -690,11 +893,80 @@
 									"price": "$28"
 								}
 							],
+							"diet": [],
+							"flag": "",
+							"chef_pick": false,
+							"image": "calvados",
+							"allergens": [],
+							"calories": 100
+						}
+					]
+				},
+				{
+					"name": "Beer & no-alcohol",
+					"items": [
+						{
+							"name": "Cobbler’s pale ale",
+							"desc": "Draft · amber, biscuit, a clean bitter finish",
+							"price": "$9",
+							"variants": [
+								{
+									"label": "Half",
+									"price": "$6"
+								},
+								{
+									"label": "Pint",
+									"price": "$9"
+								}
+							],
+							"diet": [],
+							"flag": "On draft",
+							"chef_pick": false,
+							"image": "ale",
+							"allergens": [],
+							"calories": 180
+						},
+						{
+							"name": "Dry farmhouse cider",
+							"desc": "Draft · crisp apple, light tannin",
+							"price": "$9",
+							"variants": [],
+							"diet": [],
+							"flag": "",
+							"chef_pick": false,
+							"image": "cider",
+							"allergens": [],
+							"calories": 210
+						},
+						{
+							"name": "Elderflower & thyme spritz",
+							"desc": "No alcohol · elderflower, lemon, tonic",
+							"price": "$8",
+							"variants": [],
 							"diet": [
+								"v",
 								"vg"
 							],
-							"flag": "",
-							"chef_pick": false
+							"flag": "No alcohol",
+							"chef_pick": false,
+							"image": "spritz",
+							"allergens": [],
+							"calories": 120
+						},
+						{
+							"name": "Hot spiced apple",
+							"desc": "No alcohol · pressed apple, clove, cinnamon",
+							"price": "$7",
+							"variants": [],
+							"diet": [
+								"v",
+								"vg"
+							],
+							"flag": "No alcohol",
+							"chef_pick": false,
+							"image": "spiced",
+							"allergens": [],
+							"calories": 140
 						}
 					]
 				}
@@ -716,7 +988,14 @@
 								"v"
 							],
 							"flag": "Chef’s pick",
-							"chef_pick": true
+							"chef_pick": true,
+							"image": "custard",
+							"allergens": [
+								"milk",
+								"eggs",
+								"wheat"
+							],
+							"calories": 480
 						},
 						{
 							"name": "Dark chocolate & stout",
@@ -727,7 +1006,13 @@
 								"v"
 							],
 							"flag": "",
-							"chef_pick": false
+							"chef_pick": false,
+							"image": "chocolate",
+							"allergens": [
+								"milk",
+								"wheat"
+							],
+							"calories": 520
 						},
 						{
 							"name": "Poached quince",
@@ -739,7 +1024,10 @@
 								"gf"
 							],
 							"flag": "",
-							"chef_pick": false
+							"chef_pick": false,
+							"image": "quince",
+							"allergens": [],
+							"calories": 280
 						},
 						{
 							"name": "British cheeses",
@@ -763,7 +1051,30 @@
 								"v"
 							],
 							"flag": "",
-							"chef_pick": false
+							"chef_pick": false,
+							"image": "cheese",
+							"allergens": [
+								"milk"
+							],
+							"calories": 560
+						},
+						{
+							"name": "Sticky toffee pudding",
+							"desc": "Date sponge, butterscotch, clotted cream",
+							"price": "$12",
+							"variants": [],
+							"diet": [
+								"v"
+							],
+							"flag": "Popular",
+							"chef_pick": true,
+							"image": "toffee",
+							"allergens": [
+								"milk",
+								"wheat",
+								"eggs"
+							],
+							"calories": 640
 						}
 					]
 				}
@@ -774,10 +1085,45 @@
 		{
 			"title": "Candlelit Cellar Supper",
 			"type": "Tasting",
-			"start": "2026-10-15T19:00",
 			"location": 0,
 			"price": "$145 pp",
-			"availability": "12 seats left",
+			"availability": "",
+			"host": "Chef Margot Ellery",
+			"age": "Ages 18+",
+			"included": "Six courses\nHand-written place cards\nA short talk from the cellar master\nA nightcap of 20-year tawny",
+			"refund": "Tickets are refundable up to 7 days before. After that we will happily move your place to another supper or pass it to a friend.",
+			"details": [
+				{
+					"label": "Dress",
+					"value": "Smart dress"
+				},
+				{
+					"label": "The cellar",
+					"value": "Stays at 14°C, so bring a layer"
+				},
+				{
+					"label": "Parking",
+					"value": "Free after 6 pm on the wharf and in the public lot a short walk away"
+				},
+				{
+					"label": "Allergens",
+					"value": "Tell us when you book and the kitchen will adapt every course"
+				}
+			],
+			"faqs": [
+				{
+					"question": "Can you cater for dietary needs?",
+					"answer": "Yes, with 72 hours’ notice. Vegetarian, vegan and gluten-free supper menus are all cooked in the same kitchen."
+				},
+				{
+					"question": "Is the cellar step-free?",
+					"answer": "There is a lift from the wharf entrance down to the cellar floor. Tell us and we will meet you at the door."
+				},
+				{
+					"question": "Can I bring a bottle?",
+					"answer": "The wines are chosen for the menu, so we keep corkage for another night. We are happy to arrange a pairing for the table."
+				}
+			],
 			"excerpt": "Six courses in the vaulted cellar, paired with rare Burgundy from the ledger.",
 			"content": [
 				"Once a season we carry the candelabra down into the cellar and set a single table of twenty-two between the racks. Chef Margot cooks six courses around a handful of bottles our sommelier has been saving.",
@@ -804,34 +1150,292 @@
 					"name": "Burnt honey custard",
 					"note": ""
 				}
+			],
+			"image": "event1",
+			"start_in_days": 12,
+			"time": "19:00",
+			"hours": 3,
+			"doors": "6:30 pm",
+			"capacity": 22,
+			"signup": true,
+			"mode": "in_person",
+			"status": "scheduled",
+			"tiers": [
+				{
+					"name": "Supper",
+					"price": "$145",
+					"note": "Six courses at the long table"
+				},
+				{
+					"name": "Supper with wine pairing",
+					"price": "$195",
+					"note": "Six courses and a glass poured with each"
+				},
+				{
+					"name": "Table for two",
+					"price": "$270",
+					"note": "Two suppers at the candlelit end of the cellar"
+				}
+			],
+			"lineup": [
+				{
+					"name": "Chef Margot Ellery",
+					"note": "Cooks the six courses",
+					"image": "perf_knives"
+				},
+				{
+					"name": "Tomas Reyes",
+					"note": "Cellar master, pours the wines",
+					"image": "perf_decanter"
+				}
 			]
 		},
 		{
 			"title": "Harvest Moon Dinner",
 			"type": "Seasonal",
-			"start": "2026-10-24T18:30",
 			"location": 1,
 			"price": "$120 pp",
-			"availability": "Booking now",
-			"excerpt": "A long-table feast of game, orchard fruit and cider under the cathedral windows."
+			"availability": "",
+			"excerpt": "A long-table feast of game, orchard fruit and cider under the cathedral windows.",
+			"image": "event2",
+			"start_in_days": 20,
+			"time": "18:30",
+			"hours": 4,
+			"doors": "6:00 pm",
+			"capacity": 40,
+			"signup": true,
+			"mode": "in_person",
+			"status": "scheduled",
+			"host": "Ines Holloway",
+			"age": "All ages",
+			"tiers": [
+				{
+					"name": "Long table",
+					"price": "$120",
+					"note": "Four courses, cider or perry on arrival"
+				},
+				{
+					"name": "Under 12",
+					"price": "$55",
+					"note": "A smaller plate of each course"
+				}
+			],
+			"lineup": [
+				{
+					"name": "Ines Holloway",
+					"note": "Orchard grower and host",
+					"image": "perf_apples"
+				},
+				{
+					"name": "Hollow Oak Cider",
+					"note": "Cider and perry from the barrel",
+					"image": "perf_barrels"
+				}
+			],
+			"included": "Four courses of game and orchard fruit\nCider or perry on arrival\nSeats at one long shared table\nA bag of windfall apples to take home",
+			"details": [
+				{
+					"label": "Seating",
+					"value": "One long table, shared"
+				},
+				{
+					"label": "Dress",
+					"value": "Come as you are; it is a barn-style night"
+				},
+				{
+					"label": "Parking",
+					"value": "Free in the close behind the cathedral"
+				}
+			],
+			"faqs": [
+				{
+					"question": "Is there a vegetarian menu?",
+					"answer": "Yes. Tell us when you book and we will swap the game courses for roast squash and mushrooms."
+				},
+				{
+					"question": "Can children come?",
+					"answer": "Children are welcome and have their own price. High chairs are on request."
+				}
+			],
+			"refund": "Tickets are refundable up to 5 days before.",
+			"courses": [
+				{
+					"name": "Smoked pheasant, pickled pear",
+					"note": ""
+				},
+				{
+					"name": "Pumpkin broth, sage butter",
+					"note": ""
+				},
+				{
+					"name": "Braised venison, juniper, red cabbage",
+					"note": ""
+				},
+				{
+					"name": "Baked apples, custard",
+					"note": ""
+				}
+			],
+			"content": [
+				"The first full moon of the harvest, a long table in the cathedral close and everything on it grown, shot or pressed within thirty miles.",
+				"Ines Holloway brings the apples and the cider; the kitchen does the rest, with a fire lit in the courtyard for after dinner."
+			]
 		},
 		{
 			"title": "String quartet in the parlour",
 			"type": "Live music",
-			"start": "2026-10-31T20:00",
 			"location": 0,
 			"price": "No cover",
 			"availability": "Walk-ins welcome",
-			"excerpt": "Hallowe’en by lamplight with Schubert, Dvořák and a smoked-pumpkin menu."
+			"excerpt": "Hallowe’en by lamplight with Schubert, Dvořák and a smoked-pumpkin menu.",
+			"image": "event3",
+			"start_in_days": 27,
+			"time": "20:00",
+			"hours": 2,
+			"doors": "7:30 pm",
+			"capacity": 0,
+			"signup": false,
+			"mode": "in_person",
+			"status": "scheduled",
+			"host": "The Lamplight Quartet",
+			"age": "All ages",
+			"included": "Two halves of chamber music, about 90 minutes\nA short interval with snacks at the bar\nNo ticket needed: pay for what you eat and drink",
+			"lineup": [
+				{
+					"name": "The Lamplight Quartet",
+					"note": "Schubert and Dvořák",
+					"image": "perf_violin"
+				},
+				{
+					"name": "Elin Marsh",
+					"note": "First violin",
+					"image": "perf_strings"
+				}
+			],
+			"details": [
+				{
+					"label": "Seating",
+					"value": "First come, first seated. Tables by the fire go early"
+				},
+				{
+					"label": "Dress",
+					"value": "Hallowe’en costumes welcome"
+				},
+				{
+					"label": "Parking",
+					"value": "Free on the wharf after 6 pm"
+				}
+			],
+			"faqs": [
+				{
+					"question": "Do I need a ticket?",
+					"answer": "No. Walk in, find a seat and order from the bar. There is no cover charge."
+				},
+				{
+					"question": "Can I book a table?",
+					"answer": "The parlour is first come, first seated. If you want dinner first, book a table in the dining room and ask to stay on for the music."
+				}
+			],
+			"refund": "No ticket, nothing to refund.",
+			"content": [
+				"A Hallowe’en evening of Schubert and Dvořák by lamplight in the front parlour, with the fire lit and the bar open.",
+				"The quartet plays two short halves with an interval for something warm to eat."
+			]
 		},
 		{
 			"title": "Christmas Eve by Lamplight",
 			"type": "Holiday",
-			"start": "2026-12-24T17:00",
 			"location": 2,
 			"price": "$165 pp",
 			"availability": "Waitlist",
-			"excerpt": "Our most-requested night: goose, mulled claret and carols on the Mint steps."
+			"excerpt": "Our most-requested night: goose, mulled claret and carols on the Mint steps.",
+			"image": "event4",
+			"next_on": "12-24",
+			"time": "17:00",
+			"hours": 4,
+			"doors": "4:30 pm",
+			"capacity": 0,
+			"signup": true,
+			"mode": "in_person",
+			"status": "scheduled",
+			"host": "Chef Margot Ellery",
+			"age": "All ages",
+			"tiers": [
+				{
+					"name": "Adults",
+					"price": "$165",
+					"note": "Five courses and a glass of mulled claret"
+				},
+				{
+					"name": "Under 12",
+					"price": "$75",
+					"note": "A smaller plate of each course"
+				}
+			],
+			"lineup": [
+				{
+					"name": "Chef Margot Ellery",
+					"note": "Roasts the goose",
+					"image": "perf_knives"
+				},
+				{
+					"name": "The Lamplighters",
+					"note": "Carols by candlelight",
+					"image": "perf_candles"
+				}
+			],
+			"included": "Five courses ending with the pudding on fire\nA glass of mulled claret on arrival\nCarols by the fire between courses\nA candle to take home",
+			"details": [
+				{
+					"label": "Seating",
+					"value": "Tables of two to eight"
+				},
+				{
+					"label": "Dress",
+					"value": "Festive, and warm"
+				},
+				{
+					"label": "Parking",
+					"value": "Free in the Old Mint Quarter lot after 4 pm"
+				}
+			],
+			"faqs": [
+				{
+					"question": "How does the waitlist work?",
+					"answer": "Add your name on this page. If a table is released we email the waitlist in the order people joined."
+				},
+				{
+					"question": "Is there a vegetarian menu?",
+					"answer": "Yes: a chestnut and mushroom roast in place of the goose. Tell us when you book."
+				}
+			],
+			"refund": "Tickets are refundable up to 14 days before. After that we will move your place or pass it on to the waitlist.",
+			"courses": [
+				{
+					"name": "Parsnip soup, brown butter",
+					"note": ""
+				},
+				{
+					"name": "Cured trout, beetroot",
+					"note": ""
+				},
+				{
+					"name": "Roast goose, all the trimmings",
+					"note": ""
+				},
+				{
+					"name": "Cheese and quince",
+					"note": ""
+				},
+				{
+					"name": "Christmas pudding, brandy sauce",
+					"note": ""
+				}
+			],
+			"content": [
+				"Our most-requested night: five courses by candlelight, a goose from a farm up the valley and carols at the table.",
+				"We seat every table at the same hour so the room sings together."
+			]
 		}
 	],
 	"rooms": [
@@ -859,13 +1463,83 @@
 				"tea",
 				"desk"
 			],
-			"location": 0
+			"location": 0,
+			"image": "room1",
+			"checkin": "3 pm",
+			"checkout": "11 am",
+			"bathroom": "Private ensuite with a deep bath and a walk-in shower",
+			"view": "Over the harbour",
+			"highlights": [
+				"A king bed under 300-year-old beams",
+				"A room-warming fire lit for you each evening",
+				"The deep bath sits by the window",
+				"First to wake to the harbour at first light"
+			],
+			"breakfast": "Served 8 to 10 am in the dining room, included in the rate",
+			"house_rules": [
+				"Quiet hours from 10 pm to 7 am",
+				"No smoking in the rooms or the house",
+				"Dogs welcome in the Hayloft and the Ostler’s Room, with a $20 clean-up fee",
+				"Please tell us about any allergies when you book"
+			],
+			"cancellation": "Free cancellation up to 7 days before check-in. After that, the first night is charged. If you need to move your stay we will happily change the dates, subject to availability.",
+			"nearby": [
+				{
+					"place": "The harbour walk",
+					"distance": "1 min walk"
+				},
+				{
+					"place": "Cathedral Close",
+					"distance": "6 min walk"
+				},
+				{
+					"place": "Old Mint Quarter",
+					"distance": "10 min walk"
+				},
+				{
+					"place": "Train station",
+					"distance": "12 min walk"
+				}
+			],
+			"faqs": [
+				{
+					"question": "What time can I check in?",
+					"answer": "From 3 pm. If you are arriving earlier or later, tell us and we will leave a key or keep your bags safe."
+				},
+				{
+					"question": "Is breakfast included?",
+					"answer": "Yes. Breakfast is served in the dining room each morning and is included in every room rate."
+				},
+				{
+					"question": "Is there parking?",
+					"answer": "There is free parking on the wharf after 6 pm and in the public lot a short walk away. Ask us about a permit for your stay."
+				},
+				{
+					"question": "Can I add dinner on the night I arrive?",
+					"answer": "Yes. Tick “Add dinner” when you request your stay and choose a table time. We seat residents first."
+				}
+			],
+			"photos": [
+				{
+					"image": "fireplace",
+					"caption": "The fire is lit each evening"
+				},
+				{
+					"image": "terrace",
+					"caption": "The terrace at sunset, a short stair down"
+				},
+				{
+					"image": "dining",
+					"caption": "Where breakfast is served"
+				}
+			]
 		},
 		{
 			"title": "The Cellarman",
 			"excerpt": "A snug double at the back of the house, quiet as the cellar it sits above.",
 			"content": [
-				"Named for the keeper of our casks, the Cellarman is the quiet one: a plump double, a rain shower and thick stone walls."
+				"Named for the keeper of our casks, the Cellarman is the quiet one: a plump double, a rain shower and thick stone walls.",
+				"Ask us about adding dinner on the night you arrive, a late check-out, or a bottle waiting in the room."
 			],
 			"price_night": 145,
 			"price_weekend": 175,
@@ -881,13 +1555,83 @@
 				"tea",
 				"tv"
 			],
-			"location": 0
+			"location": 0,
+			"image": "room2",
+			"checkin": "3 pm",
+			"checkout": "11 am",
+			"bathroom": "Private ensuite with a rainfall shower",
+			"view": "Over the courtyard",
+			"highlights": [
+				"Brick-vaulted ceiling and a king bed",
+				"A tiny library of local history",
+				"Quietest room in the house",
+				"A bottle of the cellar’s house wine on arrival, on us"
+			],
+			"breakfast": "Served 8 to 10 am in the dining room, included in the rate",
+			"house_rules": [
+				"Quiet hours from 10 pm to 7 am",
+				"No smoking in the rooms or the house",
+				"Dogs welcome in the Hayloft and the Ostler’s Room, with a $20 clean-up fee",
+				"Please tell us about any allergies when you book"
+			],
+			"cancellation": "Free cancellation up to 7 days before check-in. After that, the first night is charged. If you need to move your stay we will happily change the dates, subject to availability.",
+			"nearby": [
+				{
+					"place": "The harbour walk",
+					"distance": "1 min walk"
+				},
+				{
+					"place": "Cathedral Close",
+					"distance": "6 min walk"
+				},
+				{
+					"place": "Old Mint Quarter",
+					"distance": "10 min walk"
+				},
+				{
+					"place": "Train station",
+					"distance": "12 min walk"
+				}
+			],
+			"faqs": [
+				{
+					"question": "What time can I check in?",
+					"answer": "From 3 pm. If you are arriving earlier or later, tell us and we will leave a key or keep your bags safe."
+				},
+				{
+					"question": "Is breakfast included?",
+					"answer": "Yes. Breakfast is served in the dining room each morning and is included in every room rate."
+				},
+				{
+					"question": "Is there parking?",
+					"answer": "There is free parking on the wharf after 6 pm and in the public lot a short walk away. Ask us about a permit for your stay."
+				},
+				{
+					"question": "Can I add dinner on the night I arrive?",
+					"answer": "Yes. Tick “Add dinner” when you request your stay and choose a table time. We seat residents first."
+				}
+			],
+			"photos": [
+				{
+					"image": "cellar",
+					"caption": "The cellar below"
+				},
+				{
+					"image": "bar",
+					"caption": "The back bar, a staircase away"
+				},
+				{
+					"image": "facade",
+					"caption": "The front of the house"
+				}
+			]
 		},
 		{
 			"title": "The Hayloft",
 			"excerpt": "Our family room in the old loft: a king and two singles under the rafters.",
 			"content": [
-				"Room to spread out under the rafters, with a king bed, two singles and a little reading nook for whoever wakes first."
+				"Room to spread out under the rafters, with a king bed, two singles and a little reading nook for whoever wakes first.",
+				"Ask us about adding dinner on the night you arrive, a late check-out, or a bottle waiting in the room."
 			],
 			"price_night": 225,
 			"price_weekend": 265,
@@ -905,13 +1649,83 @@
 				"tv",
 				"pets"
 			],
-			"location": 0
+			"location": 0,
+			"image": "room3",
+			"checkin": "4 pm",
+			"checkout": "10:30 am",
+			"bathroom": "Private ensuite with a bath and a shower",
+			"view": "Over the rooftops",
+			"highlights": [
+				"Two single beds that can be made up as a king",
+				"A skylight for stargazing",
+				"Perfect for friends travelling together",
+				"Dogs welcome"
+			],
+			"breakfast": "Served 8 to 10 am in the dining room, included in the rate",
+			"house_rules": [
+				"Quiet hours from 10 pm to 7 am",
+				"No smoking in the rooms or the house",
+				"Dogs welcome in the Hayloft and the Ostler’s Room, with a $20 clean-up fee",
+				"Please tell us about any allergies when you book"
+			],
+			"cancellation": "Free cancellation up to 7 days before check-in. After that, the first night is charged. If you need to move your stay we will happily change the dates, subject to availability.",
+			"nearby": [
+				{
+					"place": "The harbour walk",
+					"distance": "1 min walk"
+				},
+				{
+					"place": "Cathedral Close",
+					"distance": "6 min walk"
+				},
+				{
+					"place": "Old Mint Quarter",
+					"distance": "10 min walk"
+				},
+				{
+					"place": "Train station",
+					"distance": "12 min walk"
+				}
+			],
+			"faqs": [
+				{
+					"question": "What time can I check in?",
+					"answer": "From 3 pm. If you are arriving earlier or later, tell us and we will leave a key or keep your bags safe."
+				},
+				{
+					"question": "Is breakfast included?",
+					"answer": "Yes. Breakfast is served in the dining room each morning and is included in every room rate."
+				},
+				{
+					"question": "Is there parking?",
+					"answer": "There is free parking on the wharf after 6 pm and in the public lot a short walk away. Ask us about a permit for your stay."
+				},
+				{
+					"question": "Can I add dinner on the night I arrive?",
+					"answer": "Yes. Tick “Add dinner” when you request your stay and choose a table time. We seat residents first."
+				}
+			],
+			"photos": [
+				{
+					"image": "mint",
+					"caption": "The lane outside"
+				},
+				{
+					"image": "facade",
+					"caption": "The house from the street"
+				},
+				{
+					"image": "reservations",
+					"caption": "Dinner downstairs"
+				}
+			]
 		},
 		{
 			"title": "The Ostler's Room",
 			"excerpt": "Step-free on the ground floor by the old coach yard, with a walk-in shower.",
 			"content": [
-				"Once the ostler's quarters by the coach yard, now our step-free room: level from the door to the walk-in shower, with parking a few steps away."
+				"Once the ostler's quarters by the coach yard, now our step-free room: level from the door to the walk-in shower, with parking a few steps away.",
+				"Ask us about adding dinner on the night you arrive, a late check-out, or a bottle waiting in the room."
 			],
 			"price_night": 160,
 			"price_weekend": 190,
@@ -927,9 +1741,528 @@
 				"breakfast",
 				"wifi",
 				"tea",
-				"tv"
+				"tv",
+				"pets"
 			],
-			"location": 0
+			"location": 0,
+			"image": "room4",
+			"checkin": "3 pm",
+			"checkout": "11 am",
+			"bathroom": "Private ensuite with a shower",
+			"view": "Over the stable yard",
+			"highlights": [
+				"Two single beds and a daybed for a third guest",
+				"Step-free from the stable yard",
+				"Quiet and bright, with a writing desk",
+				"Dogs welcome"
+			],
+			"breakfast": "Served 8 to 10 am in the dining room, included in the rate",
+			"house_rules": [
+				"Quiet hours from 10 pm to 7 am",
+				"No smoking in the rooms or the house",
+				"Dogs welcome in the Hayloft and the Ostler’s Room, with a $20 clean-up fee",
+				"Please tell us about any allergies when you book"
+			],
+			"cancellation": "Free cancellation up to 7 days before check-in. After that, the first night is charged. If you need to move your stay we will happily change the dates, subject to availability.",
+			"nearby": [
+				{
+					"place": "The harbour walk",
+					"distance": "1 min walk"
+				},
+				{
+					"place": "Cathedral Close",
+					"distance": "6 min walk"
+				},
+				{
+					"place": "Old Mint Quarter",
+					"distance": "10 min walk"
+				},
+				{
+					"place": "Train station",
+					"distance": "12 min walk"
+				}
+			],
+			"faqs": [
+				{
+					"question": "What time can I check in?",
+					"answer": "From 3 pm. If you are arriving earlier or later, tell us and we will leave a key or keep your bags safe."
+				},
+				{
+					"question": "Is breakfast included?",
+					"answer": "Yes. Breakfast is served in the dining room each morning and is included in every room rate."
+				},
+				{
+					"question": "Is there parking?",
+					"answer": "There is free parking on the wharf after 6 pm and in the public lot a short walk away. Ask us about a permit for your stay."
+				},
+				{
+					"question": "Can I add dinner on the night I arrive?",
+					"answer": "Yes. Tick “Add dinner” when you request your stay and choose a table time. We seat residents first."
+				}
+			],
+			"photos": [
+				{
+					"image": "close",
+					"caption": "The close outside"
+				},
+				{
+					"image": "wharf",
+					"caption": "The wharf nearby"
+				},
+				{
+					"image": "about",
+					"caption": "The kitchen that cooks your breakfast"
+				}
+			]
+		}
+	],
+	"gallery": [
+		{
+			"image": "dining",
+			"category": "Rooms"
+		},
+		{
+			"image": "scallop",
+			"category": "Plates"
+		},
+		{
+			"image": "cellar",
+			"category": "Cellar and bar"
+		},
+		{
+			"image": "custard",
+			"category": "Plates"
+		},
+		{
+			"image": "facade",
+			"category": "Outside"
+		},
+		{
+			"image": "bar",
+			"category": "Cellar and bar"
+		},
+		{
+			"image": "pithivier",
+			"category": "Plates"
+		},
+		{
+			"image": "fireplace",
+			"category": "Rooms"
+		},
+		{
+			"image": "private",
+			"category": "Rooms"
+		},
+		{
+			"image": "terrace",
+			"category": "Outside"
+		},
+		{
+			"image": "duck",
+			"category": "Plates"
+		},
+		{
+			"image": "about",
+			"category": "Rooms"
+		},
+		{
+			"image": "cheese",
+			"category": "Plates"
+		},
+		{
+			"image": "mint",
+			"category": "Outside"
+		}
+	],
+	"pages": {
+		"story": "about",
+		"about": "about",
+		"menu": "dining",
+		"reservations": "reservations",
+		"contact": "facade",
+		"gallery": "dining",
+		"private-dining": "private",
+		"tavern": "bar",
+		"bnb": "room1",
+		"locations": "wharf",
+		"events": "event1",
+		"rooms": "room1"
+	},
+	"posts": [
+		{
+			"title": "The autumn tasting menu is here",
+			"categories": [
+				"menu-seasons",
+				"news"
+			],
+			"days_ago": 3,
+			"image": "duck",
+			"excerpt": "Venison, quince and the first of the season’s game: Chef Margot walks through what is new, what stays, and what she would order first.",
+			"content": [
+				"The leaves on the walled garden have turned, the first venison is hanging in the cold room, and the tasting menu has changed to match.",
+				{
+					"h2": "What is new"
+				},
+				"Dry-aged duck now comes two ways, with a cherry jus and black garlic. The turbot stays on the bone, because nothing else we tried was better. Quince arrives poached and spiced, replacing the summer berries.",
+				{
+					"list": [
+						"Four courses plus a sweet, with a vegetarian route cooked in the same kitchen",
+						"Wine pairings from the cellar, chosen by Tomas Reyes",
+						"Served at all three houses from Wednesday"
+					]
+				},
+				{
+					"quote": "We write the menu each morning with the growers on the phone. Autumn is when that phone rings most.",
+					"cite": "Margot Ellery, chef-patron"
+				},
+				{
+					"h2": "How to book"
+				},
+				"Tables fill quickly on weekends. Reserve online, or call the house you prefer. Tell us about any allergies and we will plan around them."
+			],
+			"tags": [
+				"tasting menu",
+				"autumn",
+				"seasonal"
+			],
+			"sticky": true
+		},
+		{
+			"title": "Meet Tomas Reyes, keeper of the cellar",
+			"categories": [
+				"behind-the-pass"
+			],
+			"days_ago": 9,
+			"image": "cellar",
+			"excerpt": "Twenty years of ledgers, a few thousand bottles and one rule: never open a wine that is not ready.",
+			"content": [
+				"Below the dining room at Chandler’s Wharf there is a brick cellar that has held wine since the house was a chandlery. Tomas Reyes has looked after it for twenty years.",
+				{
+					"h2": "The ledger"
+				},
+				"Every bottle that has come in or out is written by hand. The old books go back to 1888, and Tomas reads them the way other people read novels.",
+				{
+					"quote": "A wine tells you when it is ready. The job is to listen, and to be patient when it is not.",
+					"cite": "Tomas Reyes, cellar master"
+				},
+				{
+					"h2": "What he is pouring this month"
+				},
+				{
+					"list": [
+						"A red Burgundy for the duck",
+						"A dry English sparkling to start",
+						"A 20-year tawny with the cheeses"
+					]
+				},
+				"Ask for a taste when you sit down. He loves being asked."
+			],
+			"tags": [
+				"cellar",
+				"wine",
+				"people"
+			],
+			"sticky": false
+		},
+		{
+			"title": "A night on the pass",
+			"categories": [
+				"behind-the-pass"
+			],
+			"days_ago": 16,
+			"image": "about",
+			"excerpt": "What happens in the kitchen between the first order at 5.30 and the last pudding at 10.",
+			"content": [
+				"The pass is the long steel counter where plates leave the kitchen. For four and a half hours it is the busiest square metre in the building.",
+				{
+					"h2": "5.30 pm: the first table"
+				},
+				"Margot reads each ticket aloud. A scallop, a duck, a vegetarian main. The call comes back from every cook, one after another. Nobody says more than they need to.",
+				{
+					"h2": "8 pm: the rush"
+				},
+				"The room is full, the stockpot is rolling and the oven door has not closed in an hour. This is the stretch when a plate is checked once, wiped once and sent.",
+				{
+					"h2": "10 pm: staff meal"
+				},
+				"The last table gets its pudding and the kitchen sits down together to eat. It is the best meal of the day."
+			],
+			"tags": [
+				"kitchen",
+				"behind the scenes"
+			],
+			"sticky": false
+		},
+		{
+			"title": "Harvest Moon Dinner: the long table in photos",
+			"categories": [
+				"events"
+			],
+			"days_ago": 24,
+			"image": "event2",
+			"excerpt": "Forty places, one long table and a courtyard fire: a look back at our cider and game dinner.",
+			"content": [
+				"On the first full moon of the harvest we set one table the length of the cathedral close and cooked everything on it from within thirty miles.",
+				{
+					"h2": "The menu"
+				},
+				{
+					"list": [
+						"Smoked pheasant, pickled pear",
+						"Pumpkin broth, sage butter",
+						"Braised venison, juniper, red cabbage",
+						"Baked apples, custard"
+					]
+				},
+				"Ines Holloway brought the apples and the cider from her orchard. By the pudding course half the table was singing.",
+				"We are already planning next year’s. Join the list on the events page and we will tell you first."
+			],
+			"tags": [
+				"events",
+				"harvest"
+			],
+			"sticky": false
+		},
+		{
+			"title": "Recipe: our Welsh rarebit, at home",
+			"categories": [
+				"recipes"
+			],
+			"days_ago": 31,
+			"image": "rarebit",
+			"excerpt": "The bar snack that never leaves the menu, with the quantities we use. Serves four as a starter.",
+			"content": [
+				"Our rarebit is a bar snack that turned into a signature. It is also easy to make at home, with a good loaf and a little patience.",
+				{
+					"h2": "You will need"
+				},
+				{
+					"list": [
+						"4 thick slices of sourdough",
+						"200 g mature cheddar, grated",
+						"60 ml dark ale",
+						"1 tsp English mustard",
+						"2 tsp Worcestershire sauce",
+						"1 egg yolk",
+						"Black pepper"
+					]
+				},
+				{
+					"h2": "Method"
+				},
+				"Warm the ale in a small pan, add the cheddar and stir until smooth. Off the heat, beat in the mustard, Worcestershire and egg yolk. Toast the bread on one side, spread the mixture over the other and grill until it bubbles and browns in places. Finish with black pepper.",
+				"Tip: make the cheese mixture a day ahead. It spreads better when it has set."
+			],
+			"tags": [
+				"recipe",
+				"bar snacks"
+			],
+			"sticky": false
+		},
+		{
+			"title": "Beer, cider and a proper no-alcohol list",
+			"categories": [
+				"news",
+				"menu-seasons"
+			],
+			"days_ago": 40,
+			"image": "ale",
+			"excerpt": "Our new drinks list: a pale ale from a brewery up the valley, a dry cider and three drinks with no alcohol that we are proud of.",
+			"content": [
+				"Not everyone at the table drinks wine, and nobody should be handed a soft drink as an afterthought.",
+				{
+					"h2": "On draft"
+				},
+				"The pale ale is brewed within thirty miles and arrives by the cask. The cider is dry and cloudy and made by a family orchard we know well.",
+				{
+					"h2": "No alcohol"
+				},
+				{
+					"list": [
+						"Elderflower and thyme spritz",
+						"Hot spiced apple, with clove and cinnamon",
+						"A rotating shrub, made in the kitchen"
+					]
+				},
+				"All of them are on the new drinks list at every house."
+			],
+			"tags": [
+				"drinks",
+				"beer",
+				"cider"
+			],
+			"sticky": false
+		},
+		{
+			"title": "Christmas Eve bookings are open",
+			"categories": [
+				"news",
+				"events"
+			],
+			"days_ago": 5,
+			"image": "event4",
+			"excerpt": "Five courses, carols and a goose from up the valley. Tables are limited and the waitlist opens when we sell out.",
+			"content": [
+				"Christmas Eve is our most-requested night of the year, and this year we are seating every table at the same hour so the room can sing together.",
+				{
+					"h2": "What is on"
+				},
+				{
+					"list": [
+						"Five courses ending with the pudding on fire",
+						"A glass of mulled claret on arrival",
+						"Carols by the fire between courses",
+						"A candle to take home"
+					]
+				},
+				"Book on the event page. If we sell out, join the waitlist: we release tables as plans change."
+			],
+			"tags": [
+				"christmas",
+				"events"
+			],
+			"sticky": false
+		},
+		{
+			"title": "Chandler’s Wharf now has a terrace",
+			"categories": [
+				"news"
+			],
+			"days_ago": 52,
+			"image": "terrace",
+			"excerpt": "A few tables above the harbour, open from the first warm evening. No booking needed for drinks.",
+			"content": [
+				"After two winters of planning, the stair at the back of Chandler’s Wharf now leads to a small terrace over the water.",
+				"It seats twenty, with heaters for the cooler nights. Drinks and the bar menu are served all evening, and tables for dinner can be booked as usual.",
+				"Dogs are welcome, and so are children until seven."
+			],
+			"tags": [
+				"terrace",
+				"chandlers wharf"
+			],
+			"sticky": false
+		},
+		{
+			"title": "Press: ‘A house that remembers how to cook’",
+			"categories": [
+				"press"
+			],
+			"days_ago": 14,
+			"image": "dining",
+			"excerpt": "A sample review from a regional paper, showing how press quotes look on your site.",
+			"content": [
+				"This is a sample review. Replace it with a real one: add the publication, the quote, the star rating and a link to the full piece in the post’s Press or diner review panel.",
+				"The pull quote and rating appear on the Story page and in the journal’s press strip."
+			],
+			"tags": [
+				"press"
+			],
+			"sticky": false,
+			"source": "The Old Town Courier (sample)",
+			"quote": "A house that remembers how to cook: slow, warm and utterly sure of itself.",
+			"rating": 5,
+			"link": ""
+		},
+		{
+			"title": "Press: ‘The scallop alone is worth the stair’",
+			"categories": [
+				"press"
+			],
+			"days_ago": 28,
+			"image": "scallop",
+			"excerpt": "A second sample review, with a four-and-a-half star rating.",
+			"content": [
+				"This is a sample review. Add the publication name, a short quote and a link to the full piece."
+			],
+			"tags": [
+				"press"
+			],
+			"sticky": false,
+			"source": "Harbour & Hearth (sample)",
+			"quote": "The scallop alone is worth the stair. Stay for the duck.",
+			"rating": 4.5,
+			"link": ""
+		},
+		{
+			"title": "Press: ‘The best wine list within fifty miles’",
+			"categories": [
+				"press"
+			],
+			"days_ago": 45,
+			"image": "cellar",
+			"excerpt": "A third sample press quote.",
+			"content": [
+				"This is a sample review. Replace it with real coverage when you have it."
+			],
+			"tags": [
+				"press"
+			],
+			"sticky": false,
+			"source": "Coastal Table (sample)",
+			"quote": "The best-kept wine list within fifty miles, poured by someone who actually loves it.",
+			"rating": 5,
+			"link": ""
+		},
+		{
+			"title": "A Sunday lunch for six, start to finish",
+			"categories": [
+				"diner-writeups"
+			],
+			"days_ago": 20,
+			"image": "terrace",
+			"excerpt": "A sample diner write-up: what one table of friends ate, drank and remembered.",
+			"content": [
+				"This is a sample diner write-up. Share a guest’s story, with their permission: what they ordered, how the evening went and what they would tell a friend.",
+				"Use the Press or diner review panel for their first name, a pull quote and a rating."
+			],
+			"tags": [
+				"diners"
+			],
+			"sticky": false,
+			"source": "Priya N., Sunday lunch (sample)",
+			"quote": "We came for the scallop and stayed three hours. The staff made it feel like a family lunch.",
+			"rating": 5,
+			"link": ""
+		},
+		{
+			"title": "An anniversary supper in the cellar",
+			"categories": [
+				"diner-writeups"
+			],
+			"days_ago": 33,
+			"image": "reservations",
+			"excerpt": "A second sample diner write-up, about a cellar supper for two.",
+			"content": [
+				"This is a sample diner write-up. Replace it with a real guest’s words, with their permission."
+			],
+			"tags": [
+				"diners"
+			],
+			"sticky": false,
+			"source": "Dan and Meg (sample)",
+			"quote": "Candles, a corner of the cellar and a bottle Tomas had been saving. We will be back every year.",
+			"rating": 5,
+			"link": ""
+		},
+		{
+			"title": "A birthday dinner we will not forget",
+			"categories": [
+				"diner-writeups"
+			],
+			"days_ago": 47,
+			"image": "private",
+			"excerpt": "A third sample diner write-up, from a private dining booking.",
+			"content": [
+				"This is a sample diner write-up. Replace it with a real guest’s words, with their permission."
+			],
+			"tags": [
+				"diners"
+			],
+			"sticky": false,
+			"source": "The Okafor family (sample)",
+			"quote": "Twelve of us, one long table and not a single hiccup. Everyone is still talking about the duck.",
+			"rating": 4.5,
+			"link": ""
 		}
 	]
 }

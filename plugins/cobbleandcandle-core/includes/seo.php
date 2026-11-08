@@ -282,14 +282,23 @@ function cobble_schema_menus( $page_id ) {
 						$offers[] = $price( $variant['price'] ?? '', $variant['label'] ?? '' );
 					}
 				}
+				$offers = array_values( array_filter( $offers ) );
+				if ( $item['soldout'] ) {
+					// Sold out today: say so, so a search result does not promise the dish.
+					$offers = array_map( static fn( $offer ) => $offer + array( 'availability' => 'https://schema.org/OutOfStock' ), $offers );
+				}
 				$diet    = array_values( array_filter( array_map( static fn( $d ) => $diets[ $d ] ?? null, $item['diet'] ) ) );
 				$items[] = array_filter(
 					array(
 						'@type'           => 'MenuItem',
 						'name'            => $item['name'],
 						'description'     => $item['desc'],
-						'offers'          => array_values( array_filter( $offers ) ),
+						'offers'          => $offers,
 						'suitableForDiet' => $diet,
+						'nutrition'       => $item['calories'] > 0 ? array(
+							'@type'    => 'NutritionInformation',
+							'calories' => $item['calories'] . ' calories',
+						) : null,
 					)
 				);
 			}
@@ -359,6 +368,9 @@ function cobble_schema_page_nodes() {
 		$event = cobble_event_schema( get_queried_object_id() );
 		unset( $event['@context'] );
 		$nodes[] = $event;
+	}
+	if ( is_singular( 'post' ) && function_exists( 'cobble_schema_post' ) ) {
+		$nodes[] = cobble_schema_post( get_queried_object_id() );
 	}
 	if ( is_singular( 'cobble_room' ) && function_exists( 'cobble_schema_room' ) ) {
 		$nodes[] = cobble_schema_room( get_queried_object_id() );
