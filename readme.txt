@@ -45,7 +45,7 @@ Yes. Translation templates are in resources/lang/ (theme) and the plugin's langu
 == Changelog ==
 
 = 1.5.1 =
-* Fixed: the theme no longer switches back to your previous theme before the licence is activated. The licence screen now appears on Settings → Theme Settings, the first page you see after activating.
+* Fixed: the theme no longer switches back to your previous theme before the licence is activated. The licence screen now has its own page, Appearance → Theme licence.
 
 = 1.5.0 =
 * The Journal: a full blog with categories, a featured post, search, press quotes and diner write-ups, a contents list, share buttons and a reading-progress bar on each post, and the Story page shows your latest posts and quotes.
