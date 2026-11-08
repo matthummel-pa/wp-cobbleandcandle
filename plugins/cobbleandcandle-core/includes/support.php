@@ -99,6 +99,31 @@ function cobble_support_overview_html() {
 		</li>
 	</ol>
 
+	<h3><?php esc_html_e( 'Common questions', 'cobbleandcandle-core' ); ?></h3>
+	<ul class="cobble-docs-list">
+		<li><?php esc_html_e( 'The Journal page is missing or shows a plain blog list: go to Settings → Reading, choose “A static page”, and pick your Journal page as the Posts page. Import the demo content or create a page called Journal first.', 'cobbleandcandle-core' ); ?></li>
+		<li>
+			<?php
+			printf(
+				/* translators: %s: link to the Newsletter tab. */
+				esc_html__( 'Newsletter sign-ups do not arrive in Mailchimp: open %s and save again. It checks the API key and audience ID and tells you what Mailchimp says. Constant Contact works through its pasted form code or sign-up page link.', 'cobbleandcandle-core' ),
+				'<a href="' . esc_url( cobble_setup_url( 'newsletter' ) ) . '">' . esc_html__( 'Theme Settings: Newsletter', 'cobbleandcandle-core' ) . '</a>'
+			);
+			?>
+		</li>
+		<li>
+			<?php
+			printf(
+				/* translators: %s: link to the Social tab. */
+				esc_html__( 'A share button or footer icon is missing: pick them under %s. Footer icons show for each profile address you filled in.', 'cobbleandcandle-core' ),
+				'<a href="' . esc_url( cobble_setup_url( 'social' ) ) . '">' . esc_html__( 'Theme Settings: Social & sharing', 'cobbleandcandle-core' ) . '</a>'
+			);
+			?>
+		</li>
+		<li><?php esc_html_e( 'The edit screen for a dish, event or room looks different from the usual WordPress editor on purpose: it is a plain form with all the details in one place. Menus, sections and categories are in the right-hand column.', 'cobbleandcandle-core' ); ?></li>
+		<li><?php esc_html_e( 'The demo content has no photos or has dates in the past: run the demo import again with the update option (wp cobbleandcandle seed --update), or replace it with your own.', 'cobbleandcandle-core' ); ?></li>
+	</ul>
+
 	<h3><?php esc_html_e( 'Install and update', 'cobbleandcandle-core' ); ?></h3>
 	<ol class="cobble-docs-list">
 		<li><?php esc_html_e( 'Requirements: WordPress 6.6 or newer and PHP 8.3 or newer. Ask your host if you are not sure of the PHP version.', 'cobbleandcandle-core' ); ?></li>

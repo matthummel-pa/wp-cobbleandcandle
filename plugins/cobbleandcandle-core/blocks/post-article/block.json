@@ -1,0 +1,24 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "cobbleandcandle/post-article",
+  "title": "Journal Post",
+  "category": "cobbleandcandle",
+  "description": "A single journal post: title, byline with reading time, photo, text, review details, tags, share links, author, next and previous posts, and more to read. Used in the single post template.",
+  "keywords": ["blog", "post", "article"],
+  "textdomain": "cobbleandcandle-core",
+  "attributes": {
+    "showShare": { "type": "boolean", "default": true },
+    "showAuthor": { "type": "boolean", "default": true },
+    "showRelated": { "type": "boolean", "default": true },
+    "showNav": { "type": "boolean", "default": true },
+    "showToc": { "type": "boolean", "default": true },
+    "showNewsletter": { "type": "boolean", "default": true },
+    "showProgress": { "type": "boolean", "default": true },
+    "showCta": { "type": "boolean", "default": true },
+    "ctaEyebrow": { "type": "string", "default": "Hungry?" },
+    "ctaTitle": { "type": "string", "default": "Come and taste it" },
+    "ctaText": { "type": "string", "default": "Book a table and ask for what you just read about." }
+  },
+  "supports": { "html": false, "align": ["full"] }
+}

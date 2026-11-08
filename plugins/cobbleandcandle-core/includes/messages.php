@@ -18,6 +18,8 @@ function cobble_message_types() {
 		'reservation' => __( 'Table request', 'cobbleandcandle-core' ),
 		'inquiry'     => __( 'Private dining', 'cobbleandcandle-core' ),
 		'contact'     => __( 'Contact', 'cobbleandcandle-core' ),
+		'event_signup'   => __( 'Event sign-up', 'cobbleandcandle-core' ),
+		'event_question' => __( 'Event question', 'cobbleandcandle-core' ),
 	);
 }
 
@@ -338,7 +340,7 @@ function cobble_privacy_policy_content() {
 	wp_add_privacy_policy_content(
 		__( 'Cobble & Candle Core', 'cobbleandcandle-core' ),
 		wp_kses_post(
-			'<p>' . __( 'When you request a table, a room or a private dining event, or send us a message, we keep the details you enter (name, email, phone, dates and your message) so we can answer and manage your booking.', 'cobbleandcandle-core' ) . '</p><p>'
+			'<p>' . __( 'When you request a table, a room or a private dining event, sign up for an event or ask us about one, or send us a message, we keep the details you enter (name, email, phone, number of guests, dates and your message) so we can answer and manage your booking.', 'cobbleandcandle-core' ) . '</p><p>'
 			. $keep . ' ' . __( 'You can ask us for a copy of your data or to erase it.', 'cobbleandcandle-core' ) . '</p>' . '<p>' . __( 'Administrators can send a support ticket from Settings → Theme Settings → Create a ticket. A ticket keeps the sender’s name, email address and message on this site and is emailed to the support address. Tickets are deleted on the same schedule as messages.', 'cobbleandcandle-core' ) . '</p>'
 			. '<p>' . __( 'The Support tab shows guides from a public documentation site. When an administrator opens it, this site’s server asks GitHub for the guides, so GitHub sees the server’s IP address. No visitor or guest information is sent.', 'cobbleandcandle-core' ) . '</p>'
 		)

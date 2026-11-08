@@ -44,6 +44,9 @@ function cobble_providers() {
 		array( 'popmenu', 'Popmenu', array( 'ordering' ), array( 'popmenu.com' ) ),
 		array( 'clover', 'Clover', array( 'ordering' ), array( 'clover.com' ) ),
 		array( 'revel', 'Revel', array( 'ordering' ), array( 'revelup.com' ) ),
+		array( 'owner', 'Owner.com', array( 'ordering' ), array( 'owner.com' ) ),
+		array( 'menufy', 'Menufy', array( 'ordering' ), array( 'menufy.com' ) ),
+		array( 'spoton', 'SpotOn', array( 'ordering' ), array( 'spoton.com' ) ),
 		// Delivery marketplaces.
 		array( 'doordash', 'DoorDash', array( 'delivery', 'ordering' ), array( 'doordash.com' ) ),
 		array( 'ubereats', 'Uber Eats', array( 'delivery', 'ordering' ), array( 'ubereats.com' ) ),

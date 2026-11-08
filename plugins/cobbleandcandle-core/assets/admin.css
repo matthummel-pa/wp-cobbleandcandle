@@ -447,3 +447,6 @@ ol.cobble-docs-list { list-style: decimal; }
 @media (prefers-reduced-motion: reduce) {
 	.cobble-support-content, .cobble-nav-group > summary::after { transition: none; }
 }
+.cobble-where { margin: 6px 0 12px; }
+.cobble-where th[scope=row] { width: 34%; font-weight: 600; }
+.cobble-where td { color: #50575e; }

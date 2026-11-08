@@ -1,0 +1,85 @@
+/* Plain post form (menu items). Uses the admin's own colours and controls. */
+.cobble-classic-form { margin: 16px 0 20px; }
+.cobble-classic-form > h2 { margin: 0 0 4px; padding: 0; font-size: 1.3em; }
+.cobble-classic-form > .description { margin: 0 0 12px; }
+.cobble-cf-sec { margin: 0 0 12px; padding: 12px 14px 16px; background: #fff; border: 1px solid #c3c4c7; min-width: 0; }
+.cobble-cf-sec > legend { padding: 0 8px; font-weight: 600; font-size: 1.05em; }
+.cobble-cf-sec { border-radius: 4px; box-shadow: 0 1px 1px rgba(0, 0, 0, .04); }
+.cobble-cf-top { display: grid; grid-template-columns: 220px 1fr; gap: 20px 24px; align-items: start; }
+.cobble-cf-desc > label, .cobble-cf-photo-l { display: block; margin: 0 0 6px; font-weight: 600; }
+.cobble-cf-desc textarea { min-height: 150px; }
+.cobble-cf-photo-box { aspect-ratio: 4 / 3; display: grid; place-items: center; overflow: hidden; background: #f6f7f7; border: 1px dashed #8c8f94; border-radius: 4px; }
+.cobble-cf-photo-box:has(img) { border-style: solid; border-color: #c3c4c7; }
+.cobble-cf-photo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cobble-cf-photo-empty { color: #50575e; }
+.cobble-cf-photo-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 12px 0 0; }
+@media (max-width: 700px) { .cobble-cf-top { grid-template-columns: 1fr; } }
+.cobble-cf-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px 22px; }
+.cobble-cf-field label { display: block; margin: 0 0 4px; font-weight: 600; }
+.cobble-cf-field--boolean label { font-weight: 400; }
+.cobble-cf-field input.large-text, .cobble-cf-field input.regular-text, .cobble-cf-field select { width: 100%; max-width: 26em; }
+.cobble-cf-field--number input { max-width: 10em; }
+.cobble-cf-field--wide { grid-column: 1 / -1; }
+.cobble-cf-checks { margin: 0; padding: 0; border: 0; }
+.cobble-cf-checks > legend { padding: 0; margin: 0 0 6px; font-weight: 600; }
+.cobble-cf-checks label { display: inline-block; min-width: 11em; margin: 0 14px 6px 0; font-weight: 400; }
+.cobble-cf-list-l { margin: 0 0 6px; font-weight: 600; }
+.cobble-cf-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 16px; align-items: end; margin: 0 0 10px; padding: 10px 12px; border: 1px solid #dcdcde; border-inline-start: 3px solid #2271b1; background: #f6f7f7; }
+.cobble-cf-row [data-remove] { display: inline-flex; align-items: center; justify-self: start; min-height: 32px; padding: 0 4px; }
+.cobble-classic-form [hidden] { display: none !important; }
+
+/* Design pass: cards with a header band, chips, switches, compact size rows. */
+.cobble-classic-form > h2 { font-size: 1.4em; }
+.cobble-cf-sec { padding: 0; overflow: hidden; border-color: #dcdcde; }
+.cobble-cf-top { padding: 20px; }
+.cobble-cf-group > legend { float: left; width: 100%; box-sizing: border-box; padding: 12px 20px 2px; font-size: 1.05em; font-weight: 600; background: #f6f7f7; }
+.cobble-cf-group-d { clear: both; margin: 0; padding: 0 20px 12px; background: #f6f7f7; border-bottom: 1px solid #dcdcde; }
+.cobble-cf-group .cobble-cf-fields { padding: 18px 20px 20px; gap: 18px 28px; }
+.cobble-cf-hint { margin: 5px 0 0; }
+.cobble-cf-field > label:first-child:not(:last-child), .cobble-cf-checks > legend { font-size: 13px; }
+.cobble-cf-field input[type=text], .cobble-cf-field input[type=number], .cobble-cf-field select { min-height: 38px; }
+
+/* Checkbox groups become chips */
+.cobble-cf-checks { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cobble-cf-checks > legend { flex: 0 0 100%; margin-bottom: 2px; }
+.cobble-cf-checks label { display: inline-flex; align-items: center; gap: 7px; min-width: 0; min-height: 36px; margin: 0; padding: 0 14px 0 10px; border: 1px solid #c3c4c7; border-radius: 999px; background: #fff; cursor: pointer; }
+.cobble-cf-checks label:hover { border-color: #2271b1; }
+.cobble-cf-checks label:has(input:checked) { background: #f0f6fc; border-color: #2271b1; box-shadow: inset 0 0 0 1px #2271b1; font-weight: 600; }
+.cobble-cf-checks label:has(input:focus-visible) { outline: 2px solid #2271b1; outline-offset: 2px; }
+
+/* Yes/no fields become switch cards */
+.cobble-cf-field--boolean > label { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; padding: 8px 14px; border: 1px solid #c3c4c7; border-radius: 6px; background: #fff; cursor: pointer; font-weight: 600; }
+.cobble-cf-field--boolean > label:has(input:checked) { background: #f0f6fc; border-color: #2271b1; }
+.cobble-cf-field--boolean input[type=checkbox] { flex: 0 0 auto; margin: 0; }
+.cobble-cf-field--boolean .cobble-cf-hint { padding-inline-start: 4px; }
+
+/* Sizes: one tidy row each */
+.cobble-cf-row { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; background: #fff; border-inline-start-width: 4px; align-items: end; }
+.cobble-cf-row .cobble-cf-field input { max-width: none; }
+@media (max-width: 600px) { .cobble-cf-row { grid-template-columns: 1fr 1fr; } .cobble-cf-row [data-remove] { grid-column: 1 / -1; } }
+[data-cobble-list] > [data-add] { margin-top: 2px; }
+
+/* Photo drop zone */
+.cobble-cf-photo-box { border-width: 2px; }
+.cobble-cf-photo-empty::before { content: ""; display: block; width: 36px; height: 36px; margin: 0 auto 6px; background: currentColor; opacity: .35; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2ZM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-4.5Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.cobble-cf-photo-frame { position: relative; }
+.cobble-cf-photo-empty { margin: 0; position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; }
+
+/* Collapsible groups (events): the summary is the header band. */
+details.cobble-cf-group > summary { display: flex; align-items: center; gap: 8px; padding: 14px 20px; background: #f6f7f7; font-weight: 600; font-size: 1.05em; cursor: pointer; list-style: none; border-bottom: 1px solid transparent; }
+details.cobble-cf-group > summary::-webkit-details-marker { display: none; }
+details.cobble-cf-group > summary::before { content: ""; width: 8px; height: 8px; border-inline-end: 2px solid #50575e; border-block-end: 2px solid #50575e; transform: rotate(-45deg); transition: transform .15s; }
+details.cobble-cf-group[open] > summary::before { transform: rotate(45deg); }
+details.cobble-cf-group[open] > summary { border-bottom-color: #dcdcde; }
+details.cobble-cf-group > summary:focus-visible { outline: 2px solid #2271b1; outline-offset: -2px; }
+@media (prefers-reduced-motion: reduce) { details.cobble-cf-group > summary::before { transition: none; } }
+.cobble-cf-editor { padding: 18px 20px 20px; }
+.cobble-cf-editor-l { display: block; margin: 0 0 8px; font-weight: 600; }
+
+/* A photo picker inside a repeater row (performers and guests). */
+.cobble-cf-mini { display: flex; align-items: center; gap: 12px; }
+.cobble-cf-mini-l { display: block; margin: 0 0 4px; font-weight: 600; font-size: 13px; }
+.cobble-cf-mini-box { flex: 0 0 64px; width: 64px; height: 64px; display: grid; place-items: center; overflow: hidden; border: 2px dashed #8c8f94; border-radius: 50%; background: #f6f7f7; }
+.cobble-cf-mini-box:has(img) { border: 2px solid #c3c4c7; }
+.cobble-cf-mini-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cobble-cf-mini-btns { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }

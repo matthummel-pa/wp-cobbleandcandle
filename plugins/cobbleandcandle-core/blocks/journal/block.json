@@ -1,0 +1,23 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "cobbleandcandle/journal",
+  "title": "Journal",
+  "category": "cobbleandcandle",
+  "description": "Your blog: a featured post, search, category filters, sorting, a grid of posts and page numbers. Used on the Journal page and on category, tag and search pages.",
+  "keywords": ["blog", "news", "posts", "journal"],
+  "textdomain": "cobbleandcandle-core",
+  "attributes": {
+    "eyebrow": { "type": "string", "default": "News, notes and recipes" },
+    "title": { "type": "string", "default": "The Journal" },
+    "intro": { "type": "string", "default": "What is new in the kitchen and the cellar, how we cook, and what guests say about an evening with us." },
+    "showFeatured": { "type": "boolean", "default": true },
+    "showSearch": { "type": "boolean", "default": true },
+    "showCategories": { "type": "boolean", "default": true },
+    "showSort": { "type": "boolean", "default": true },
+    "showPress": { "type": "boolean", "default": true },
+    "showSubscribe": { "type": "boolean", "default": true },
+    "perPage": { "type": "number", "default": 9 }
+  },
+  "supports": { "html": false, "align": ["full"] }
+}

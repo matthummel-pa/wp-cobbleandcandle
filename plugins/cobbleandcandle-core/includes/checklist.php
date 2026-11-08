@@ -103,7 +103,10 @@ function cobble_setup_checklist( array $state ) {
 	if ( array_intersect( array( 'restaurant', 'bar' ), $kinds ) ) {
 		$add( 'search', 'extra', __( 'Cuisine and price range', 'cobbleandcandle-core' ), '' !== cobble_setting( 'cuisine' ) && '' !== cobble_setting( 'price_range' ), __( 'Helps Google show your place in the right searches.', 'cobbleandcandle-core' ), cobble_setup_url( 'brand' ) );
 	}
-	$add( 'social', 'extra', __( 'A social profile', 'cobbleandcandle-core' ), (bool) cobble_social_profiles(), __( 'Linked in your footer and in search results.', 'cobbleandcandle-core' ), cobble_setup_url( 'brand' ) );
+	$add( 'social', 'extra', __( 'A social profile', 'cobbleandcandle-core' ), (bool) cobble_social_profiles(), __( 'Linked in your footer and in search results.', 'cobbleandcandle-core' ), cobble_setup_url( 'social' ) );
+	$posts = (int) wp_count_posts( 'post' )->publish;
+	$add( 'journal', 'extra', __( 'A first journal post', 'cobbleandcandle-core' ), $posts > 0, __( 'News and stories keep your site fresh. Choose the Journal page under Settings → Reading → Posts page.', 'cobbleandcandle-core' ), admin_url( 'post-new.php' ) );
+	$add( 'newsletter', 'extra', __( 'A newsletter sign-up', 'cobbleandcandle-core' ), function_exists( 'cobble_newsletter_ready' ) && cobble_newsletter_ready(), __( 'Collect addresses for Mailchimp, Constant Contact or any service.', 'cobbleandcandle-core' ), cobble_setup_url( 'newsletter' ) );
 	$add( 'https', 'extra', __( 'Your site uses https://', 'cobbleandcandle-core' ), 'https' === wp_parse_url( home_url(), PHP_URL_SCHEME ), __( 'Needs a certificate from your host.', 'cobbleandcandle-core' ), admin_url( 'options-general.php' ) );
 
 	return $items;

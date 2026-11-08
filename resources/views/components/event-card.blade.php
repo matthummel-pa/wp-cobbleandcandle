@@ -24,8 +24,8 @@
       @if ($event['price'] !== '')
         <span class="ev-price">{{ $event['price'] }}</span>
       @endif
-      @if ($event['availability'] !== '')
-        <span class="chip chip--quiet">{{ $event['availability'] }}</span>
+      @if (\App\event_badge($event) !== '')
+        <span class="chip chip--quiet">{{ \App\event_badge($event) }}</span>
       @endif
       <a class="link-arrow" href="{!! esc_url($event['url']) !!}">{{ __('Details', 'cobbleandcandle') }}<x-icon name="arrow" /><span class="sr"> {{ sprintf(__('about %s', 'cobbleandcandle'), $event['title']) }}</span></a>
     </div>

@@ -9,7 +9,7 @@
  * Viewport Width: 1440
  */
 ?>
-<!-- wp:cobbleandcandle/hero {"align": "full"} -->
+<!-- wp:cobbleandcandle/hero {"align": "full", "imageId": <?php echo function_exists('cobble_sample_image_id') ? (int) cobble_sample_image_id('hero') : 0; ?>} -->
 <!-- wp:paragraph {"className": "eyebrow eyebrow\u002d\u002dhero"} -->
 <p class="eyebrow eyebrow--hero"><?php echo esc_html(\App\brand('est') !== ''
     /* translators: %s: year established (Settings → Theme Settings → Brand) */
@@ -42,7 +42,7 @@
 
 <!-- wp:cobbleandcandle/menu-teaser {"align": "full"} /-->
 
-<!-- wp:cobbleandcandle/story {"align": "full"} -->
+<!-- wp:cobbleandcandle/story {"align": "full", "imageId": <?php echo function_exists('cobble_sample_image_id') ? (int) cobble_sample_image_id('story') : 0; ?>} -->
 <!-- wp:paragraph {"className": "eyebrow"} -->
 <p class="eyebrow"><?php echo esc_html__('Our story', 'cobbleandcandle'); ?></p>
 <!-- /wp:paragraph -->
@@ -96,9 +96,9 @@
 <!-- /wp:quote -->
 <!-- /wp:cobbleandcandle/reviews -->
 
-<!-- wp:cobbleandcandle/gallery-mosaic {"align": "full"} /-->
+<!-- wp:cobbleandcandle/gallery-mosaic {"align": "full", "imageIds": <?php echo wp_json_encode(function_exists('cobble_sample_gallery_ids') ? cobble_sample_gallery_ids(6) : []); ?>} /-->
 
-<!-- wp:cobbleandcandle/private-dining {"align": "full"} -->
+<!-- wp:cobbleandcandle/private-dining {"align": "full", "imageId": <?php echo function_exists('cobble_sample_image_id') ? (int) cobble_sample_image_id('private') : 0; ?>} -->
 <!-- wp:paragraph {"className": "eyebrow"} -->
 <p class="eyebrow"><?php echo esc_html__('Private dining &amp; events', 'cobbleandcandle'); ?></p>
 <!-- /wp:paragraph -->

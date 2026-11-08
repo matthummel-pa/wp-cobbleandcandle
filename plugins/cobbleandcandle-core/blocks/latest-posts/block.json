@@ -1,0 +1,17 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "cobbleandcandle/latest-posts",
+  "title": "Latest from the Journal",
+  "category": "cobbleandcandle",
+  "description": "The newest journal posts as cards, with a link to the whole journal. Good on the home page and the Story page.",
+  "keywords": ["blog", "news", "latest", "posts"],
+  "textdomain": "cobbleandcandle-core",
+  "attributes": {
+    "eyebrow": { "type": "string", "default": "From the journal" },
+    "title": { "type": "string", "default": "Latest news and notes" },
+    "category": { "type": "string", "default": "" },
+    "count": { "type": "number", "default": 3 }
+  },
+  "supports": { "html": false, "align": ["full"] }
+}

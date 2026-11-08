@@ -19,3 +19,11 @@
 ^\s*\\?App\\art_ref\s*\(
 # Site Footer only: the legal links, from \App\legal_menu() (the Legal Links menu or one escaped Privacy Policy link).
 ^\s*\$legalMenu\s*$
+^\$photo$
+# Post content: apply_filters("the_content") output with heading ids added by cobble_journal_toc().
+^\$body$
+# Newsletter: the form code pasted from Mailchimp or Constant Contact (saved only by people who may post unfiltered HTML).
+^\$nl\[.embed_code.\]$
+^wp_nonce_field\(.cobble_newsletter.
+# Brand icons from the plugin: our own inline SVG built from a fixed list.
+^cobble_social_icon_svg\(\$key, 18\)$

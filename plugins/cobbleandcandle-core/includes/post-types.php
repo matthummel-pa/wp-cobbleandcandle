@@ -176,5 +176,50 @@ function cobble_register_content_types() {
 			'show_in_rest'      => true,
 		)
 	);
+	register_term_meta(
+		'cobble_menu',
+		'cobble_served',
+		array(
+			'type'              => 'string',
+			'single'            => true,
+			'sanitize_callback' => 'sanitize_text_field',
+			'show_in_rest'      => true,
+		)
+	);
+	register_term_meta(
+		'cobble_menu',
+		'cobble_order_url',
+		array(
+			'type'              => 'string',
+			'single'            => true,
+			'sanitize_callback' => 'esc_url_raw',
+			'show_in_rest'      => true,
+		)
+	);
 }
 add_action( 'init', 'cobble_register_content_types' );
+
+/**
+ * Hide the Template picker on events, locations and rooms.
+ *
+ * WordPress offers the theme's own templates (archive-cobble_event, single-cobble_location...) in that picker. The theme
+ * already uses the right one for each type automatically, so the list only invites a wrong pick, such as an event page
+ * drawn with the Locations template. Telling WordPress there are no alternatives removes the picker from the plain event
+ * form and the block editor. A post that already has a template chosen keeps it.
+ *
+ * Filter `cobble_hide_template_picker` (default true) brings the picker back.
+ */
+function cobble_hide_template_picker() {
+	/**
+	 * Hide the Template picker on events, locations and rooms.
+	 *
+	 * @param bool $hide Default true.
+	 */
+	if ( ! apply_filters( 'cobble_hide_template_picker', true ) ) {
+		return;
+	}
+	foreach ( array( 'cobble_event', 'cobble_location', 'cobble_room' ) as $post_type ) {
+		add_filter( "theme_{$post_type}_templates", '__return_empty_array' );
+	}
+}
+add_action( 'init', 'cobble_hide_template_picker' );

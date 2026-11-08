@@ -5,10 +5,10 @@
  * Categories: cobbleandcandle
  * Block Types: core/post-content
  * Post Types: page
- * Description: Your story, a short history, the chef, what you believe, every house, and a call to book.
+ * Description: Your story, a short history, the chef, what you believe, every house, press and diner quotes, the latest journal posts, and a call to book.
  */
 ?>
-<!-- wp:cobbleandcandle/story {"caption":"","art":"room","reverse":true,"showStats":false,"align":"full"} -->
+<!-- wp:cobbleandcandle/story {"caption":"","art":"room","reverse":true,"showStats":true,"align":"full"} -->
 <!-- wp:paragraph {"className":"dropcap"} -->
 <p class="dropcap"><?php echo esc_html__('In 1888 the Wharf’s lamplighter turned his front parlour into a supper room for sailors coming off the evening tide. The brass lamps he polished every dusk still hang above table four.', 'cobbleandcandle'); ?></p>
 <!-- /wp:paragraph -->
@@ -51,6 +51,12 @@
 <!-- wp:cobbleandcandle/values {"align":"full"} /-->
 
 <!-- wp:cobbleandcandle/houses {"align":"full"} /-->
+
+<!-- wp:cobbleandcandle/press-quotes {"align":"full"} /-->
+
+<!-- wp:cobbleandcandle/press-quotes {"align":"full","eyebrow":"From our tables","title":"Diner write-ups","category":"diner-writeups"} /-->
+
+<!-- wp:cobbleandcandle/latest-posts {"align":"full"} /-->
 
 <!-- wp:cobbleandcandle/cta-band {"align":"full"} -->
 <!-- wp:heading {"className":"h2"} -->

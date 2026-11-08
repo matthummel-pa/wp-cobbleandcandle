@@ -3,7 +3,7 @@ Contributors: matthummel
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.4.7
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,6 +43,13 @@ Yes. Each location can use the built-in request form, an OpenTable or Resy widge
 Yes. Translation templates are in resources/lang/ (theme) and the plugin's languages/ folder. A wpml-config.xml is included for WPML and Polylang.
 
 == Changelog ==
+
+= 1.5.0 =
+* The Journal: a full blog with categories, a featured post, search, press quotes and diner write-ups, a contents list, share buttons and a reading-progress bar on each post, and the Story page shows your latest posts and quotes.
+* Newsletter sign-ups in every post's sidebar and the Journal, sent to Mailchimp, Constant Contact (pasted form or link) and others; a Social & sharing tab picks share buttons and profile links with icons.
+* Dishes, events and rooms have a plain edit form with a photo picker, and richer pages: menu search, allergens, calories, print and a menu feed; events with tickets, sign-ups, performers and FAQs; rooms with a photo mosaic, policies, nearby places and questions.
+* Theme Settings is organised into setup steps and features and services, and the demo import comes with photos.
+* This release needs Cobble & Candle Core 1.5.0: WordPress shows an update notice with a one-click install from the copy bundled in the theme.
 
 = 1.4.7 =
 * The footer is one row of up to four columns on desktop: the brand and footer menu in the first column, then up to three locations. With more than three locations, an "All locations" link goes to the Locations page. Tablets show two columns and phones one.
