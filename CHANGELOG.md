@@ -4,6 +4,10 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+## [1.5.1] — 2026-11-08
+
+The footer's legal links and accepted payments, and the demo bar moves out of the theme into its own plugin. Cobble & Candle Core needs updating with the theme (one click, from the copy bundled in the theme).
+
 ### Added
 
 - **Demo Bar plugin.** The "Theme demo" bar (business-type and style switchers, "Get this theme", and the strip with the creator's photo, tagline and button) is now its own plugin, `cobbleandcandle-demo-bar`, for the demo site only. Its settings are under Settings → Demo bar. It comes as `cobbleandcandle-demo-bar.zip` on the GitHub Release and `theme-latest`, and is never uploaded to Freemius.
