@@ -180,6 +180,7 @@ function cobble_schema_restaurant( $location_id ) {
 			'longitude' => (float) $lng,
 		) : null,
 		'servesCuisine'             => $cuisine ? array_values( $cuisine ) : null,
+		'paymentAccepted'           => $l['payments'] ? implode( ', ', $l['payments'] ) : null,
 		'priceRange'                => '' !== $meta( 'cobble_price_range' ) ? $meta( 'cobble_price_range' ) : cobble_setting( 'price_range' ),
 		'acceptsReservations'       => '' !== $booking ? $booking : true,
 		'openingHoursSpecification' => cobble_schema_opening_hours( $location_id ),

@@ -108,6 +108,41 @@ function brand(string $key, string $default = ''): string
 }
 
 /**
+ * The footer's legal links: the Legal Links menu (wp_nav_menu output, escaped by core). With no menu, a single link to the
+ * Privacy Policy page chosen under Settings → Privacy, when it is published. Empty when there is nothing to link.
+ */
+function legal_menu(): string
+{
+    $menu = menu('legal_navigation');
+    if ($menu !== '') {
+        return $menu;
+    }
+    $url = get_privacy_policy_url();
+    if ($url === '') {
+        return '';
+    }
+    $title = get_the_title((int) get_option('wp_page_for_privacy_policy')) ?: __('Privacy policy', 'cobbleandcandle');
+
+    return '<ul><li><a href="'.esc_url($url).'">'.esc_html($title).'</a></li></ul>';
+}
+
+/**
+ * The payment methods the business takes (Settings → Theme Settings → Brand → Payments): label by method, and a short
+ * note. Empty when the Core plugin is not active.
+ *
+ * @return array{methods: array<string, string>, note: string}
+ */
+function payments(): array
+{
+    if (! function_exists('cobble_payments_accepted')) {
+        return ['methods' => [], 'note' => ''];
+    }
+    $accepted = (array) cobble_payments_accepted();
+
+    return ['methods' => (array) ($accepted['methods'] ?? []), 'note' => (string) ($accepted['note'] ?? '')];
+}
+
+/**
  * The logo attachment: Settings → Theme Settings → Brand, else the core Site Logo (custom-logo).
  */
 function logo_id(): int

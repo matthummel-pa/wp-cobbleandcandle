@@ -64,6 +64,7 @@
       @endforeach
     </ul>
   @endif
+  @include('partials.payment-chips', ['methods' => $l['payments'] ?? [], 'note' => $l['payments_note'] ?? '', 'label' => __('Payments accepted', 'cobbleandcandle'), 'tag' => 'h3', 'labelClass' => 'h4'])
   <div class="cta-row">
     @if (($reserveUrl ?? '') !== '')
       <x-button :href="add_query_arg('loc', $l['slug'], $reserveUrl)" icon="calendar">{{ $reserveLabel ?? __('Reserve a table', 'cobbleandcandle') }}</x-button>

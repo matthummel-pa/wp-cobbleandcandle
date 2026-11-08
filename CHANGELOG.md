@@ -4,6 +4,11 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+### Added
+
+- **Legal links in the footer's bottom bar.** The copyright now sits beside the Legal Links menu (privacy policy, terms, accessibility statement, cookie policy and similar). The setup step "Pages & menus" adds a Legal menu from the legal pages you have already published, never from text it writes itself, and adds only what is missing. With no menu, the footer links the Privacy Policy page chosen under Settings → Privacy.
+- **Payments accepted, for the whole site and for each location.** Settings → Theme Settings → Brand → Payments sets the default: tick the methods you take (cash, debit, Visa, Mastercard, American Express, Discover, Apple Pay, Google Pay, contactless, gift cards and more) and add a short note. A location that takes something different has its own list: edit the location → Payments accepted. A location with nothing ticked shows the site-wide list. The site list shows as "We accept" in the footer's bottom bar, and each location's list on its page and in the Locations explorer, as plain text. Each location's search listing also gets `paymentAccepted`. This needs Cobble & Candle Core with this release.
+
 ## [1.5.0] — 2026-11-07
 
 A big release: **the Journal** (a full blog with press quotes and diner write-ups), **newsletter sign-ups** and **social share icons**, plain **edit forms** for dishes, events and rooms, richer menu, event and room pages, demo content with photos, and a reorganised Theme Settings. Most of the work is in the Core plugin, so existing sites are asked to update it (one click, from the copy bundled in the theme).

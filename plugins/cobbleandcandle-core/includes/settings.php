@@ -21,6 +21,8 @@ function cobble_settings_fields() {
 		'cuisine'     => array( __( 'Cuisine', 'cobbleandcandle-core' ), 'text', __( 'For search engines, e.g. “Modern British, Seafood”.', 'cobbleandcandle-core' ) ),
 		'price_range' => array( __( 'Price range', 'cobbleandcandle-core' ), 'text', __( 'For search engines, e.g. “$$$”.', 'cobbleandcandle-core' ) ),
 		'currency'    => array( __( 'Currency (ISO code)', 'cobbleandcandle-core' ), 'text', __( 'Used for menu and ticket prices in search results, e.g. USD, GBP, EUR.', 'cobbleandcandle-core' ) ),
+		'payments'      => array( __( 'Payment methods', 'cobbleandcandle-core' ), 'payments', __( 'Tick what you take. Shown in the footer as “We accept”, and the default on every location page. A location that takes something different has its own list: edit the location → Payments accepted.', 'cobbleandcandle-core' ) ),
+		'payments_note' => array( __( 'Payment note', 'cobbleandcandle-core' ), 'text', __( 'Optional, up to 120 characters, shown next to the list. e.g. “Cash only at the bar” or “Cards from £5”.', 'cobbleandcandle-core' ) ),
 		'creator_photo'        => array( __( 'Your photo or logo', 'cobbleandcandle-core' ), 'image', __( 'A small round picture in the demo strip. Square works best.', 'cobbleandcandle-core' ) ),
 		'creator_tagline'      => array( __( 'Tagline', 'cobbleandcandle-core' ), 'text', __( 'One short line about you, e.g. “Built by Jane Smith, WordPress developer in Gettysburg”. Up to 120 characters.', 'cobbleandcandle-core' ) ),
 		'creator_button_label' => array( __( 'Button text', 'cobbleandcandle-core' ), 'text', __( 'e.g. “Hire me” or “Get in touch”. Up to 30 characters. Leave the link empty to hide the button.', 'cobbleandcandle-core' ) ),
@@ -50,6 +52,82 @@ function cobble_settings_fields() {
 		'webhook_secret' => array( __( 'Webhook secret', 'cobbleandcandle-core' ), 'secret', __( 'Used to sign each message so the receiver can check it came from this site. Made for you when you save an address. Keep it private.', 'cobbleandcandle-core' ) ),
 		'message_months' => array( __( 'Keep guest messages and support tickets for (months)', 'cobbleandcandle-core' ), 'months', __( 'Messages and tickets older than this are deleted automatically, once a day. 0 keeps them forever. Bookings are never deleted.', 'cobbleandcandle-core' ) ),
 		'remove_data' => array( __( 'Remove data on uninstall', 'cobbleandcandle-core' ), 'checkbox', __( 'Delete all locations, menus, menu items, events, rooms, bookings, messages and gallery categories when this plugin is deleted. Leave unticked to keep your content.', 'cobbleandcandle-core' ) ),
+	);
+}
+
+/**
+ * The payment methods an establishment can say it takes: slug => label. Brand names are not translated. Filterable, so a
+ * site can add one (for example a local wallet) without a plugin update.
+ *
+ * @return array<string, string>
+ */
+function cobble_payment_options() {
+	return (array) apply_filters(
+		'cobble_payment_options',
+		array(
+			'cash'        => __( 'Cash', 'cobbleandcandle-core' ),
+			'debit'       => __( 'Debit cards', 'cobbleandcandle-core' ),
+			'visa'        => 'Visa',
+			'mastercard'  => 'Mastercard',
+			'amex'        => 'American Express',
+			'discover'    => 'Discover',
+			'diners'      => 'Diners Club',
+			'jcb'         => 'JCB',
+			'unionpay'    => 'UnionPay',
+			'apple_pay'   => 'Apple Pay',
+			'google_pay'  => 'Google Pay',
+			'contactless' => __( 'Contactless', 'cobbleandcandle-core' ),
+			'paypal'      => 'PayPal',
+			'venmo'       => 'Venmo',
+			'gift_cards'  => __( 'Gift cards', 'cobbleandcandle-core' ),
+			'checks'      => __( 'Checks', 'cobbleandcandle-core' ),
+		)
+	);
+}
+
+/**
+ * What the Brand tab says the business accepts, in the order of cobble_payment_options(), with the short note.
+ *
+ * @return array{methods: array<string, string>, note: string}
+ */
+function cobble_payments_accepted() {
+	$chosen  = array_filter( array_map( 'trim', explode( ',', cobble_setting( 'payments' ) ) ) );
+	$methods = array();
+	foreach ( cobble_payment_options() as $slug => $label ) {
+		if ( in_array( $slug, $chosen, true ) ) {
+			$methods[ $slug ] = (string) $label;
+		}
+	}
+	return array(
+		'methods' => $methods,
+		'note'    => cobble_setting( 'payments_note' ),
+	);
+}
+
+/**
+ * What one location takes for payment. A location that ticked its own methods shows exactly those, with its own note.
+ * A location with none ticked shows the site-wide list, and its own note when it has one, else the site-wide note.
+ *
+ * @param int $location_id Location post ID.
+ * @return array{methods: array<string, string>, note: string, own: bool} Labels by method; whether the location has its own list.
+ */
+function cobble_location_payments( $location_id ) {
+	$options = cobble_payment_options();
+	$ticked  = array_map( 'strval', (array) get_post_meta( $location_id, 'cobble_payments', true ) );
+	$own     = array_intersect_key( $options, array_flip( $ticked ) ); // In the order of the option list.
+	$note    = mb_substr( trim( (string) get_post_meta( $location_id, 'cobble_payments_note', true ) ), 0, 120 );
+	if ( $own ) {
+		return array(
+			'methods' => array_map( 'strval', $own ),
+			'note'    => $note,
+			'own'     => true,
+		);
+	}
+	$site = cobble_payments_accepted();
+	return array(
+		'methods' => $site['methods'],
+		'note'    => '' !== $note ? $note : $site['note'],
+		'own'     => false,
 	);
 }
 
@@ -114,9 +192,19 @@ function cobble_sanitize_settings( $input ) {
 	$out   = array();
 	foreach ( cobble_settings_fields() as $key => list( , $type ) ) {
 		// A setting that was not on the submitted form keeps its saved value (the social links have their own tab). An
-		// unticked checkbox is simply not sent, so it still turns off.
+		// unticked checkbox is simply not sent, so it still turns off. The payment boxes always send an empty first value,
+		// so a form that has them can still clear them.
 		if ( ! array_key_exists( $key, $input ) && 'checkbox' !== $type && array_key_exists( $key, $old ) ) {
 			$out[ $key ] = $old[ $key ];
+			continue;
+		}
+		if ( 'payments' === $type ) {
+			// A list of ticked boxes from the form, or the saved comma-separated string coming back through a backup import.
+			// Only known methods are kept, in the order of the option list.
+			$raw         = $input[ $key ] ?? array();
+			$raw         = is_string( $raw ) ? explode( ',', $raw ) : ( is_array( $raw ) ? $raw : array() );
+			$picked      = array_map( 'sanitize_key', array_filter( $raw, 'is_scalar' ) );
+			$out[ $key ] = implode( ',', array_values( array_intersect( array_keys( cobble_payment_options() ), $picked ) ) );
 			continue;
 		}
 		$value = isset( $input[ $key ] ) && is_scalar( $input[ $key ] ) ? (string) $input[ $key ] : ''; // options.php has already unslashed.
@@ -141,8 +229,8 @@ function cobble_sanitize_settings( $input ) {
 			$out[ $key ] = 3 === strlen( $code ) ? $code : '';
 		} elseif ( 'est' === $key ) {
 			$out[ $key ] = substr( preg_replace( '/[^0-9]/', '', (string) $value ), 0, 4 );
-		} elseif ( 'creator_tagline' === $key || 'creator_button_label' === $key ) {
-			$out[ $key ] = mb_substr( trim( sanitize_text_field( (string) $value ) ), 0, 'creator_tagline' === $key ? 120 : 30 );
+		} elseif ( 'creator_tagline' === $key || 'creator_button_label' === $key || 'payments_note' === $key ) {
+			$out[ $key ] = mb_substr( trim( sanitize_text_field( (string) $value ) ), 0, 'creator_button_label' === $key ? 30 : 120 );
 		} else {
 			$out[ $key ] = sanitize_text_field( (string) $value );
 		}
@@ -199,6 +287,7 @@ function cobble_render_brand_fields() {
 	$groups = array(
 		array( __( 'Brand', 'cobbleandcandle-core' ), __( 'How your name and mark appear across the site.', 'cobbleandcandle-core' ), array( 'logo_id', 'tagline', 'est' ) ),
 		array( __( 'Search & currency', 'cobbleandcandle-core' ), __( 'Shown to Google and other search engines.', 'cobbleandcandle-core' ), array( 'cuisine', 'price_range', 'currency' ) ),
+		array( __( 'Payments', 'cobbleandcandle-core' ), __( 'Shown in the footer’s bottom bar, and on each location page that has no list of its own.', 'cobbleandcandle-core' ), array( 'payments', 'payments_note' ) ),
 		array( __( 'Demo strip', 'cobbleandcandle-core' ), __( 'For showing the theme off. A strip under the demo bar says demo content is included and introduces you. The demo bar only shows while the header’s demo switchers are on, never on a live site.', 'cobbleandcandle-core' ), array( 'creator_photo', 'creator_tagline', 'creator_button_label', 'creator_button_url' ) ),
 		array( __( 'Connections', 'cobbleandcandle-core' ), __( 'Send new requests to another system. Booking and ordering links are set on each location.', 'cobbleandcandle-core' ), array( 'webhook_url', 'webhook_secret' ) ),
 		array( __( 'Data & privacy', 'cobbleandcandle-core' ), '', array( 'message_months', 'remove_data' ) ),
@@ -245,6 +334,30 @@ function cobble_render_setting_row( $key, $label, $type, $help ) {
 	$id    = 'cobble-setting-' . $key;
 	$name  = 'cobbleandcandle_brand[' . $key . ']';
 	$value = cobble_setting( $key );
+	if ( 'payments' === $type ) {
+		$chosen = array_filter( array_map( 'trim', explode( ',', $value ) ) );
+		?>
+		<tr>
+			<th scope="row"><?php echo esc_html( $label ); ?></th>
+			<td>
+				<fieldset>
+					<legend class="screen-reader-text"><?php echo esc_html( $label ); ?></legend>
+					<input type="hidden" name="<?php echo esc_attr( $name . '[]' ); ?>" value=""><?php // Always sent, so ticking nothing still clears the list and a form without these boxes leaves it alone. ?>
+					<?php foreach ( cobble_payment_options() as $slug => $method_label ) : ?>
+						<label style="display:inline-block;min-width:12em;margin:0 12px 8px 0">
+							<input type="checkbox" name="<?php echo esc_attr( $name . '[]' ); ?>" value="<?php echo esc_attr( $slug ); ?>" <?php checked( in_array( $slug, $chosen, true ) ); ?>>
+							<?php echo esc_html( $method_label ); ?>
+						</label>
+					<?php endforeach; ?>
+					<?php if ( '' !== $help ) : ?>
+						<p class="description"><?php echo esc_html( $help ); ?></p>
+					<?php endif; ?>
+				</fieldset>
+			</td>
+		</tr>
+		<?php
+		return;
+	}
 	?>
 	<tr>
 		<th scope="row"><label for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $label ); ?></label></th>

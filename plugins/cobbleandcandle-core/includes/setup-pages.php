@@ -237,6 +237,42 @@ function cobble_setup_page_build( $key, array $page, array $opts ) {
 }
 
 /**
+ * Legal pages that already exist and are published, in the order a visitor expects them: the page chosen under Settings →
+ * Privacy, then the first page found for each usual address (terms, accessibility statement, cookies, cancellations,
+ * allergens). Nothing is made here: the owner writes these pages, this only finds them so the footer can link to them.
+ *
+ * @return array<int, int> Page ids.
+ */
+function cobble_setup_legal_pages() {
+	$ids     = array();
+	$privacy = (int) get_option( 'wp_page_for_privacy_policy' );
+	if ( $privacy && 'publish' === get_post_status( $privacy ) ) {
+		$ids[] = $privacy;
+	}
+	$groups = apply_filters(
+		'cobble_legal_page_slugs',
+		array(
+			array( 'privacy-policy', 'privacy' ),
+			array( 'terms-and-conditions', 'terms-of-service', 'terms-of-use', 'terms' ),
+			array( 'accessibility-statement', 'accessibility' ),
+			array( 'cookie-policy', 'cookies' ),
+			array( 'cancellation-policy', 'booking-terms' ),
+			array( 'allergens', 'allergen-information', 'allergy-information' ),
+		)
+	);
+	foreach ( (array) $groups as $slugs ) {
+		foreach ( (array) $slugs as $slug ) {
+			$page = get_page_by_path( sanitize_title( (string) $slug ) );
+			if ( $page && 'publish' === $page->post_status && ! in_array( (int) $page->ID, $ids, true ) ) {
+				$ids[] = (int) $page->ID;
+				break; // One page per kind.
+			}
+		}
+	}
+	return $ids;
+}
+
+/**
  * Header and footer menus: location => name and links [title, page id, url]. A page that is not wanted or not made
  * (id 0) and a link with no address are dropped.
  *
@@ -276,6 +312,11 @@ function cobble_setup_menu_plan( array $ids, array $kinds ) {
 				$page( 'private', __( 'Private dining', 'cobbleandcandle-core' ) ),
 				$page( 'contact', __( 'Contact', 'cobbleandcandle-core' ) ),
 			),
+		),
+		// The bottom bar of the footer, next to the copyright. Each link is a legal page the owner already published.
+		'legal_navigation'     => array(
+			'name'  => __( 'Legal', 'cobbleandcandle-core' ),
+			'items' => array_map( static fn( $id ) => array( (string) get_post_field( 'post_title', $id ), (int) $id, '' ), cobble_setup_legal_pages() /* raw title: the menu escapes it on output */ ),
 		),
 	);
 	foreach ( $plan as $location => $entry ) {
@@ -436,6 +477,9 @@ function cobble_setup_pages_apply( array $args ) {
 		foreach ( cobble_setup_menu_plan( $linkable, (array) $args['kinds'] ) as $location => $plan ) {
 			if ( ! isset( $registered[ $location ] ) || ! in_array( $location, (array) $args['menus'], true ) ) {
 				continue;
+			}
+			if ( 'legal_navigation' === $location && ! $plan['items'] ) {
+				continue; // No legal pages yet: do not make an empty menu.
 			}
 			list( $menu ) = cobble_setup_nav_menu( $plan['name'], $location );
 			$added        = $menu ? cobble_setup_menu_add_missing( $menu, $plan['items'] ) : array();
@@ -658,7 +702,15 @@ function cobble_render_pages_step( array $state ) {
 					</span>
 				<?php else : ?>
 					<strong><?php echo esc_html( $menu['name'] ); ?></strong>
-					<br><span class="description"><?php esc_html_e( 'Has every link already.', 'cobbleandcandle-core' ); ?></span>
+					<br><span class="description">
+						<?php
+						echo esc_html(
+							'legal_navigation' === $location && ! $menu['now']
+								? __( 'No legal pages found yet. Publish a Privacy policy, Terms or Accessibility statement page, then run this step again. The footer links them next to the copyright.', 'cobbleandcandle-core' )
+								: __( 'Has every link already.', 'cobbleandcandle-core' )
+						);
+						?>
+					</span>
 				<?php endif; ?>
 				<?php if ( $menu['now'] ) : ?>
 					<br><span class="description">

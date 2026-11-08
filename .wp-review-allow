@@ -17,6 +17,8 @@
 ^\s*\$footerSocialLinks\s*$
 # Shared placeholder art: a <svg><use> whose attributes are esc_attr'd (app/art.php).
 ^\s*\\?App\\art_ref\s*\(
+# Site Footer only: the legal links, from \App\legal_menu() (the Legal Links menu or one escaped Privacy Policy link).
+^\s*\$legalMenu\s*$
 ^\$photo$
 # Post content: apply_filters("the_content") output with heading ids added by cobble_journal_toc().
 ^\$body$
