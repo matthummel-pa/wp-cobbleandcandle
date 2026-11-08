@@ -1,12 +1,6 @@
-const cookie = (name) => document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`))?.[1] || ''
-  try { saved = decodeURIComponent(cookie('cobble_loc') || cookie('cc_loc')) } catch {}import Alpine from 'alpinejs'
+import Alpine from 'alpinejs'
 
 const root = document.documentElement
-/* Style directions come from the switcher's buttons (App\directions()), so a new style needs no JS change. */
-const DIRECTIONS = [...new Set([root.dataset.theme, ...[...document.querySelectorAll('[data-set-theme]')].map((b) => b.dataset.setTheme)].filter(Boolean))]
-/* Where a picked demo style is remembered: per business kind (restaurant / tavern / B&B), so each demo keeps its own look.
-   The Site Header re-applies it before paint; see the inline script there. */
-const THEME_KEY = root.dataset.kind ? `rm-theme:${root.dataset.kind}` : 'rm-theme'
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])'
 
 /* Locations and open-now settings from the Core plugin (printed by the Site Header as JSON). */
@@ -80,9 +74,8 @@ function computeStatus(windows) {
   return { state: 'off', text: L.closed }
 }
 
-/* Site-wide state: demo style direction (HANDOFF §2.3) and the current location (§8). */
+/* Site-wide state: the current location (§8). */
 Alpine.store('site', {
-  theme: root.dataset.theme,
   locations: LOCATIONS,
   current: initial,
   get loc() {
@@ -94,12 +87,6 @@ Alpine.store('site', {
     root.dataset.loc = this.locations[index].slug
     document.cookie = `cobble_loc=${encodeURIComponent(this.locations[index].slug)};path=/;max-age=31536000;samesite=lax`
     document.cookie = 'cc_loc=;path=/;max-age=0;samesite=lax' // The pre-1.0 cookie, so it can no longer win.
-  },
-  setTheme(theme) {
-    if (!DIRECTIONS.includes(theme)) return
-    this.theme = theme
-    root.dataset.theme = theme
-    try { localStorage.setItem(THEME_KEY, theme) } catch {}
   },
   /* Recompute every location's status; badges bound to the store update reactively, the rest by slug. */
   refreshStatus() {
@@ -655,18 +642,6 @@ Alpine.data('siteHeader', () => ({
     const last = items[items.length - 1]
     if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus() }
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus() }
-  },
-}))
-
-/* Demo bar (theme demo only): the close button hides it for the rest of the session. */
-Alpine.data('demoBar', () => ({
-  hidden: false,
-  init() {
-    try { this.hidden = sessionStorage.getItem('rm-demobar') === 'hidden' } catch {}
-  },
-  hide() {
-    this.hidden = true
-    try { sessionStorage.setItem('rm-demobar', 'hidden') } catch {}
   },
 }))
 

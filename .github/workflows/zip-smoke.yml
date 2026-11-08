@@ -59,34 +59,18 @@ jobs:
             sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends imagemagick
           }
 
-      - name: Pack theme zip (the store zip for Freemius, no demo bar or strip)
+      - name: Pack theme zip (the one zip for Freemius, buyers and the demo site)
         run: bash .github/scripts/pack-theme.sh "$THEME_SLUG" "$GITHUB_WORKSPACE/$THEME_SLUG.zip"
 
-      - name: Pack demo zip (for the theme shop demo, keeps the demo bar and strip)
-        run: bash .github/scripts/pack-theme.sh "$THEME_SLUG" "$GITHUB_WORKSPACE/$THEME_SLUG-demo.zip" --demo
+      - name: Pack Demo Bar plugin zip (the demo site only)
+        run: bash .github/scripts/pack-demo-bar.sh "$GITHUB_WORKSPACE/cobbleandcandle-demo-bar.zip"
 
-      # The two zips must be the same theme: the demo zip is the store zip plus the demo bar and the demo strip, nothing else.
-      - name: The demo zip differs from the store zip by the demo bar and strip only
+      # The theme zip is what Freemius and buyers get: no demo bar anywhere in it, Freemius on.
+      - name: The theme zip has no demo bar and still starts Freemius
         run: |
-          mkdir store demo
-          unzip -q "$THEME_SLUG.zip" -d store
-          unzip -q "$THEME_SLUG-demo.zip" -d demo
-          for part in demo-bar demo-strip; do
-            file="$THEME_SLUG/resources/views/partials/$part.blade.php"
-            [[ ! -e "store/$file" ]] || { echo "::error::the store zip contains $part"; exit 1; }
-            [[ -f "demo/$file" ]] || { echo "::error::the demo zip is missing $part"; exit 1; }
-          done
-          # The bundled plugin zip is rebuilt for each pack, so it is compared by its contents below, not by bytes.
-          differences="$(diff -rq --exclude=cobbleandcandle-core.zip store demo || true)"
-          expected="$(printf '%s\n%s\n%s' "Files store/$THEME_SLUG/functions.php and demo/$THEME_SLUG/functions.php differ" "Only in demo/$THEME_SLUG/resources/views/partials: demo-bar.blade.php" "Only in demo/$THEME_SLUG/resources/views/partials: demo-strip.blade.php")"
-          # The one change in functions.php: the demo zip has no Freemius product ID, so no license prompt.
-          grep -q "^const COBBLE_FREEMIUS_ID = '';" "demo/$THEME_SLUG/functions.php" || { echo "::error::the demo zip still starts Freemius"; exit 1; }
-          ! grep -q "^const COBBLE_FREEMIUS_ID = '';" "store/$THEME_SLUG/functions.php" || { echo "::error::the store zip has Freemius switched off"; exit 1; }
-          diff <(sed "s/^const COBBLE_FREEMIUS_ID = '[0-9]*';/const COBBLE_FREEMIUS_ID = '';/" "store/$THEME_SLUG/functions.php") "demo/$THEME_SLUG/functions.php" || { echo "::error::functions.php differs by more than the Freemius ID"; exit 1; }
-          [[ "$differences" == "$expected" ]] || { echo "::error::the zips differ by more than the demo bar and strip:"; echo "$differences"; exit 1; }
-          diff <(unzip -Z1 "store/$THEME_SLUG/plugins/cobbleandcandle-core.zip") <(unzip -Z1 "demo/$THEME_SLUG/plugins/cobbleandcandle-core.zip") \
-            || { echo "::error::the bundled Core plugin differs between the zips"; exit 1; }
-          rm -rf store demo
+          ! unzip -Z1 "$THEME_SLUG.zip" | grep -Ei 'demo-bar|demo-strip|cobbleandcandle-demo-bar|kind-switcher|theme-switcher'             || { echo "::error::the theme zip contains demo bar files"; exit 1; }
+          unzip -p "$THEME_SLUG.zip" "$THEME_SLUG/functions.php" | grep -q "define('COBBLE_FREEMIUS_ID', '[0-9][0-9]*');"             || { echo "::error::the theme zip has no Freemius product ID"; exit 1; }
+          unzip -Z1 cobbleandcandle-demo-bar.zip | grep -qx 'cobbleandcandle-demo-bar/cobbleandcandle-demo-bar.php'             || { echo "::error::the Demo Bar zip has no plugin file"; exit 1; }
 
       - uses: actions/upload-artifact@v4
         with:
@@ -94,8 +78,8 @@ jobs:
           path: |
             ${{ env.THEME_SLUG }}.zip
             ${{ env.THEME_SLUG }}.zip.sha256
-            ${{ env.THEME_SLUG }}-demo.zip
-            ${{ env.THEME_SLUG }}-demo.zip.sha256
+            cobbleandcandle-demo-bar.zip
+            cobbleandcandle-demo-bar.zip.sha256
           retention-days: 3
           if-no-files-found: error
 
@@ -111,7 +95,7 @@ jobs:
           - { php: '8.3', wp: '6.6.2' }
           - { php: '8.3', wp: 'latest' }
           - { php: '8.4', wp: 'latest' }
-          # The demo zip, installed and loaded the same way (it has the demo bar and strip; the other legs use the store zip).
+          # The same theme zip with the Demo Bar plugin installed on top, the way the demo site is set up.
           - { php: '8.3', wp: 'latest', variant: 'demo' }
 
     services:
@@ -164,9 +148,7 @@ jobs:
 
       - name: Install the theme from the zip and activate it
         run: |
-          zip="$THEME_SLUG.zip"
-          [[ "${{ matrix.variant }}" == "demo" ]] && zip="$THEME_SLUG-demo.zip"
-          wp theme install "$zip" --activate --path="$WP_PATH"
+          wp theme install "$THEME_SLUG.zip" --activate --path="$WP_PATH"
 
       - name: Install the bundled Core plugin from inside the theme
         run: |
@@ -185,19 +167,19 @@ jobs:
       - name: Smoke test
         run: bash .github/scripts/smoke-test.sh
 
-      # The seeded demo turns the header's demo switchers on. The demo bar and its strip ("Demo content included" and the
-      # creator's details) must show in the demo zip and never in the store zip that goes to Freemius, even though the
-      # seeded header asks for them there.
-      - name: Demo bar and strip are in the demo zip only
+      # Without the Demo Bar plugin the site never shows the bar (the theme has none of it); with the plugin it does.
+      - name: The demo bar shows only with the Demo Bar plugin
         run: |
           html="$(curl -sS "$BASE/")"
+          ! grep -q 'data-demobar' <<<"$html" || { echo "::error::the bar shows without the Demo Bar plugin"; exit 1; }
           if [[ "${{ matrix.variant }}" == "demo" ]]; then
-            grep -q 'data-demobar' <<<"$html" || { echo "::error::the demo zip shows no demo bar"; exit 1; }
-            grep -q 'class="demobar-strip"' <<<"$html" || { echo "::error::the demo zip shows no demo strip"; exit 1; }
-          else
-            ! grep -q 'data-demobar' <<<"$html" || { echo "::error::the store zip shows the demo bar"; exit 1; }
-            ! grep -q 'class="demobar-strip"' <<<"$html" || { echo "::error::the store zip shows the demo strip"; exit 1; }
-            ! grep -q 'drawer-theme' <<<"$html" || { echo "::error::the store zip shows the demo switchers in the menu drawer"; exit 1; }
+            wp plugin install cobbleandcandle-demo-bar.zip --activate --path="$WP_PATH"
+            html="$(curl -sS "$BASE/")"
+            grep -q 'data-demobar' <<<"$html" || { echo "::error::the Demo Bar plugin shows no bar"; exit 1; }
+            grep -q 'class="demobar-strip"' <<<"$html" || { echo "::error::the Demo Bar plugin shows no strip"; exit 1; }
+            grep -q 'data-set-theme="ashlar-iron"' <<<"$html" || { echo "::error::the Demo Bar plugin shows no style switcher"; exit 1; }
+            wp plugin deactivate cobbleandcandle-demo-bar --path="$WP_PATH"
+            ! curl -sS "$BASE/" | grep -q 'data-demobar' || { echo "::error::the bar stays after the plugin is deactivated"; exit 1; }
           fi
 
       # Control: a clean debug.log is only meaningful if logging works. Trigger a notice on purpose and require it

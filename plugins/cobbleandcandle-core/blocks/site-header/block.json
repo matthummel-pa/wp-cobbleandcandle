@@ -12,8 +12,7 @@
     "reserveUrl": { "type": "string", "default": "/reservations/" },
     "orderLabel": { "type": "string", "default": "Order online" },
     "orderUrl": { "type": "string", "default": "" },
-    "showUtilityBar": { "type": "boolean", "default": true },
-    "showStyleSwitcher": { "type": "boolean", "default": false }
+    "showUtilityBar": { "type": "boolean", "default": true }
   },
   "supports": { "html": false, "multiple": false, "reusable": false, "inserter": true }
 }

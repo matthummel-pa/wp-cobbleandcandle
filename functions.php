@@ -48,7 +48,11 @@ require __DIR__.'/vendor/autoload.php';
 |
 */
 
-const COBBLE_FREEMIUS_ID = '42939';
+// A plugin or wp-config.php can define this first (empty turns Freemius off): the Demo Bar plugin does, so the demo site
+// shows no license prompt.
+if (! defined('COBBLE_FREEMIUS_ID')) {
+    define('COBBLE_FREEMIUS_ID', '42939');
+}
 
 const COBBLE_FREEMIUS_PUBLIC_KEY = 'pk_773f209ba80bce933bf3a9c0233fa';
 

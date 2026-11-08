@@ -1,7 +1,7 @@
 # Tagged release: run the smoke tests on the install zips, then attach those same zips to a GitHub Release and upload
-# the store zip to Freemius as a new version. Two zips come out of every build: cobbleandcandle.zip (the store zip, with
-# no demo strip: what Freemius and buyers get) and cobbleandcandle-demo.zip (the same theme plus the demo strip, for the
-# theme shop demo site: GitHub Release only, never uploaded to Freemius).
+# the theme zip to Freemius as a new version. Two zips come out of every build: cobbleandcandle.zip (the theme: what
+# Freemius, buyers and the demo site get) and cobbleandcandle-demo-bar.zip (the Demo Bar plugin, installed on the demo
+# site only: GitHub Release only, never uploaded to Freemius).
 #
 # Push a tag like v1.0.1 after bumping `Version:` in style.css (the tag must
 # match it).
@@ -75,7 +75,7 @@ jobs:
       - name: The checksums match the zips that were tested
         run: |
           sha256sum -c "$THEME_SLUG.zip.sha256"
-          sha256sum -c "$THEME_SLUG-demo.zip.sha256"
+          sha256sum -c cobbleandcandle-demo-bar.zip.sha256
 
       - name: Zip has the theme folder, style.css, the preflight and the Freemius SDK
         run: |
@@ -84,16 +84,12 @@ jobs:
           grep -qx "$THEME_SLUG/preflight.php" <<<"$listing"
           grep -qx "$THEME_SLUG/vendor/freemius/wordpress-sdk/start.php" <<<"$listing"
 
-      # Two zips: the store zip (Freemius, buyers) has no demo bar or strip; the demo zip (theme shop demo) has both.
-      - name: Only the demo zip has the demo bar and strip
+      # The theme zip (Freemius, buyers) has no demo bar; the Demo Bar plugin zip is separate and never goes to Freemius.
+      - name: Only the Demo Bar plugin has the demo bar
         run: |
-          for part in demo-bar demo-strip; do
-            file="$THEME_SLUG/resources/views/partials/$part.blade.php"
-            ! unzip -Z1 "$THEME_SLUG.zip" | grep -qx "$file" || { echo "::error::the store zip (the one Freemius gets) contains $part"; exit 1; }
-            unzip -Z1 "$THEME_SLUG-demo.zip" | grep -qx "$file" || { echo "::error::the demo zip is missing $part"; exit 1; }
-          done
-          unzip -p "$THEME_SLUG.zip" "$THEME_SLUG/functions.php" | grep -q "^const COBBLE_FREEMIUS_ID = '[0-9][0-9]*';" || { echo "::error::the store zip has no Freemius product ID"; exit 1; }
-          unzip -p "$THEME_SLUG-demo.zip" "$THEME_SLUG/functions.php" | grep -q "^const COBBLE_FREEMIUS_ID = '';" || { echo "::error::the demo zip still starts Freemius"; exit 1; }
+          ! unzip -Z1 "$THEME_SLUG.zip" | grep -Ei 'demo-bar|demo-strip|kind-switcher|theme-switcher' || { echo "::error::the theme zip (the one Freemius gets) contains demo bar files"; exit 1; }
+          unzip -p "$THEME_SLUG.zip" "$THEME_SLUG/functions.php" | grep -q "define('COBBLE_FREEMIUS_ID', '[0-9][0-9]*');" || { echo "::error::the theme zip has no Freemius product ID"; exit 1; }
+          unzip -Z1 cobbleandcandle-demo-bar.zip | grep -qx 'cobbleandcandle-demo-bar/cobbleandcandle-demo-bar.php' || { echo "::error::the Demo Bar zip has no plugin file"; exit 1; }
 
       - name: Attach to the GitHub Release
         if: github.ref_type == 'tag'
@@ -102,13 +98,13 @@ jobs:
           files: |
             ${{ env.THEME_SLUG }}.zip
             ${{ env.THEME_SLUG }}.zip.sha256
-            ${{ env.THEME_SLUG }}-demo.zip
-            ${{ env.THEME_SLUG }}-demo.zip.sha256
+            cobbleandcandle-demo-bar.zip
+            cobbleandcandle-demo-bar.zip.sha256
           fail_on_unmatched_files: true
           body_path: .github/release-install-notes.md
           generate_release_notes: true
 
-      # Freemius gets the store zip only (cobbleandcandle.zip), never the demo zip.
+      # Freemius gets the theme zip only (cobbleandcandle.zip), never the Demo Bar plugin.
       - name: Upload to Freemius (pending)
         if: github.ref_type == 'tag'
         env:
@@ -143,5 +139,5 @@ jobs:
           {
             echo "### Dry run: nothing was published"
             echo
-            echo "The smoke tests passed and both tested zips have the expected contents. A tag push would now attach the store zip and the demo zip to a GitHub Release and upload the store zip (no demo strip) to Freemius."
+            echo "The smoke tests passed and both tested zips have the expected contents. A tag push would now attach the theme zip and the Demo Bar plugin zip to a GitHub Release and upload the theme zip (no demo bar) to Freemius."
           } >> "$GITHUB_STEP_SUMMARY"

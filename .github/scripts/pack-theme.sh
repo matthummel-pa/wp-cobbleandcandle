@@ -1,26 +1,16 @@
 #!/usr/bin/env bash
 # Pack a built Sage theme (vendor + public/build, no node_modules or dev tooling) for WordPress install.
-#   bash .github/scripts/pack-theme.sh <theme-slug> [out.zip] [--demo]
+#   bash .github/scripts/pack-theme.sh <theme-slug> [out.zip]
 # The zip's top folder is <theme-slug>, which must match the Vite `base` in vite.config.js.
 #
-# Two variants of the same theme, identical except for the demo tools and one line of functions.php:
-#   (default)  the store zip, for Freemius and buyers: no demo bar (the "Theme demo" bar with the style switchers and
-#              "Get this theme") and no demo strip under it. A customer's site never shows a theme advert.
-#   --demo     the demo zip, for the theme shop demo site: keeps the demo bar and the demo strip ("Demo content included" and
-#              the creator's photo, tagline and button), and turns Freemius off (no license prompt). The default file name
-#              is <theme-slug>-demo.zip.
+# One zip, for Freemius, buyers and the demo site alike. The demo bar (the "Theme demo" bar with the style switchers and
+# "Get this theme") is a separate plugin, plugins/cobbleandcandle-demo-bar, packed by pack-demo-bar.sh and installed on
+# the demo site only. Nothing of it is in the theme, so a customer's site can never show a theme advert.
 set -euo pipefail
 
-variant="store"
-args=()
-for arg in "$@"; do
-  if [[ "$arg" == "--demo" ]]; then variant="demo"; else args+=("$arg"); fi
-done
-slug="${args[0]:?usage: pack-theme.sh <theme-slug> [out.zip] [--demo]}"
+slug="${1:?usage: pack-theme.sh <theme-slug> [out.zip]}"
 root="$(pwd)"
-default_name="$slug.zip"
-[[ "$variant" == "demo" ]] && default_name="$slug-demo.zip"
-out="${args[1]:-$root/$default_name}"
+out="${2:-$root/$slug.zip}"
 [[ "$out" == /* ]] || out="$root/$out"
 stage="$(mktemp -d)"
 trap 'rm -rf "$stage"' EXIT
@@ -57,25 +47,6 @@ mkdir -p "$stage/$slug/plugins"
 (cd "$root/plugins" && zip -rq "$stage/$slug/plugins/cobbleandcandle-core.zip" cobbleandcandle-core -x '*.DS_Store')
 
 rm -f "$stage/$slug/public/hot"
-
-# The demo tools: the demo bar and the demo strip inside it. The Site Header and the Core plugin only offer them (the
-# header's demo switchers, the Brand tab's strip settings) when these files exist.
-demo_parts=(resources/views/partials/demo-bar.blade.php resources/views/partials/demo-strip.blade.php)
-for part in "${demo_parts[@]}"; do
-  if [[ "$variant" == "demo" ]]; then
-    [[ -f "$stage/$slug/$part" ]] || { echo "$part is missing: the demo zip needs it" >&2; exit 1; }
-  else
-    rm -f "$stage/$slug/$part"
-  fi
-done
-
-# The demo zip is for a demo site, not a sale: Freemius must not start there (no opt-in screen, no license prompt).
-# An empty product ID makes cobbleandcandle_fs() return null (functions.php), so the SDK never initialises.
-if [[ "$variant" == "demo" ]]; then
-  fn="$stage/$slug/functions.php"
-  sed -i "s/^const COBBLE_FREEMIUS_ID = '[0-9]*';/const COBBLE_FREEMIUS_ID = '';/" "$fn"
-  grep -q "^const COBBLE_FREEMIUS_ID = '';" "$fn" || { echo "Could not blank COBBLE_FREEMIUS_ID in functions.php for the demo zip" >&2; exit 1; }
-fi
 
 # Build-only files a buyer never needs (composer.json stays: Acorn reads it for package discovery).
 (cd "$stage/$slug" && rm -f package.json package-lock.json vite.config.js pint.json composer.lock README.md BRAND.md CONTRIBUTING.md)
@@ -120,10 +91,8 @@ find "$stage/$slug" -type f -exec chmod 644 {} +
 # Guards: fail the build instead of shipping a zip a host will refuse or quarantine.
 bad="$(find "$stage/$slug" \( -type l -o -iname '*.exe' -o -iname '*.phar' -o -iname '*.sh' -o -iname '*.mjs' -o -iname '*.map' -o -iname '.env*' -o -iname '*.sql' \) -print)"
 [[ -z "$bad" ]] || { echo "Files that must not ship:" >&2; echo "$bad" >&2; exit 1; }
-if [[ "$variant" == "store" ]]; then
-  leftover="$(find "$stage/$slug" \( -iname 'demo-bar*' -o -iname 'demo-strip*' \) -print)"
-  [[ -z "$leftover" ]] || { echo "The store zip must not contain the demo bar or the demo strip:" >&2; echo "$leftover" >&2; exit 1; }
-fi
+leftover="$(find "$stage/$slug" \( -iname 'demo-bar*' -o -iname 'demo-strip*' -o -iname 'cobbleandcandle-demo-bar*' \) -print)"
+[[ -z "$leftover" ]] || { echo "The theme zip must not contain any demo bar files:" >&2; echo "$leftover" >&2; exit 1; }
 stray="$(find "$stage/$slug" -iname '*.zip.sha256' -print)"
 [[ -z "$stray" ]] || { echo "A checksum file from an earlier pack leaked into the zip:" >&2; echo "$stray" >&2; exit 1; }
 nested="$(cd "$stage/$slug" && find . -iname '*.zip' ! -path './plugins/cobbleandcandle-core.zip' -print)"
@@ -144,4 +113,4 @@ big="$(find "$stage/$slug" -type f -size +1100k -print)"
 max_mb="${MAX_ZIP_MB:-9}"
 bytes="$(wc -c < "$out" | tr -d ' ')"
 (( bytes <= max_mb * 1024 * 1024 )) || { echo "Zip is $((bytes / 1024)) KB, over the ${max_mb} MB budget" >&2; exit 1; }
-echo "Wrote $out ($variant variant, $(du -h "$out" | awk '{print $1}'), $(find "$stage/$slug" -type f | wc -l) files)"
+echo "Wrote $out ($(du -h "$out" | awk '{print $1}'), $(find "$stage/$slug" -type f | wc -l) files)"

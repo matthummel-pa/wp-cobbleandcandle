@@ -2,7 +2,7 @@
 
 Download `cobbleandcandle.zip`. `cobbleandcandle.zip.sha256` is its checksum, if you want to check that a download or an upload arrived intact (`sha256sum -c cobbleandcandle.zip.sha256`).
 
-`cobbleandcandle-demo.zip` is the same theme plus a demo strip, for the theme shop demo site only. A live site uses `cobbleandcandle.zip`. It has its own checksum, `cobbleandcandle-demo.zip.sha256`.
+`cobbleandcandle-demo-bar.zip` is the Demo Bar plugin (style and business-type switchers, "Get this theme"), for the theme shop demo site only. A live site uses `cobbleandcandle.zip` and never installs it. It has its own checksum, `cobbleandcandle-demo-bar.zip.sha256`.
 
 | Your host | How to install |
 | --- | --- |
