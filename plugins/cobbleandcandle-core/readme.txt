@@ -3,7 +3,7 @@ Contributors: matthummel
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,6 +27,10 @@ Settings → Theme Settings → Support shows guides from the public documentati
 Settings → Theme Settings → Create a ticket sends the ticket by email through your site's mailer to the support address, only when an administrator presses Send ticket. It contains what is typed into the form, the site address, the theme and plugin versions, and (if ticked) the system report.
 
 == Changelog ==
+
+= 1.5.1 =
+* Payments accepted: tick the methods you take under Theme Settings → Brand → Payments, add a note, and give a location its own list. Each location's search listing gets paymentAccepted.
+* The demo bar settings and the Site Header's "Show demo switchers" are gone from this plugin (the demo bar is now a separate plugin for demo sites); the demo import no longer adds a header override.
 
 = 1.5.0 =
 * The Journal: a full blog (posts, categories, press quotes and diner write-ups, search and sharing details, BlogPosting data) with new Journal, Journal Post, Latest from the Journal and Press and Diner Quotes blocks.
