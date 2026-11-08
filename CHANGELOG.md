@@ -4,6 +4,16 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+## [1.5.1] — 2026-11-07
+
+### Fixed
+
+- **The theme no longer switches back to the previous theme before the licence is activated.** Freemius had no settings page for this premium-only theme, so opening any other admin page before activating the licence put the previous theme back, and the licence screen itself redirected into the setup wizard. The setup wizard (Settings → Theme Settings) is now Freemius’s settings page: the licence screen shows there until the licence is active, then the wizard returns.
+
+### Changed
+
+- The theme header and readme describe inns and room bookings, and Theme URI points at the public project page instead of the private repository.
+
 ## [1.5.0] — 2026-11-07
 
 A big release: **the Journal** (a full blog with press quotes and diner write-ups), **newsletter sign-ups** and **social share icons**, plain **edit forms** for dishes, events and rooms, richer menu, event and room pages, demo content with photos, and a reorganised Theme Settings. Most of the work is in the Core plugin, so existing sites are asked to update it (one click, from the copy bundled in the theme).
