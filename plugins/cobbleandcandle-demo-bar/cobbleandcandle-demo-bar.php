@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       Cobble & Candle Demo Bar
  * Plugin URI:        https://github.com/matthummel-pa/wp-cobbleandcandle
- * Description:       The "Theme demo" bar for the Cobble & Candle demo site: business type and style switchers, a "Get this theme" button and a strip that introduces you. For demo sites only; never install it on a customer's site.
- * Version:           1.0.0
+ * Description:       The "Theme demo" bar for the Cobble & Candle demo site: business type and style switchers, a "Get this theme" button, an Acreline button, and a strip that introduces you. For demo sites only; never install it on a customer's site.
+ * Version:           1.0.1
  * Requires at least: 6.6
  * Requires PHP:      8.3
  * Author:            Matt Hummel
@@ -17,10 +17,11 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'CBDB_VERSION', '1.0.0' );
+define( 'CBDB_VERSION', '1.0.1' );
 define( 'CBDB_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CBDB_URL', plugin_dir_url( __FILE__ ) );
 define( 'CBDB_OPTION', 'cobbleandcandle_demo_bar' );
+require_once CBDB_DIR . 'includes/acreline.php';
 
 // A demo site is not a sale: keep Freemius (opt-in and license prompts) off. The theme only sets its product ID when none
 // is defined yet, and plugins load before the theme.
@@ -165,6 +166,7 @@ function cbdb_render() {
 				<?php if ( '' !== (string) $s['link'] ) : ?>
 					<a class="demobar-cta" href="<?php echo esc_url( (string) $s['link'] ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Get this theme', 'cobbleandcandle-demo-bar' ); ?><?php echo cbdb_icon( 'arrow' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?><span class="sr"> <?php esc_html_e( '(opens in a new tab)', 'cobbleandcandle-demo-bar' ); ?></span></a>
 				<?php endif; ?>
+				<?php cbdb_acreline_button(); ?>
 				<button type="button" class="demobar-x" data-demobar-close><?php echo cbdb_icon( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?><span class="sr"><?php esc_html_e( 'Hide the demo bar', 'cobbleandcandle-demo-bar' ); ?></span></button>
 			</div>
 		</div>
@@ -177,6 +179,7 @@ function cbdb_render() {
 					}
 					?>
 					<p class="demobar-note"><strong><?php esc_html_e( 'Demo content included.', 'cobbleandcandle-demo-bar' ); ?></strong> <span class="demobar-more"><?php esc_html_e( 'The dishes, photos and text here are samples you can replace.', 'cobbleandcandle-demo-bar' ); ?></span></p>
+					<?php cbdb_acreline_line(); ?>
 					<?php if ( '' !== (string) $s['tagline'] ) : ?>
 						<p class="demobar-by"><?php echo esc_html( (string) $s['tagline'] ); ?></p>
 					<?php endif; ?>
@@ -257,7 +260,7 @@ function cbdb_page() {
 	?>
 	<div class="wrap">
 		<h1><?php esc_html_e( 'Demo bar', 'cobbleandcandle-demo-bar' ); ?></h1>
-		<p><?php esc_html_e( 'The bar above the header on this demo site: business type and style switchers, a "Get this theme" button, and a strip that says demo content is included and introduces you. It is only for demo sites, so it lives in its own plugin: deactivate it and the bar is gone.', 'cobbleandcandle-demo-bar' ); ?></p>
+		<p><?php esc_html_e( 'The bar above the header on this demo site: business type and style switchers, a "Get this theme" button, an Acreline button, and a strip that says demo content is included and introduces you. It is only for demo sites, so it lives in its own plugin: deactivate it and the bar is gone.', 'cobbleandcandle-demo-bar' ); ?></p>
 		<?php if ( ! cbdb_theme_ready() ) : ?>
 			<div class="notice notice-warning inline"><p><?php esc_html_e( 'The Cobble & Candle theme is not active, so the bar has nothing to show. Activate the theme to see it.', 'cobbleandcandle-demo-bar' ); ?></p></div>
 		<?php endif; ?>
