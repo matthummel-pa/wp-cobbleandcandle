@@ -3,7 +3,7 @@ Contributors: matthummel
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.5.1
+Stable tag: 1.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,6 +43,10 @@ Yes. Each location can use the built-in request form, an OpenTable or Resy widge
 Yes. Translation templates are in resources/lang/ (theme) and the plugin's languages/ folder. A wpml-config.xml is included for WPML and Polylang.
 
 == Changelog ==
+
+= 1.6.0 =
+* AI search and assistants, in Cobble & Candle Core: /llms.txt and /llms-full.txt built from your live hours, menus, rooms and events, robots.txt rules for the published AI crawlers, and five read-only tools for AI assistants (WordPress 6.9 or newer). On by default, nothing is sent to any AI service. Switches are under Theme Settings → Brand → AI search & assistants.
+* This release needs Cobble & Candle Core 1.6.0: WordPress shows an update notice with a one-click install from the copy bundled in the theme.
 
 = 1.5.1 =
 * The footer's bottom bar shows your copyright beside a Legal Links menu (privacy policy, terms, accessibility and cookie policy), and the accepted payment methods ("We accept"), for the whole site or per location.
