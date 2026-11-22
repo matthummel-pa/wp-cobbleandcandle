@@ -4,6 +4,10 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+## [1.6.0] — 2026-11-22
+
+AI search and assistants, in Cobble & Candle Core. Core is now 1.6.0.
+
 ### Added
 
 - **AI search and assistants.** Settings → Theme Settings → Brand → AI search & assistants (all on by default, read-only, nothing is sent anywhere). Needs Cobble & Candle Core with this release.
