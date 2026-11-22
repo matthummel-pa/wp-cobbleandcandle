@@ -13,6 +13,8 @@ Cobble & Candle tells search engines exactly what you are, without extra plugins
 
 With **Yoast SEO** or **Rank Math** active, these pieces join their graph instead of being printed twice. Without an SEO plugin, the theme prints a meta description, Open Graph and Twitter tags (page excerpt → description; featured image → share image).
 
+See also [AI search and assistants](ai-search.md): the same data as a plain-text summary (`/llms.txt`), crawler rules and read-only tools for AI assistants.
+
 ## Help Google help you
 
 - Fill **cuisine** and **price range** in Settings → Theme Settings → Brand.

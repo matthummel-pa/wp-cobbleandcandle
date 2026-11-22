@@ -107,6 +107,7 @@ Marketplace restaurant themes almost always ship a page builder, static opening 
 <details>
 <summary><strong>Search, accessibility, languages</strong></summary>
 
+- **AI search and assistants.** `/llms.txt` and `/llms-full.txt` generated from your live places, hours, menus, rooms and events; a robots.txt policy for the published AI crawlers (search and assistant ones, training ones); and five read-only WordPress Abilities (WordPress 6.9+) so an AI assistant can ask for hours, the menu with diet and allergen filters, events, rooms and room availability, for example through the MCP Adapter. Nothing is sent anywhere and nothing can be booked. See [docs/guide/ai-search.md](docs/guide/ai-search.md).
 - **Schema graph** per page: Restaurant (hours including holidays, geo, cuisine, price range, reservations), Menu → sections → dishes, Event, HotelRoom with nightly offers, BreadcrumbList, Organization, WebSite. Joins the Yoast SEO and Rank Math graphs instead of duplicating them; prints its own meta, Open Graph and Twitter tags when no SEO plugin is active.
 - **WCAG 2.2 AA**: Lighthouse accessibility 100 and zero axe-core violations across the demo pages in all four styles. Focus-trapped drawer and lightbox, 44 px targets, reduced motion, visible focus, labelled forms with clear errors.
 - **Right-to-left** languages (Arabic, Hebrew, Farsi). Every string translatable; `.pot` files and `wpml-config.xml` ship with the theme; block strings are extracted by a small Node script.

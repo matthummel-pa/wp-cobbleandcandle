@@ -53,6 +53,8 @@ function cobble_uninstall_site() {
 			}
 		}
 		delete_option( 'cobbleandcandle_brand' );
+		delete_transient( 'cobble_llms' );
+		delete_transient( 'cobble_llms_full' );
 		delete_option( 'cobble_blocks_disabled' );
 		delete_option( 'cobble_accent' );
 		delete_option( 'cobble_style_colors' );
