@@ -3,7 +3,7 @@ Contributors: matthummel
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.5.1
+Stable tag: 1.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,6 +28,10 @@ Settings → Theme Settings → Support shows guides from the public documentati
 Settings → Theme Settings → Create a ticket sends the ticket by email through your site's mailer to the support address, only when an administrator presses Send ticket. It contains what is typed into the form, the site address, the theme and plugin versions, and (if ticked) the system report.
 
 == Changelog ==
+
+= 1.6.0 =
+* AI search and assistants (Theme Settings → Brand → AI search & assistants, all on by default, read-only): /llms.txt and /llms-full.txt built from your live places, hours, menus, rooms and events; robots.txt rules for the published AI crawlers; and five read-only WordPress Abilities (WordPress 6.9 or newer) for hours, menu, events, rooms and room availability. Nothing is sent to any AI service.
+* Status page rows for llms.txt, AI crawlers and assistant tools.
 
 = 1.5.1 =
 * Payments accepted: tick the methods you take under Theme Settings → Brand → Payments, add a note, and give a location its own list. Each location's search listing gets paymentAccepted.
