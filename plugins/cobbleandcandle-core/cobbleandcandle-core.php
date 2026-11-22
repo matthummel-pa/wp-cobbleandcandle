@@ -46,6 +46,7 @@ require_once COBBLE_CORE_DIR . 'includes/menus.php';
 require_once COBBLE_CORE_DIR . 'includes/menu-import.php';
 require_once COBBLE_CORE_DIR . 'includes/menu-terms.php';
 require_once COBBLE_CORE_DIR . 'includes/menu-feed.php';
+require_once COBBLE_CORE_DIR . 'includes/ai.php';
 require_once COBBLE_CORE_DIR . 'includes/classic-form.php';
 require_once COBBLE_CORE_DIR . 'includes/settings.php';
 require_once COBBLE_CORE_DIR . 'includes/admin-ui.php';

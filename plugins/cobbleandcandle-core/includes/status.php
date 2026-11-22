@@ -166,6 +166,7 @@ function cobble_status_checks() {
 		$seo_text = __( 'No SEO plugin: Cobble & Candle prints its own meta, share tags and schema.', 'cobbleandcandle-core' );
 	}
 	$checks[] = array( __( 'SEO', 'cobbleandcandle-core' ), 'info', $seo_text );
+	$checks   = array_merge( $checks, cobble_ai_status_checks() );
 	$checks[] = array( __( 'Object cache', 'cobbleandcandle-core' ), 'info', wp_using_ext_object_cache() ? __( 'Persistent object cache in use.', 'cobbleandcandle-core' ) : __( 'None (fine for most sites).', 'cobbleandcandle-core' ) );
 	return $checks;
 }

@@ -16,6 +16,7 @@ Locations, opening hours, menus, events, reservations and restaurant structured 
 * Events with dates, prices, availability, courses and Add to calendar (.ics).
 * Table requests, private dining inquiries and contact messages, emailed to the right location (nonce, honeypot and rate limit protected).
 * Restaurant, Menu, Event and Breadcrumb structured data; meta and share tags when no SEO plugin is active.
+* AI search and assistants: llms.txt, robots.txt rules for AI crawlers, and read-only WordPress Abilities (WordPress 6.9+) for hours, menus, events, rooms and availability. On by default; nothing is sent anywhere.
 * Settings → Theme Settings → Brand for logo, brand details, currency and social profiles.
 * Optional Eventbrite connection: your upcoming events arrive as drafts, with the Eventbrite page as the booking link.
 * Colour pickers for each style, with a readability check, Google Fonts served from your own site, an announcement bar, a setup checklist, and back up, move or reset for your settings.
