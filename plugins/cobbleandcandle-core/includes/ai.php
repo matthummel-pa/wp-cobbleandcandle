@@ -259,9 +259,11 @@ function cobble_ai_rooms() {
  */
 function cobble_ai_menu( array $args = array() ) {
 	$data     = cobble_menu_feed_data( sanitize_title( $args['location'] ?? '' ) );
-	$diet     = strtolower( cobble_ai_line( $args['diet'] ?? '' ) );
+	$asked    = cobble_ai_line( $args['diet'] ?? '' );
+	$diet     = cobble_ai_diet_code( $asked );
 	$allergen = sanitize_key( $args['exclude_allergen'] ?? '' );
 	$menu     = sanitize_title( $args['menu'] ?? '' );
+	$labels   = cobble_ai_diet_labels();
 	$menus    = array();
 	foreach ( $data['menus'] as $one ) {
 		if ( '' !== $menu && $one['slug'] !== $menu ) {
@@ -269,17 +271,19 @@ function cobble_ai_menu( array $args = array() ) {
 		}
 		$sections = array();
 		foreach ( $one['sections'] as $section ) {
-			$items = array_values(
-				array_filter(
-					$section['items'],
-					static function ( $dish ) use ( $diet, $allergen ) {
-						if ( '' !== $diet && ! in_array( $diet, array_map( 'strtolower', (array) $dish['diet'] ), true ) ) {
-							return false;
-						}
-						return '' === $allergen || ! in_array( $allergen, (array) $dish['allergens'], true );
-					}
-				)
-			);
+			$items = array();
+			foreach ( $section['items'] as $dish ) {
+				// A diet nobody uses (or a typo) matches nothing, rather than quietly returning every dish.
+				if ( '' !== $asked && ( '' === $diet || ! in_array( $diet, (array) $dish['diet'], true ) ) ) {
+					continue;
+				}
+				if ( '' !== $allergen && in_array( $allergen, (array) $dish['allergens'], true ) ) {
+					continue;
+				}
+				$dish['diet_codes'] = array_values( (array) $dish['diet'] );
+				$dish['diet']       = array_values( array_map( static fn( $code ) => $labels[ $code ] ?? (string) $code, $dish['diet_codes'] ) );
+				$items[]            = $dish;
+			}
 			if ( $items ) {
 				$section['items'] = $items;
 				$sections[]       = $section;
@@ -291,6 +295,7 @@ function cobble_ai_menu( array $args = array() ) {
 		}
 	}
 	$data['menus'] = $menus;
+	$data['diets'] = $labels;
 	return $data;
 }
 
@@ -301,6 +306,44 @@ function cobble_ai_menu( array $args = array() ) {
  */
 function cobble_ai_allergen_note() {
 	return __( 'Allergen and diet tags come from the kitchen’s own list and a missing tag is not a promise that a dish is free of it. Ask the venue before ordering if an allergy is serious.', 'cobbleandcandle-core' );
+}
+
+/**
+ * Diet tags as the kitchen sets them: code => label. The codes are what a dish stores (the Dietary boxes in the dish form), so
+ * this list has to match includes/fields.php; filter `cobble_ai_diet_labels` if a site adds its own.
+ *
+ * @return array<string, string>
+ */
+function cobble_ai_diet_labels() {
+	return (array) apply_filters(
+		'cobble_ai_diet_labels',
+		array(
+			'v'     => __( 'Vegetarian', 'cobbleandcandle-core' ),
+			'vg'    => __( 'Vegan', 'cobbleandcandle-core' ),
+			'gf'    => __( 'Gluten-free', 'cobbleandcandle-core' ),
+			'spicy' => __( 'Spicy', 'cobbleandcandle-core' ),
+		)
+	);
+}
+
+/**
+ * The diet code for what an assistant asked for: a code (vg), a label (Vegan) or a loose spelling (gluten free).
+ *
+ * @param string $wanted Request.
+ * @return string Code, or '' when it is not a diet this menu uses.
+ */
+function cobble_ai_diet_code( $wanted ) {
+	$loose = static fn( $text ) => (string) preg_replace( '/[^a-z]/', '', strtolower( cobble_ai_line( $text ) ) );
+	$wants = $loose( $wanted );
+	if ( '' === $wants ) {
+		return '';
+	}
+	foreach ( cobble_ai_diet_labels() as $code => $label ) {
+		if ( $wants === $loose( (string) $code ) || $wants === $loose( $label ) ) {
+			return (string) $code;
+		}
+	}
+	return '';
 }
 
 /**
@@ -402,7 +445,7 @@ function cobble_ai_build_llms( $full = false ) {
 							$bits[] = cobble_ai_line( $size['label'] ) . ' ' . cobble_ai_price( $size['price'] );
 						}
 						if ( $dish['diet'] ) {
-							$bits[] = implode( ', ', array_map( 'cobble_ai_line', $dish['diet'] ) );
+							$bits[] = implode( ', ', array_map( static fn( $code ) => cobble_ai_line( cobble_ai_diet_labels()[ $code ] ?? $code ), $dish['diet'] ) );
 						}
 						if ( $dish['allergens'] ) {
 							/* translators: %s: comma-separated allergens */
@@ -598,6 +641,7 @@ function cobble_ai_abilities() {
 			'category'            => 'cobbleandcandle',
 			'input_schema'        => array(
 				'type'                 => 'object',
+				'default'              => array(), // No input is fine: core uses this when the caller sends none.
 				'properties'           => array( 'location' => $slug ),
 				'additionalProperties' => false,
 			),
@@ -620,6 +664,7 @@ function cobble_ai_abilities() {
 			'category'            => 'cobbleandcandle',
 			'input_schema'        => array(
 				'type'                 => 'object',
+				'default'              => array(),
 				'properties'           => array(
 					'location'         => $slug,
 					'menu'             => array(
@@ -628,7 +673,7 @@ function cobble_ai_abilities() {
 					),
 					'diet'             => array(
 						'type'        => 'string',
-						'description' => 'Only dishes with this diet tag, for example vegan or gluten-free (as written on the menu).',
+						'description' => 'Only dishes with this diet tag: vegetarian, vegan, gluten-free or spicy (or the codes v, vg, gf, spicy). Anything else returns no dishes.',
 					),
 					'exclude_allergen' => array(
 						'type'        => 'string',
@@ -655,6 +700,7 @@ function cobble_ai_abilities() {
 			'category'            => 'cobbleandcandle',
 			'input_schema'        => array(
 				'type'                 => 'object',
+				'default'              => array(),
 				'properties'           => array(
 					'limit' => array(
 						'type'        => 'integer',
@@ -680,6 +726,7 @@ function cobble_ai_abilities() {
 			'category'            => 'cobbleandcandle',
 			'input_schema'        => array(
 				'type'                 => 'object',
+				'default'              => array(),
 				'additionalProperties' => false,
 			),
 			'output_schema'       => array(
