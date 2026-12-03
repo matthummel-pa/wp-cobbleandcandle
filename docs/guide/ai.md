@@ -1,16 +1,16 @@
-# AI features
+# AI helpers, guest chat and assistant requests
 
 All of it is optional. Your site, your forms and your booking calendar work exactly the same with no AI at all.
 
+For the free parts that need no AI account (`llms.txt`, crawler rules in `robots.txt`, and the tools AI assistants use to look things up), see [AI search and assistants](ai-search.md).
+
 ## What you get, and what each part needs
 
-| Feature | Needs |
-| --- | --- |
-| Plain-text feeds of your hours, menu, rooms and events (`/llms.txt`) | Nothing. They are on as soon as the plugin is. |
-| AI assistants reading your hours, menu, rooms and events | WordPress 6.9 or newer and the MCP Adapter plugin |
-| AI assistants sending table and room requests | The same, plus a switch you turn on |
-| Menu import suggestions, holiday hours from a sentence, draft replies | WordPress 7.0 or newer and a connected AI provider |
-| “Ask the house” chat for guests | The same, plus a switch you turn on |
+| Feature | Needs | On to start with? |
+| --- | --- | --- |
+| Menu import suggestions, holiday hours from a sentence, draft replies | WordPress 7.0 or newer and a connected AI provider | Yes, once a provider is connected |
+| “Ask the house” chat for guests | The same | No, you turn it on |
+| AI assistants sending table and room requests | WordPress 6.9 or newer, the MCP Adapter plugin, and **Assistant tools** on | No, you turn it on |
 
 ## Connect an AI provider
 
@@ -30,34 +30,25 @@ AI never saves or sends anything by itself.
 
 ## The guest chat
 
-**Settings → Theme Settings → Brand → AI → Enable AI House Concierge.** An **Ask the house** button appears on your pages.
+**Settings → Theme Settings → Brand → AI search & assistants → Enable AI House Concierge.** The option appears once a provider is connected. An **Ask the house** button then appears on your pages.
 
-- It answers from your own locations, hours, menus, rooms and events, and links guests to the booking and menu pages.
+- It is told to answer only from your own locations, hours, menus, rooms and events, and it links guests to the booking and menu pages.
 - It can still be wrong. It tells guests to confirm allergies, prices and availability with you.
 - Every question costs a little at your provider. Set **Most questions answered per day** (150 to start). One visitor can ask 8 questions in 10 minutes and 30 in a day.
 - Guests’ questions are sent to your AI provider. Say so in your privacy policy: **Settings → Privacy → Policy Guide** has suggested wording.
 
-## AI assistants (MCP)
+## Requests from AI assistants
 
-Assistants such as chat apps can connect to your site through the [WordPress MCP Adapter](https://github.com/WordPress/mcp-adapter) plugin. Follow its instructions to install it and connect an assistant; the assistant has to sign in.
+Assistants can look things up with the tools described in [AI search and assistants](ai-search.md). To let one **send** a table or room request as well, tick **Let connected AI assistants send table and room requests** in the same section, and connect the assistant through the [WordPress MCP Adapter](https://github.com/WordPress/mcp-adapter) plugin; it has to sign in.
 
-- Reading is allowed: locations, hours, menus, rooms, events, and a search across them.
-- To let an assistant **send** a request, tick **Let connected AI assistants send table and room requests** (same AI section).
-- A request arrives like one from your forms, marked as sent by an AI assistant. Nothing is confirmed until you confirm it. Contact the guest directly to be sure.
+- A request is checked against your hours, minimum stay and calendar, then arrives like one from your forms, marked as sent by an AI assistant.
+- Nothing is confirmed until you confirm it. Contact the guest directly to be sure.
 - An unanswered room request releases its nights after 48 hours, as form requests do.
-
-## The plain-text feeds
-
-`/llms.txt` lists the others: `/llms-full.txt`, `/llms-menu.txt`, `/llms-rooms.txt` and `/llms-events.txt`. They update when you change your content.
-
-- Only public information is in them. Guest details, booking records, your locations’ email addresses, drafts and password-protected items are left out.
-- If **Settings → Reading → Discourage search engines** is ticked, they are not served.
-- To write one yourself, upload a file with the same name to your site’s root folder.
 
 ## If something is missing
 
 | What you see | What to check |
 | --- | --- |
 | No AI buttons | **Tools → Cobble & Candle status**: the AI Client and AI connector rows say what is missing. |
+| No chat or request switch under **AI search & assistants** | The chat needs a connected provider. The request switch needs WordPress 6.9 or newer. |
 | “The AI service did not give a usable answer” | Your provider account: key, credit and spending limit. Then try again. |
-| A feed does not open | On the status page press **Rebuild and re-test llms.txt** and read the row. A cache or security plugin may be in the way. |
