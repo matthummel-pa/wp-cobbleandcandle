@@ -1,0 +1,285 @@
+/*
+ * AI House Concierge.
+ *
+ * Every colour, font, radius and timing below reads the theme's own custom properties (set on :root and overridden
+ * by [data-theme="lampwright|ember-arch|ashlar-iron|daylight"]), so the drawer follows whichever style direction is
+ * active with no rules of its own per direction. The second value in each var() is only a fallback for a site that
+ * is not using the Cobble & Candle theme.
+ */
+.cobble-concierge {
+	--cc-surface: var(--color-surface, #fff);
+	--cc-text: var(--color-text, #1d1b17);
+	--cc-muted: var(--color-muted, #5b564d);
+	--cc-accent: var(--color-accent, #8a5a1c);
+	--cc-accent-text: var(--color-accent-text, var(--color-accent, #8a5a1c));
+	--cc-on-accent: var(--color-accent-contrast, #fff);
+	--cc-line: var(--color-line, rgb(0 0 0 / 0.2));
+	--cc-focus: var(--color-focus, currentcolor);
+	--cc-font: var(--font-sans, system-ui, sans-serif);
+	--cc-display: var(--font-display, var(--font-sans, system-ui, sans-serif));
+	--cc-radius: var(--radius-card, 4px);
+	--cc-radius-btn: var(--radius-btn, 4px);
+	--cc-radius-input: var(--radius-input, 4px);
+	--cc-tap: var(--tap, 44px);
+	--cc-dur: var(--dur, 0.35s);
+	--cc-ease: var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+	--cc-shadow: var(--shadow-pop, 0 24px 60px -20px rgb(0 0 0 / 0.5));
+
+	font-family: var(--cc-font);
+	color: var(--cc-text);
+}
+
+/* Visually hidden, still read by screen readers. */
+.cobble-concierge__sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* The button that opens the drawer. */
+.cobble-concierge__launcher {
+	position: fixed;
+	inset-block-end: max(1rem, env(safe-area-inset-bottom));
+	inset-inline-end: 1rem;
+	z-index: 40;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-block-size: var(--cc-tap);
+	min-inline-size: var(--cc-tap);
+	padding: 0 1rem;
+	font: 700 0.9375rem/1 var(--cc-font);
+	color: var(--cc-on-accent);
+	background: var(--cc-accent);
+	border: 1px solid var(--cc-accent);
+	border-radius: var(--cc-radius-btn);
+	box-shadow: var(--cc-shadow);
+	cursor: pointer;
+}
+
+/* On phones the theme's bottom bar sits at the bottom edge: stay above it. */
+@media (max-width: 47.99rem) {
+	.cobble-concierge__launcher {
+		inset-block-end: calc(var(--mbar-h, 0px) + 1rem + env(safe-area-inset-bottom));
+	}
+}
+
+.cobble-concierge__launcher:hover {
+	filter: brightness(1.08);
+}
+
+.cobble-concierge button:focus-visible,
+.cobble-concierge textarea:focus-visible,
+.cobble-concierge a:focus-visible,
+.cobble-concierge__log:focus-visible {
+	outline: 2px solid var(--cc-focus);
+	outline-offset: 2px;
+}
+
+/* The drawer: a native dialog pinned to the end edge. */
+.cobble-concierge__drawer {
+	position: fixed;
+	inset: 0 0 0 auto;
+	box-sizing: border-box;
+	inline-size: min(26rem, 100vw);
+	block-size: 100vh;
+	block-size: 100dvh;
+	max-inline-size: 100vw;
+	max-block-size: 100dvh;
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+	color: var(--cc-text);
+	background: var(--cc-surface);
+	border: 0;
+	border-inline-start: 1px solid var(--cc-line);
+	box-shadow: var(--cc-shadow);
+	transition: translate var(--cc-dur) var(--cc-ease);
+}
+
+.cobble-concierge__drawer::backdrop {
+	background: rgb(0 0 0 / 0.5);
+}
+
+/* Slide in from the end edge where the browser supports @starting-style; elsewhere it simply appears. */
+@starting-style {
+	.cobble-concierge__drawer[open] {
+		translate: 100% 0;
+	}
+}
+
+[dir="rtl"] .cobble-concierge__drawer {
+	inset: 0 auto 0 0;
+}
+
+.cobble-concierge__panel {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	block-size: 100%;
+	box-sizing: border-box;
+	padding: 1rem;
+	overscroll-behavior: contain;
+}
+
+.cobble-concierge__header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+}
+
+.cobble-concierge__title {
+	margin: 0;
+	font: 400 1.5rem/1.2 var(--cc-display);
+	color: var(--cc-text);
+}
+
+.cobble-concierge__close {
+	display: inline-grid;
+	place-items: center;
+	min-block-size: var(--cc-tap);
+	min-inline-size: var(--cc-tap);
+	padding: 0;
+	font: 400 1.75rem/1 var(--cc-font);
+	color: var(--cc-text);
+	background: transparent;
+	border: 1px solid var(--cc-line);
+	border-radius: var(--cc-radius-btn);
+	cursor: pointer;
+}
+
+.cobble-concierge__note {
+	margin: 0;
+	font-size: 0.8125rem;
+	line-height: 1.45;
+	color: var(--cc-muted);
+}
+
+/* The conversation scrolls; the form stays put. */
+.cobble-concierge__log {
+	flex: 1 1 auto;
+	display: flex;
+	flex-direction: column;
+	gap: 0.625rem;
+	min-block-size: 0;
+	padding: 0.25rem;
+	overflow-y: auto;
+}
+
+.cobble-concierge__msg {
+	margin: 0;
+	max-inline-size: 90%;
+	padding: 0.625rem 0.875rem;
+	font-size: 1rem;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+	white-space: pre-wrap;
+	border-radius: var(--cc-radius);
+}
+
+.cobble-concierge__msg.is-bot {
+	align-self: flex-start;
+	color: var(--cc-text);
+	background: color-mix(in srgb, var(--cc-text) 8%, var(--cc-surface));
+	border: 1px solid var(--cc-line);
+}
+
+.cobble-concierge__msg.is-user {
+	align-self: flex-end;
+	color: var(--cc-on-accent);
+	background: var(--cc-accent);
+}
+
+.cobble-concierge__msg.is-pending {
+	font-style: italic;
+	color: var(--cc-muted);
+}
+
+.cobble-concierge__msg.is-error {
+	border-color: currentcolor;
+}
+
+.cobble-concierge__actions {
+	align-self: flex-start;
+	margin: 0;
+}
+
+.cobble-concierge__link {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: var(--cc-tap);
+	padding: 0 1rem;
+	font-weight: 700;
+	color: var(--cc-accent-text);
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+	border: 1px solid var(--cc-accent);
+	border-radius: var(--cc-radius-btn);
+}
+
+.cobble-concierge__form {
+	display: grid;
+	gap: 0.5rem;
+}
+
+.cobble-concierge__label {
+	font-size: 0.875rem;
+	font-weight: 700;
+}
+
+.cobble-concierge__input {
+	box-sizing: border-box;
+	inline-size: 100%;
+	min-block-size: var(--cc-tap);
+	padding: 0.625rem 0.75rem;
+	font: 400 1rem/1.4 var(--cc-font); /* 16px or larger stops iOS zooming the page on focus. */
+	color: var(--cc-text);
+	resize: vertical;
+	background: var(--cc-surface);
+	border: 1px solid var(--cc-muted);
+	border-radius: var(--cc-radius-input);
+}
+
+.cobble-concierge__send {
+	min-block-size: var(--cc-tap);
+	padding: 0 1.25rem;
+	font: 700 0.9375rem/1 var(--cc-font);
+	color: var(--cc-on-accent);
+	background: var(--cc-accent);
+	border: 1px solid var(--cc-accent);
+	border-radius: var(--cc-radius-btn);
+	cursor: pointer;
+}
+
+.cobble-concierge__send[disabled] {
+	opacity: 0.6;
+	cursor: progress;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.cobble-concierge__drawer,
+	.cobble-concierge__launcher {
+		transition: none;
+	}
+
+	.cobble-concierge__launcher:hover {
+		filter: none;
+	}
+}
+
+/* Windows High Contrast and similar: let the system colours draw the edges. */
+@media (forced-colors: active) {
+	.cobble-concierge__msg,
+	.cobble-concierge__launcher,
+	.cobble-concierge__send,
+	.cobble-concierge__link {
+		border: 1px solid CanvasText;
+	}
+}

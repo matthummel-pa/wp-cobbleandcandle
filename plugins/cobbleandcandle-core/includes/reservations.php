@@ -164,29 +164,63 @@ function cobble_handle_reservation() {
 		$done( 'invalid' );
 	}
 
+	$result = cobble_dispatch_table_request( compact( 'location', 'date', 'time', 'party', 'seating', 'occasion', 'name', 'phone', 'email', 'requests', 'news' ) );
+
+	$done( $result['sent'] || $result['stored'] ? 'sent' : 'error' );
+}
+add_action( 'admin_post_cobble_reservation', 'cobble_handle_reservation' );
+add_action( 'admin_post_nopriv_cobble_reservation', 'cobble_handle_reservation' );
+
+/**
+ * Email a validated table request to the house, keep it under Messages and announce it. The form handler and the
+ * AI-assistant ability both call this, so a request looks the same wherever it came from. The caller has already
+ * checked the location, date, time, party size and contact details.
+ *
+ * @param array<string, mixed> $request location (ID), date (Y-m-d), time (HH:MM), party, seating and occasion (keys), name, phone, email, requests, news (bool).
+ * @param string               $source  'site' for the form, 'ai' for an AI assistant.
+ * @return array{sent: bool, stored: int} Whether the email went out, and the Messages post ID (0 when it could not be kept).
+ */
+function cobble_dispatch_table_request( array $request, $source = 'site' ) {
+	$choices  = cobble_reservation_choices();
+	$location = (int) $request['location'];
+	$date     = (string) $request['date'];
+	$time     = (string) $request['time'];
+	$party    = (string) $request['party'];
+	$seating  = (string) $request['seating'];
+	$occasion = (string) $request['occasion'];
+	$name     = (string) $request['name'];
+	$phone    = (string) $request['phone'];
+	$email    = (string) $request['email'];
+	$requests = (string) $request['requests'];
+	$news     = ! empty( $request['news'] );
+
 	$to = sanitize_email( (string) get_post_meta( $location, 'cobble_email', true ) );
 	$to = $to ? $to : get_option( 'admin_email' );
 	/* translators: 1: guest name, 2: party size, 3: date, 4: time */
 	$subject = sprintf( __( 'Table request: %1$s, %2$s guests, %3$s %4$s', 'cobbleandcandle-core' ), $name, $party, $date, $time );
-	$body    = implode(
-		"\n",
-		array(
-			__( 'Location', 'cobbleandcandle-core' ) . ': ' . cobble_plain_title( $location ),
-			__( 'Date', 'cobbleandcandle-core' ) . ': ' . $date,
-			__( 'Time', 'cobbleandcandle-core' ) . ': ' . cobble_time_label( $time ),
-			__( 'Party size', 'cobbleandcandle-core' ) . ': ' . $party,
-			__( 'Seating', 'cobbleandcandle-core' ) . ': ' . $choices['seating'][ $seating ],
-			__( 'Occasion', 'cobbleandcandle-core' ) . ': ' . $choices['occasions'][ $occasion ],
-			__( 'Name', 'cobbleandcandle-core' ) . ': ' . $name,
-			__( 'Phone', 'cobbleandcandle-core' ) . ': ' . $phone,
-			__( 'Email', 'cobbleandcandle-core' ) . ': ' . $email,
-			__( 'Newsletter', 'cobbleandcandle-core' ) . ': ' . ( $news ? __( 'Yes', 'cobbleandcandle-core' ) : __( 'No', 'cobbleandcandle-core' ) ),
-			'',
-			$requests,
-		)
+	$lines   = array(
+		__( 'Location', 'cobbleandcandle-core' ) . ': ' . cobble_plain_title( $location ),
+		__( 'Date', 'cobbleandcandle-core' ) . ': ' . $date,
+		__( 'Time', 'cobbleandcandle-core' ) . ': ' . cobble_time_label( $time ),
+		__( 'Party size', 'cobbleandcandle-core' ) . ': ' . $party,
+		__( 'Seating', 'cobbleandcandle-core' ) . ': ' . $choices['seating'][ $seating ],
+		__( 'Occasion', 'cobbleandcandle-core' ) . ': ' . $choices['occasions'][ $occasion ],
+		__( 'Name', 'cobbleandcandle-core' ) . ': ' . $name,
+		__( 'Phone', 'cobbleandcandle-core' ) . ': ' . $phone,
+		__( 'Email', 'cobbleandcandle-core' ) . ': ' . $email,
+		__( 'Newsletter', 'cobbleandcandle-core' ) . ': ' . ( $news ? __( 'Yes', 'cobbleandcandle-core' ) : __( 'No', 'cobbleandcandle-core' ) ),
 	);
-	$sent    = wp_mail( $to, $subject, $body, array( 'Reply-To: ' . cobble_mail_name( $name ) . ' <' . $email . '>' ) );
-	$stored  = cobble_store_message( 'reservation', $subject, $body, $email, $location, $sent );
+	if ( 'ai' === $source ) {
+		$lines[] = __( 'Sent by', 'cobbleandcandle-core' ) . ': ' . __( 'an AI assistant on the guest’s behalf. Please confirm with the guest directly.', 'cobbleandcandle-core' );
+	}
+	$body   = implode( "\n", array_merge( $lines, array( '', $requests ) ) );
+	$sent   = wp_mail( $to, $subject, $body, array( 'Reply-To: ' . cobble_mail_name( $name ) . ' <' . $email . '>' ) );
+	$stored = cobble_store_message( 'reservation', $subject, $body, $email, $location, $sent );
+	if ( $stored ) {
+		// The structured request, so the dashboard can show the guest's choices (and draft a reply) without parsing the email text.
+		update_post_meta( $stored, 'cobble_request', compact( 'date', 'time', 'party', 'seating', 'occasion' ) );
+		update_post_meta( $stored, 'cobble_source', 'ai' === $source ? 'ai' : 'site' );
+	}
 
 	/**
 	 * Fires after a table request is emailed, for CRMs, newsletters or booking systems.
@@ -205,7 +239,8 @@ function cobble_handle_reservation() {
 		cobble_newsletter_subscribe( $email, $first_name, '' );
 	}
 
-	$done( $sent || $stored ? 'sent' : 'error' );
+	return array(
+		'sent'   => (bool) $sent,
+		'stored' => (int) $stored,
+	);
 }
-add_action( 'admin_post_cobble_reservation', 'cobble_handle_reservation' );
-add_action( 'admin_post_nopriv_cobble_reservation', 'cobble_handle_reservation' );

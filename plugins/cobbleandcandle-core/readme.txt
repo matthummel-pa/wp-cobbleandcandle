@@ -19,8 +19,12 @@ Locations, opening hours, menus, events, reservations and restaurant structured 
 * Settings → Theme Settings → Brand for logo, brand details, currency and social profiles.
 * Optional Eventbrite connection: your upcoming events arrive as drafts, with the Eventbrite page as the booking link.
 * Colour pickers for each style, with a readability check, Google Fonts served from your own site, an announcement bar, a setup checklist, and back up, move or reset for your settings.
+* Plain-text llms.txt feeds of your hours, menus, rooms and events, and abilities for AI assistants (WordPress 6.9+, through the MCP Adapter).
+* Optional AI helpers (WordPress 7.0+ with a provider under Settings → Connectors): menu import suggestions, holiday hours from a sentence, draft replies to guests, and an opt-in chat for guests.
 
 == External services ==
+
+AI features are off unless you connect a provider under Settings → Connectors (WordPress 7.0+). The plugin then uses WordPress's AI Client to send text to the provider you chose, such as Anthropic, Google or OpenAI, under that provider's terms and privacy policy: when staff press an AI button (dish names, sections and descriptions from a menu import; a sentence about holiday hours; a guest's message and name, with email address and phone number removed, plus the booking facts, when drafting a reply), and, if you turn on the AI House Concierge, each question a guest types together with your public hours, menu, room and event information. Nothing is sent otherwise.
 
 Settings → Theme Settings → Support shows guides from the public documentation site. When an administrator opens that tab, the plugin asks GitHub for the list of guides and for each guide that is opened (https://raw.githubusercontent.com/matthummel-pa/wp-cobbleandcandle-docs/ and https://api.github.com/repos/matthummel-pa/wp-cobbleandcandle-docs/). Only a plain request for a public file is made: no site address, user or content is sent, although GitHub sees the server's IP address as with any request. Guides are kept for six hours. GitHub's terms and privacy statement apply: https://docs.github.com/site-policy. To turn this off, add `add_filter( 'cobble_support_remote_docs', '__return_false' );` or define `COBBLE_DISABLE_REMOTE_DOCS` as true; the built-in overview still works.
 

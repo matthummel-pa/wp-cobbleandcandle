@@ -436,11 +436,24 @@ function cobble_handle_menu_import_run() {
 	);
 	$order   = array();
 	$intros  = array();
+	// AI suggestions the owner ticked in the preview (class AdminWorkflows): row index => text / diet / allergens.
+	$ai_use = array();
+	if ( isset( $_POST['cobble_ai_use'] ) && is_array( $_POST['cobble_ai_use'] ) ) {
+		foreach ( wp_unslash( $_POST['cobble_ai_use'] ) as $ai_index => $flags ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only truthiness is read, below.
+			if ( is_array( $flags ) ) {
+				$ai_use[ (int) $ai_index ] = array(
+					'text'      => ! empty( $flags['text'] ),
+					'diet'      => ! empty( $flags['diet'] ),
+					'allergens' => ! empty( $flags['allergens'] ),
+				);
+			}
+		}
+	}
 	wp_defer_term_counting( true );
 	if ( function_exists( 'set_time_limit' ) ) {
 		set_time_limit( 300 ); // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- large menus: up to 2,000 dishes.
 	}
-	foreach ( $pending['rows'] as $row ) {
+	foreach ( $pending['rows'] as $row_index => $row ) {
 		$menu_id    = cobble_menu_csv_term( 'cobble_menu', $row['menu'], sanitize_title( $row['menu'] ) );
 		$section_id = cobble_menu_csv_term( 'cobble_menu_section', $row['section'], sanitize_title( $row['menu'] . '-' . $row['section'] ) );
 		if ( ! $menu_id || ! $section_id ) {
@@ -465,6 +478,9 @@ function cobble_handle_menu_import_run() {
 		if ( $existing && $skip ) {
 			++$counts['skipped'];
 			continue;
+		}
+		if ( ! empty( $ai_use[ $row_index ] ) && class_exists( '\CobbleAndCandle\Core\AI\AdminWorkflows' ) ) {
+			$row = \CobbleAndCandle\Core\AI\AdminWorkflows::applySuggestions( $row, $ai_use[ $row_index ], $existing );
 		}
 		$meta    = array(
 			'price'     => array( 'cobble_price', $row['price'] ),
@@ -630,7 +646,8 @@ function cobble_render_menu_import_page() {
 		return;
 	}
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only status flags after redirects.
-	$status = isset( $_GET['import'] ) ? sanitize_key( wp_unslash( $_GET['import'] ) ) : '';
+	$status  = isset( $_GET['import'] ) ? sanitize_key( wp_unslash( $_GET['import'] ) ) : '';
+	$ai_flag = isset( $_GET['ai'] ) ? sanitize_key( wp_unslash( $_GET['ai'] ) ) : '';
 	$counts = array_map(
 		static fn( $key ) => isset( $_GET[ $key ] ) ? absint( $_GET[ $key ] ) : 0,
 		array(
@@ -691,6 +708,16 @@ function cobble_render_menu_import_page() {
 					<?php endforeach; ?>
 				</ul></div>
 			<?php endif; ?>
+			<?php
+			if ( class_exists( '\CobbleAndCandle\Core\AI\AdminWorkflows' ) ) {
+				\CobbleAndCandle\Core\AI\AdminWorkflows::renderImportNotice( $ai_flag );
+				\CobbleAndCandle\Core\AI\AdminWorkflows::renderImportPanel( $pending );
+			}
+			?>
+			<?php // One form around the table and the buttons, so the boxes ticked in the AI column go with Import. ?>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" id="cobble-import-run">
+			<input type="hidden" name="action" value="cobble_menu_import_run">
+			<?php wp_nonce_field( 'cobble_menu_import_run' ); ?>
 			<table class="widefat striped" style="max-width:1100px">
 				<thead><tr>
 					<th><?php esc_html_e( 'Menu', 'cobbleandcandle-core' ); ?></th>
@@ -698,15 +725,25 @@ function cobble_render_menu_import_page() {
 					<th><?php esc_html_e( 'Dish', 'cobbleandcandle-core' ); ?></th>
 					<th><?php esc_html_e( 'Price', 'cobbleandcandle-core' ); ?></th>
 					<th><?php esc_html_e( 'Will', 'cobbleandcandle-core' ); ?></th>
+					<?php
+					if ( class_exists( '\CobbleAndCandle\Core\AI\AdminWorkflows' ) ) {
+						\CobbleAndCandle\Core\AI\AdminWorkflows::renderImportHeader( $pending );
+					}
+					?>
 				</tr></thead>
 				<tbody>
-					<?php foreach ( array_slice( $rows, 0, 50 ) as $row ) : ?>
+					<?php foreach ( array_slice( $rows, 0, 50, true ) as $row_index => $row ) : ?>
 						<tr>
 							<td><?php echo esc_html( $row['menu'] ); ?></td>
 							<td><?php echo esc_html( $row['section'] ); ?></td>
 							<td><?php echo esc_html( $row['name'] ); ?></td>
 							<td><?php echo esc_html( '' !== $row['price'] ? $row['price'] : implode( ' / ', array_column( $row['variants'], 'price' ) ) ); ?></td>
 							<td><?php echo $row['match'] ? esc_html__( 'Update', 'cobbleandcandle-core' ) : esc_html__( 'Add', 'cobbleandcandle-core' ); ?></td>
+							<?php
+							if ( class_exists( '\CobbleAndCandle\Core\AI\AdminWorkflows' ) ) {
+								\CobbleAndCandle\Core\AI\AdminWorkflows::renderImportCell( $pending, (int) $row_index, $row );
+							}
+							?>
 						</tr>
 					<?php endforeach; ?>
 				</tbody>
@@ -720,14 +757,13 @@ function cobble_render_menu_import_page() {
 				</p>
 			<?php endif; ?>
 			<?php if ( $rows ) : ?>
-				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin-top:16px">
-					<input type="hidden" name="action" value="cobble_menu_import_run">
-					<?php wp_nonce_field( 'cobble_menu_import_run' ); ?>
+				<div style="margin-top:16px">
 					<p><label><input type="checkbox" name="cobble_skip_existing" value="1"> <?php esc_html_e( 'Leave existing dishes as they are (only add new ones)', 'cobbleandcandle-core' ); ?></label></p>
 					<?php submit_button( __( 'Import these dishes', 'cobbleandcandle-core' ), 'primary', 'submit', false ); ?>
 					<a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=cobble_menu_item&page=cobble-menu-import' ) ); ?>"><?php esc_html_e( 'Cancel', 'cobbleandcandle-core' ); ?></a>
-				</form>
+				</div>
 			<?php endif; ?>
+			</form>
 			</section>
 		<?php else : ?>
 			<div class="cobble-grid">

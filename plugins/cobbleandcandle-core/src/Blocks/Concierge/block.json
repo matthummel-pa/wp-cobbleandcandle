@@ -1,0 +1,17 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "cobbleandcandle/concierge",
+	"title": "AI House Concierge",
+	"category": "cobbleandcandle",
+	"icon": "format-chat",
+	"description": "An “Ask the house” button that opens a chat drawer. It answers only from your locations, hours, menus, rooms and events. Needs an AI provider (Settings → Connectors) and the switch under Settings → Theme Settings → Brand → AI.",
+	"keywords": [ "chat", "ai", "concierge", "assistant" ],
+	"textdomain": "cobbleandcandle-core",
+	"supports": {
+		"html": false,
+		"multiple": false,
+		"interactivity": true,
+		"autoRegister": true
+	}
+}

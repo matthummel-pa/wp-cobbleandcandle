@@ -372,6 +372,10 @@ function cobble_setup_save() {
 		if ( isset( $_POST['cobbleandcandle_brand'] ) && is_array( $_POST['cobbleandcandle_brand'] ) ) { // Anything but a list of fields is ignored, so a broken request cannot blank them.
 			$posted = (array) wp_unslash( $_POST['cobbleandcandle_brand'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every field is sanitized by cobble_sanitize_settings().
 			update_option( 'cobbleandcandle_brand', cobble_sanitize_settings( $posted ) );
+			/**
+			 * After the Brand tab's fields are saved (nonce and capability already checked), for extra settings groups.
+			 */
+			do_action( 'cobble_setup_brand_saved' );
 			// A rejected webhook address keeps the old one: say so here, on the same page, so it is not missed.
 			$problems = array_values( array_unique( wp_list_pluck( get_settings_errors( 'cobbleandcandle_brand' ), 'message' ) ) );
 			if ( $problems ) {

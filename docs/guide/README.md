@@ -18,6 +18,7 @@ Plain-language guides for running your site. New here? Start with **[Getting sta
 | [Patterns](patterns.md) | Home pages, page layouts and the inn and B&B sections |
 | [Fonts](fonts.md) | Use Google Fonts for headings and text, served from your own site, and keep pages light |
 | [Blocks](blocks.md) | The blocks that come with the theme, and choosing which appear in the block picker |
+| [AI features](ai.md) | Connecting an AI provider, the helpers for staff, the guest chat, AI assistants and the llms.txt feeds |
 | [SEO](seo.md) | What Google sees, Yoast / Rank Math, sharing |
 | [Click tracking](tracking.md) | What the theme tells Google Tag Manager, and how to set it up |
 | [Troubleshooting](troubleshooting.md) | Status page, emails, logs, error tracking |

@@ -292,6 +292,10 @@ function cobble_render_brand_fields() {
 		</table>
 		<?php
 	endforeach;
+	/**
+	 * After the Brand tab's field groups, inside its form, for extra groups such as the AI switches.
+	 */
+	do_action( 'cobble_render_brand_fields_after' );
 }
 
 /**

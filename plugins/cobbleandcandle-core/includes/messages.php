@@ -145,6 +145,13 @@ function cobble_message_meta_box() {
 			if ( $email ) {
 				echo '<p><a class="button button-primary" href="' . esc_url( 'mailto:' . $email . '?subject=' . rawurlencode( 'Re: ' . $post->post_title ) ) . '">' . esc_html__( 'Reply by email', 'cobbleandcandle-core' ) . '</a></p>';
 			}
+			/**
+			 * After the message on its edit screen, for extra tools such as the AI reply drafter.
+			 *
+			 * @param \WP_Post $post  The message.
+			 * @param string   $email The sender's email.
+			 */
+			do_action( 'cobble_message_box_after', $post, $email );
 		},
 		'cobble_message',
 		'normal',

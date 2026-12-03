@@ -76,6 +76,24 @@ require_once COBBLE_CORE_DIR . 'includes/support-docs.php';
 require_once COBBLE_CORE_DIR . 'includes/support.php';
 require_once COBBLE_CORE_DIR . 'includes/tickets.php';
 
+/**
+ * Classes in src/ (CobbleAndCandle\Core\…): the AI helpers, llms.txt feeds, MCP abilities and the concierge.
+ * PSR-4 by hand, so the plugin still needs no Composer on the server.
+ */
+spl_autoload_register(
+	static function ( $class_name ) {
+		$prefix = 'CobbleAndCandle\\Core\\';
+		if ( 0 !== strpos( $class_name, $prefix ) ) {
+			return;
+		}
+		$file = COBBLE_CORE_DIR . 'src/' . str_replace( '\\', '/', substr( $class_name, strlen( $prefix ) ) ) . '.php';
+		if ( is_readable( $file ) ) {
+			require_once $file;
+		}
+	}
+);
+\CobbleAndCandle\Core\Plugin::boot();
+
 register_activation_hook(
 	__FILE__,
 	static function () {

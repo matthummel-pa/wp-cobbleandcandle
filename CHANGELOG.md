@@ -4,6 +4,23 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+Optional AI helpers, `llms.txt` feeds and MCP abilities in Cobble & Candle Core. The `llms.txt` feeds are public as soon as the plugin updates (unless search engines are discouraged), and on WordPress 6.9+ the read-only abilities are available to a connected MCP Adapter. Everything that uses AI needs WordPress 7.0 and a provider (Settings → Connectors); the guest chat and AI-assistant requests also need a switch turned on. New owner guide: [AI features](docs/guide/ai.md).
+
+### Added
+
+- **Menu import: AI suggestions you review first.** On the import preview, tick “Enrich missing descriptions, diet tags & allergens with AI”. Suggestions appear in the table for each dish; nothing is saved until you press Import, a suggestion never replaces text from your file or on the dish, and diet tags and allergen suggestions start unticked.
+- **Holiday hours from a sentence.** On a location, type “Closed Thanksgiving and Dec 25; open 4pm–11pm New Year’s Eve” above the Holiday hours list and the rows are filled in unsaved, for you to check and Update.
+- **Draft a reply to a guest.** Table requests, messages and room bookings get a “Draft Reply with AI” button. It fills a text box; nothing is sent for you.
+- **`/llms.txt`, `/llms-full.txt`, `/llms-menu.txt`, `/llms-rooms.txt` and `/llms-events.txt`**, built from your live locations, hours, dishes, rooms and events, cached, and rebuilt when any of them changes.
+- **Abilities for AI assistants (WordPress 6.9+, through the MCP Adapter):** `cobble-candle/get-locations`, `get-hours`, `get-menu`, `get-rooms`, `get-events` and `search-offerings` (price, allergens to avoid, diet, date, amenities), plus `request-table` and `request-room`. The two request abilities check your hours, minimum stay and calendar, send the same emails as the forms, and are off until you tick “Let connected AI assistants send table and room requests” under Settings → Theme Settings → Brand → AI. They are rate-limited.
+- **AI House Concierge (off by default).** An “Ask the house” button opens a chat drawer that is told to answer only from your own facts and never to make up prices, hours or allergens, and that points guests to the booking and menu pages. You set how many questions it answers a day. It follows all four style directions and respects reduced motion.
+- **Status page rows** for the WordPress AI Client, the connected provider, the number of abilities registered, and each `llms` file (tested from the server), with a button to rebuild and re-test.
+
+### Changed
+
+- The table request and room booking forms now share one function each with the AI-assistant abilities, so a request looks the same wherever it came from. A request from an assistant says so in the email to the house (and in the saved table request).
+- New code lives in `plugins/cobbleandcandle-core/src/` (namespace `CobbleAndCandle\Core`). The privacy policy guide gains a paragraph about the AI features.
+
 ## [1.5.1] — 2026-11-08
 
 The footer's legal links and accepted payments, and the demo bar moves out of the theme into its own plugin. Cobble & Candle Core needs updating with the theme (one click, from the copy bundled in the theme).
