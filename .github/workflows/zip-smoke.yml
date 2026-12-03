@@ -8,6 +8,9 @@
 #
 # A second job group (preflight) breaks the install on purpose and checks the preflight explains it.
 # The release workflow calls this one (workflow_call) and ships the "theme-zip" artifact it built and tested.
+#
+# WP-CLI is pinned to 2.12.0. With 3.0.1 (the first "latest" after 2026-12-01) and this theme active, `wp plugin`
+# commands printed nothing, changed nothing and still exited 0, so installs failed later and `is-active` lied.
 name: Zip smoke test
 
 on:
@@ -132,7 +135,7 @@ jobs:
           php-version: ${{ matrix.php }}
           extensions: mbstring, mysqli, curl, zip, intl, gd, dom, xml, fileinfo
           coverage: none
-          tools: wp-cli
+          tools: wp-cli:2.12.0
 
       - name: Install WordPress ${{ matrix.wp }}
         run: |
@@ -251,7 +254,7 @@ jobs:
           # extension-missing runs the site on a PHP without mbstring (a required extension some hosts leave off).
           extensions: ${{ matrix.case == 'extension-missing' && ':mbstring' || 'mbstring' }}, mysqli, curl, zip, intl, gd, dom, xml, fileinfo
           coverage: none
-          tools: wp-cli
+          tools: wp-cli:2.12.0
 
       - name: Install WordPress
         run: |
@@ -330,7 +333,7 @@ jobs:
           php-version: '8.3'
           extensions: mbstring, mysqli, curl, zip, intl, gd, dom, xml, fileinfo
           coverage: none
-          tools: wp-cli
+          tools: wp-cli:2.12.0
 
       - name: Install WordPress
         run: |
@@ -428,7 +431,7 @@ jobs:
           php-version: '8.3'
           extensions: mbstring, mysqli, curl, zip, intl, gd, dom, xml, fileinfo
           coverage: none
-          tools: wp-cli
+          tools: wp-cli:2.12.0
 
       - name: Install nginx with the host's 1 MB limit
         run: |
