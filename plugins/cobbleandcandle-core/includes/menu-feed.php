@@ -128,7 +128,7 @@ function cobble_menu_feed_data( $only = '' ) {
  * @return WP_REST_Response
  */
 function cobble_menu_feed( WP_REST_Request $request ) {
-	$response = new WP_REST_Response( cobble_menu_feed_data( (string) $request->get_param( 'location' ) ) );
+	$response = new WP_REST_Response( cobble_ai_menu_data( (string) $request->get_param( 'location' ) ) );
 	$response->header( 'Cache-Control', 'public, max-age=300' );
 	return $response;
 }

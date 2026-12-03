@@ -168,7 +168,12 @@ function cobble_status_checks() {
 	$checks[] = array( __( 'SEO', 'cobbleandcandle-core' ), 'info', $seo_text );
 	$checks   = array_merge( $checks, cobble_ai_status_checks() );
 	$checks[] = array( __( 'Object cache', 'cobbleandcandle-core' ), 'info', wp_using_ext_object_cache() ? __( 'Persistent object cache in use.', 'cobbleandcandle-core' ) : __( 'None (fine for most sites).', 'cobbleandcandle-core' ) );
-	return $checks;
+	/**
+	 * Add health rows: [label, state (ok|warn|fail|info), detail].
+	 *
+	 * @param array<int, array{0: string, 1: string, 2: string}> $checks Rows so far.
+	 */
+	return (array) apply_filters( 'cobble_status_checks', $checks );
 }
 
 /**
@@ -234,6 +239,11 @@ function cobble_handle_status_action() {
 		delete_option( 'cobble_log' );
 		delete_option( 'cobble_mail_failures' );
 		$result = 'cleared';
+	} elseif ( 'llms' === $do ) {
+		// Rebuild the llms.txt feeds and test them again from this server.
+		cobble_ai_flush();
+		\CobbleAndCandle\Core\AI\Health::forgetProbe();
+		$result = 'llms';
 	}
 	wp_safe_redirect( add_query_arg( 'done', $result, admin_url( 'tools.php?page=cobble-status' ) ) );
 	exit;
@@ -281,6 +291,8 @@ function cobble_render_status_page() {
 			<div class="notice notice-error inline"><p><?php esc_html_e( 'The test email could not be sent. Install an SMTP plugin (e.g. WP Mail SMTP) or ask your host to enable email.', 'cobbleandcandle-core' ); ?></p></div>
 		<?php elseif ( 'cleared' === $done ) : ?>
 			<div class="notice notice-success inline"><p><?php esc_html_e( 'Log cleared.', 'cobbleandcandle-core' ); ?></p></div>
+		<?php elseif ( 'llms' === $done ) : ?>
+			<div class="notice notice-success inline"><p><?php esc_html_e( 'The llms.txt files were rebuilt and tested again.', 'cobbleandcandle-core' ); ?></p></div>
 		<?php endif; ?>
 
 		<section class="cobble-card">
@@ -296,7 +308,10 @@ function cobble_render_status_page() {
 					<?php endforeach; ?>
 				</tbody>
 			</table>
-			<p style="margin-top:16px"><?php cobble_status_button( 'mail', __( 'Send a test email to me', 'cobbleandcandle-core' ), 'primary' ); ?></p>
+			<p style="margin-top:16px">
+				<?php cobble_status_button( 'mail', __( 'Send a test email to me', 'cobbleandcandle-core' ), 'primary' ); ?>
+				<?php cobble_status_button( 'llms', __( 'Rebuild and re-test llms.txt', 'cobbleandcandle-core' ) ); ?>
+			</p>
 		</section>
 
 		<section class="cobble-card">

@@ -53,8 +53,6 @@ function cobble_uninstall_site() {
 			}
 		}
 		delete_option( 'cobbleandcandle_brand' );
-		delete_transient( 'cobble_llms' );
-		delete_transient( 'cobble_llms_full' );
 		delete_option( 'cobble_blocks_disabled' );
 		delete_option( 'cobble_accent' );
 		delete_option( 'cobble_style_colors' );
@@ -75,6 +73,14 @@ function cobble_uninstall_site() {
 		}
 		delete_option( 'cobble_announcement' );
 	}
+	// AI settings and the llms.txt caches hold nothing worth keeping.
+	delete_option( 'cobble_ai' );
+	foreach ( array( '', '_full', '_menu', '_rooms', '_events', '_concierge' ) as $cobble_feed ) {
+		delete_transient( 'cobble_llms' . $cobble_feed );
+	}
+	delete_transient( 'cobble_cc_page_reservations' );
+	delete_transient( 'cobble_cc_page_contact' );
+	delete_transient( 'cobble_llms_probe' );
 	// A connected service's access token is a secret: always removed, whatever "Remove data" says.
 	delete_option( 'cobble_connections' );
 	wp_clear_scheduled_hook( 'cobble_connections_sync' );

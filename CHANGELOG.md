@@ -2,7 +2,30 @@
 
 All notable changes to the Cobble & Candle theme and the Cobble & Candle Core plugin. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.7.0] — 2026-12-03
+
+Optional AI helpers, a guest chat, more llms files and three more assistant tools, in Cobble & Candle Core. Core is now 1.7.0. Everything that calls an AI model needs WordPress 7.0 and a provider (Settings → Connectors); the guest chat and requests from AI assistants also need a switch turned on. New owner guide: [AI helpers, guest chat and assistant requests](docs/guide/ai.md).
+
+### Added
+
+- **Menu import: AI suggestions you review first.** On the import preview, tick “Enrich missing descriptions, diet tags & allergens with AI”. Suggestions appear in the table for each dish; nothing is saved until you press Import, a suggestion never replaces text from your file or on the dish, and diet tags and allergen suggestions start unticked.
+- **Holiday hours from a sentence.** On a location, type “Closed Thanksgiving and Dec 25; open 4pm–11pm New Year’s Eve” above the Holiday hours list and the rows are filled in unsaved, for you to check and Update.
+- **Draft a reply to a guest.** Table requests, messages and room bookings get a “Draft Reply with AI” button. It fills a text box; nothing is sent for you.
+- **`/llms-menu.txt`, `/llms-rooms.txt` and `/llms-events.txt`**, one subject each, listed in `/llms.txt`. The llms files now include holiday hours.
+- **Three more assistant tools (WordPress 6.9+):** `cobble-candle/search-offerings` (price, allergens to avoid, diet, date, amenities), `cobble-candle/request-table` and `cobble-candle/request-room`. The two request tools check your hours, minimum stay and calendar, send the same emails as the forms, are rate-limited, and are off until you tick “Let connected AI assistants send table and room requests”. The “Assistant tools” switch covers all eight tools.
+- **AI House Concierge (off by default).** An “Ask the house” button opens a chat drawer that is told to answer only from your own facts and never to make up prices, hours or allergens, and that points guests to the booking and menu pages. You set how many questions it answers a day. It follows all four style directions and respects reduced motion.
+- **Status page rows** for the WordPress AI Client, the connected provider, the added tools and each of the new files (tested from the server).
+
+### Changed
+
+- The table request and room booking forms now share one function each with the AI-assistant tools, so a request looks the same wherever it came from. A request from an assistant says so in the email to the house (and in the saved table request).
+- The privacy policy guide gains a paragraph about the AI features.
+
+### Fixed
+
+- Password-protected locations, events and dishes are no longer included in `llms.txt`, `llms-full.txt`, the assistant tools or the JSON menu feed. Dishes served only at a protected or unpublished location are left out too, and unpublished location names are no longer shown beside events.
+- Asking the menu tool for vegetarian dishes now includes vegan ones.
+- The newsletter subscriber export no longer raises a deprecation warning on PHP 8.4 and newer.
 
 ## [1.6.0] — 2026-11-22
 

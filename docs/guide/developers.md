@@ -96,6 +96,36 @@ add_filter( 'cobble_client_ip', function ( $ip ) {
 
 `GET /wp-json/cobbleandcandle/v1/rooms/{id}/availability?from=YYYY-MM-DD&to=YYYY-MM-DD` (public): booked nights and prices, never guest data.
 
+Signed-in editors only (they also need to be allowed to edit that location, message or booking, and an AI provider must be connected):
+
+- `POST /wp-json/cobbleandcandle/v1/ai/holiday-hours` with `location_id` and `text`: turns a sentence about holiday hours into rows. Saves nothing.
+- `POST /wp-json/cobbleandcandle/v1/ai/reply-draft` with `post_id` (a Message or a Booking) and `intent`: drafts a reply. Sends nothing.
+
+Public, only while the AI House Concierge is on:
+
+- `POST /wp-json/cobble-candle/v1/concierge` with `message` (500 characters at most) and `history`; send the nonce from the page as `X-Cobble-Nonce` and the standard REST nonce as `X-WP-Nonce`. Rate-limited per visitor and per day.
+- `GET /wp-json/cobble-candle/v1/concierge/nonce`: fresh nonces for a page that was cached.
+
+## AI, llms.txt and MCP
+
+All of this is optional. Owner guides: [AI search and assistants](ai-search.md) and [AI helpers, guest chat and assistant requests](ai.md). The procedural base (llms files, robots.txt rules, five read abilities, the `cobble_ai_*` data functions) is `plugins/cobbleandcandle-core/includes/ai.php`. Everything else is in `plugins/cobbleandcandle-core/src/` (namespace `CobbleAndCandle\Core`, loaded by a small autoloader in the plugin file).
+
+**WordPress AI Client (7.0+).** Everything that calls a model asks `ProviderStatus::isAvailable()` first (a connected model that can return structured JSON). Calls go through `Prompt::json()`, which asks for a JSON schema, validates the answer again, and returns a `WP_Error` instead of throwing. It asks for a low temperature and a token ceiling, and drops either one if no connected model accepts it. Filters:
+
+- `cobble_ai_is_available` (bool): switch AI features off for a site.
+- `cobble_ai_pre_json` (`null|string|array|WP_Error`, system, prompt, schema): answer a prompt yourself, for a different AI service or a test. The answer is still validated against the schema.
+- `cobble_ai_admin_hourly_limit` (default 40), `cobble_ai_import_max_rows` (default 50), `cobble_concierge_visitor_limit` (8 per 10 minutes), `cobble_concierge_visitor_daily_limit` (30), `cobble_concierge_daily_limit` (the owner’s number, default 150), `cobble_concierge_max_facts` (characters of facts sent to the model; the menu goes last, so a very long one is what gets cut).
+
+**llms files.** `/llms.txt` (index), `/llms-full.txt`, `/llms-menu.txt`, `/llms-rooms.txt` and `/llms-events.txt` come from `cobble_ai_build_llms()`, are cached for an hour in transients, and are dropped when content, this plugin’s fields or a relevant option changes (`cobble_ai_flush()`). A one-subject file with nothing to list returns 404. A real file with the same name in the web root wins, and a site set to “discourage search engines” serves none of them. Password-protected locations, dishes and events are left out. Tools → Cobble & Candle status tests each file from the server.
+
+**Abilities (WordPress 6.9+).** All eight are in the category `cobbleandcandle` with `meta.mcp.public = true`, and the **Assistant tools** setting switches them together. `src/MCP` adds `cobble-candle/search-offerings`, `cobble-candle/request-table` and `cobble-candle/request-room` through the `cobble_ai_abilities` filter. Places are named by the `slug` that `cobbleandcandle/get-venue-info` returns.
+
+The two request abilities refuse until the owner allows them (filter `cobble_mcp_writes_enabled` overrides the setting). `cobble_mcp_write_limit` (5 per visitor per 10 minutes), `cobble_mcp_write_limit_site` (30 per hour) and `cobble_mcp_read_limit` (60 searches per minute) set the rate limits; one email address can send 3 table requests a day. The request abilities are not on the Abilities REST routes (`show_in_rest` is false), so callers come through the MCP Adapter and its authentication.
+
+Other hooks: action `cobble_message_box_after` (after a message on its edit screen), actions `cobble_setup_brand_saved` and `cobble_render_brand_group_rows` (rows inside a settings group on the Brand tab; receives the group’s field keys), filter `cobble_status_checks` (add health rows).
+
+**The AI House Concierge.** A native `<dialog>` drawer driven by the Interactivity API, with the block `cobbleandcandle/concierge` (it appears on every page when on; place the block to choose where its markup sits). It uses the theme’s CSS custom properties with fallbacks. The model is given the text of the llms files (menu last) plus each location’s live status, returns JSON, and can only pick a destination from a fixed list (book a table, book a room, menu, events, contact); the links are made by the server.
+
 ## WP-CLI
 
 ```bash

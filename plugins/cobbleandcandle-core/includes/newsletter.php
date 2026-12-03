@@ -395,9 +395,9 @@ function cobble_newsletter_export() {
 	header( 'Content-Type: text/csv; charset=utf-8' );
 	header( 'Content-Disposition: attachment; filename="newsletter-subscribers-' . gmdate( 'Y-m-d' ) . '.csv"' );
 	$out = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- streaming a download.
-	fputcsv( $out, array( 'Email', 'First name', 'Last name', 'Signed up' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fputcsv
+	fputcsv( $out, array( 'Email', 'First name', 'Last name', 'Signed up' ), ',', '"', '' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fputcsv
 	foreach ( (array) get_option( 'cobble_newsletter_subscribers', array() ) as $row ) {
-		fputcsv( $out, array( cobble_csv_cell( $row['email'] ?? '' ), cobble_csv_cell( $row['first'] ?? '' ), cobble_csv_cell( $row['last'] ?? '' ), gmdate( 'Y-m-d H:i', (int) ( $row['time'] ?? 0 ) ) ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fputcsv
+		fputcsv( $out, array( cobble_csv_cell( $row['email'] ?? '' ), cobble_csv_cell( $row['first'] ?? '' ), cobble_csv_cell( $row['last'] ?? '' ), gmdate( 'Y-m-d H:i', (int) ( $row['time'] ?? 0 ) ) ), ',', '"', '' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fputcsv
 	}
 	fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 	exit;

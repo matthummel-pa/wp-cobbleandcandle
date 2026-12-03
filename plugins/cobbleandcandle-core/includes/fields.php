@@ -84,6 +84,7 @@ function cobble_field_schema() {
 						'type'   => 'list',
 						'label'  => __( 'Holiday hours', 'cobbleandcandle-core' ),
 						'add'    => __( 'Add holiday', 'cobbleandcandle-core' ),
+						'ai'     => 'holiday-hours', // Adds the “describe your holiday hours” bar when an AI provider is connected.
 						'fields' => array(
 							'date'   => array(
 								'type'  => 'date',
@@ -838,7 +839,7 @@ function cobble_enqueue_field_panels() {
 	wp_enqueue_script(
 		'cobble-editor-fields',
 		COBBLE_CORE_URL . 'assets/editor-fields.js',
-		array( 'wp-plugins', 'wp-editor', 'wp-element', 'wp-components', 'wp-data', 'wp-core-data', 'wp-i18n' ),
+		array( 'wp-plugins', 'wp-editor', 'wp-element', 'wp-components', 'wp-data', 'wp-core-data', 'wp-i18n', 'wp-api-fetch' ),
 		COBBLE_CORE_VERSION,
 		true
 	);

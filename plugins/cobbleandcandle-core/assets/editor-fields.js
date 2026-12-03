@@ -5,7 +5,7 @@
 ( function ( wp ) {
 	const { registerPlugin } = wp.plugins;
 	const { PluginDocumentSettingPanel } = wp.editor;
-	const { createElement: el, Fragment } = wp.element;
+	const { createElement: el, Fragment, useState } = wp.element;
 	const { useSelect } = wp.data;
 	const { useEntityProp, store: coreStore } = wp.coreData;
 	const { __ } = wp.i18n;
@@ -71,6 +71,62 @@
 		);
 	}
 
+	/**
+	 * "Describe your holiday hours": the owner types a sentence, the server turns it into rows, and they are added to the
+	 * list below as unsaved changes. Only shown when WordPress has an AI provider (window.ccFieldsAi is set by the server).
+	 */
+	function HolidayAiBar() {
+		const ai = window.ccFieldsAi && window.ccFieldsAi.holiday;
+		const postId = useSelect( ( select ) => select( 'core/editor' ).getCurrentPostId(), [] );
+		const [ text, setText ] = useState( '' );
+		const [ busy, setBusy ] = useState( false );
+		const [ message, setMessage ] = useState( '' );
+		if ( ! ai ) {
+			return null;
+		}
+
+		const run = () => {
+			setBusy( true );
+			setMessage( ai.busy );
+			wp.apiFetch( { path: ai.path, method: 'POST', data: { location_id: postId, text } } )
+				.then( ( result ) => {
+					const found = Array.isArray( result.rows ) ? result.rows : [];
+					const byDate = new Map( found.map( ( row ) => [ row.date, row ] ) );
+					// Read the list as it is now: it, or another field, may have been edited while the answer was on its way.
+					const now = ( wp.data.select( 'core/editor' ).getEditedPostAttribute( 'meta' ) || {} ).cobble_holiday_hours;
+					const rows = Array.isArray( now ) ? now : [];
+					// A date typed in again replaces its old row; every other row stays as it was.
+					const kept = rows.filter( ( row ) => ! row.date || ! byDate.has( row.date ) );
+					const merged = kept.concat( found ).sort( ( a, b ) => String( a.date || '~' ).localeCompare( String( b.date || '~' ) ) );
+					const warnings = Array.isArray( result.warnings ) && result.warnings.length ? ' ' + result.warnings.join( ' ' ) : '';
+					if ( found.length ) {
+						wp.data.dispatch( 'core/editor' ).editPost( { meta: { cobble_holiday_hours: merged } } );
+						setMessage( ai.added.replace( '%d', String( found.length ) ) + warnings );
+					} else {
+						setMessage( ai.none + warnings );
+					}
+				} )
+				.catch( () => setMessage( ai.failed ) )
+				.finally( () => setBusy( false ) );
+		};
+
+		return el(
+			'div',
+			{ style: { margin: '0 0 16px' } },
+			el( TextareaControl, {
+				__nextHasNoMarginBottom: true,
+				label: ai.label,
+				help: ai.help,
+				value: text,
+				rows: 3,
+				maxLength: 600,
+				onChange: setText,
+			} ),
+			el( Button, { variant: 'secondary', isBusy: busy, disabled: busy || ! text.trim(), onClick: run, style: { marginTop: 8 } }, ai.button ),
+			el( 'p', { role: 'status', 'aria-live': 'polite', style: { margin: '8px 0 0', fontSize: 12 } }, message )
+		);
+	}
+
 	function ListField( { field, value, onChange } ) {
 		const rows = Array.isArray( value ) ? value : [];
 		const blank = () => Object.fromEntries( Object.entries( field.fields ).map( ( [ k, f ] ) => [ k, f.type === 'boolean' ? false : '' ] ) );
@@ -79,6 +135,7 @@
 		return el(
 			BaseControl,
 			{ label: field.label, __nextHasNoMarginBottom: true },
+			field.ai === 'holiday-hours' && el( HolidayAiBar ),
 			rows.map( ( row, i ) =>
 				el(
 					'div',

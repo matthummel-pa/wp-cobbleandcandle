@@ -2,12 +2,15 @@
 # This is the check that the pruned, packed zip still runs: no source checkout, no dev dependencies, MySQL, the
 # bundled Core plugin installed from inside the theme, seeded demo content, front end and wp-admin.
 #
-# Matrix: PHP 8.3 and 8.4, WordPress 6.6 (the theme's minimum) and the latest release.
+# Matrix: PHP 8.3, 8.4 and 8.5, WordPress 6.6 (the theme's minimum) and the latest release.
 # What fails the job: a non-200 page, an error message in a page, a missing theme asset or font, a failed admin
 # login, or PHP fatals, warnings or notices in debug.log. PHP deprecations are reported as a warning only.
 #
 # A second job group (preflight) breaks the install on purpose and checks the preflight explains it.
 # The release workflow calls this one (workflow_call) and ships the "theme-zip" artifact it built and tested.
+#
+# WP-CLI is pinned to 2.12.0. With 3.0.1 (the first "latest" after 2026-12-01) and this theme active, `wp plugin`
+# commands printed nothing, changed nothing and still exited 0, so installs failed later and `is-active` lied.
 name: Zip smoke test
 
 on:
@@ -95,6 +98,7 @@ jobs:
           - { php: '8.3', wp: '6.6.2' }
           - { php: '8.3', wp: 'latest' }
           - { php: '8.4', wp: 'latest' }
+          - { php: '8.5', wp: 'latest' }
           # The same theme zip with the Demo Bar plugin installed on top, the way the demo site is set up.
           - { php: '8.3', wp: 'latest', variant: 'demo' }
 
@@ -131,7 +135,7 @@ jobs:
           php-version: ${{ matrix.php }}
           extensions: mbstring, mysqli, curl, zip, intl, gd, dom, xml, fileinfo
           coverage: none
-          tools: wp-cli
+          tools: wp-cli:2.12.0
 
       - name: Install WordPress ${{ matrix.wp }}
         run: |
@@ -250,7 +254,7 @@ jobs:
           # extension-missing runs the site on a PHP without mbstring (a required extension some hosts leave off).
           extensions: ${{ matrix.case == 'extension-missing' && ':mbstring' || 'mbstring' }}, mysqli, curl, zip, intl, gd, dom, xml, fileinfo
           coverage: none
-          tools: wp-cli
+          tools: wp-cli:2.12.0
 
       - name: Install WordPress
         run: |
@@ -329,7 +333,7 @@ jobs:
           php-version: '8.3'
           extensions: mbstring, mysqli, curl, zip, intl, gd, dom, xml, fileinfo
           coverage: none
-          tools: wp-cli
+          tools: wp-cli:2.12.0
 
       - name: Install WordPress
         run: |
@@ -427,7 +431,7 @@ jobs:
           php-version: '8.3'
           extensions: mbstring, mysqli, curl, zip, intl, gd, dom, xml, fileinfo
           coverage: none
-          tools: wp-cli
+          tools: wp-cli:2.12.0
 
       - name: Install nginx with the host's 1 MB limit
         run: |

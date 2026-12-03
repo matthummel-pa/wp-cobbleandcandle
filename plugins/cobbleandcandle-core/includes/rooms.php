@@ -503,6 +503,34 @@ function cobble_handle_room_booking() {
 		$done( 'busy' );
 	}
 
+	$created = cobble_create_room_booking( $room, compact( 'check_in', 'check_out', 'guests', 'name', 'email', 'phone', 'message', 'dinner' ) );
+	if ( is_wp_error( $created ) ) {
+		$done( 'error' );
+	}
+	$done( 'sent' );
+}
+add_action( 'admin_post_cobble_room_booking', 'cobble_handle_room_booking' );
+add_action( 'admin_post_nopriv_cobble_room_booking', 'cobble_handle_room_booking' );
+
+/**
+ * Store a pending room booking request and email the house and the guest. The booking form and the AI-assistant
+ * ability both call this. The caller has already validated the stay (cobble_stay_problem()) and the guest details.
+ *
+ * @param array<string, mixed> $room    Room data from cobble_room().
+ * @param array<string, mixed> $request check_in, check_out (Y-m-d), guests, name, email, phone, message, dinner (HH:MM or '').
+ * @param string               $source  'site' for the form, 'ai' for an AI assistant.
+ * @return array{id: int, total: float, nights: int, sent: bool}|\WP_Error
+ */
+function cobble_create_room_booking( array $room, array $request, $source = 'site' ) {
+	$check_in  = (string) $request['check_in'];
+	$check_out = (string) $request['check_out'];
+	$guests    = (int) $request['guests'];
+	$name      = (string) $request['name'];
+	$email     = (string) $request['email'];
+	$phone     = (string) $request['phone'];
+	$message   = (string) $request['message'];
+	$dinner    = (string) ( $request['dinner'] ?? '' );
+
 	$total      = cobble_stay_total( $room, $check_in, $check_out );
 	$nights     = count( cobble_stay_nights( $check_in, $check_out ) );
 	$booking_id = wp_insert_post(
@@ -523,13 +551,13 @@ function cobble_handle_room_booking() {
 				'cobble_dinner'    => $dinner,
 				'cobble_total'     => $total,
 				'cobble_status'    => 'pending',
-				'cobble_source'    => 'site',
+				'cobble_source'    => 'ai' === $source ? 'ai' : 'site',
 			),
 		),
 		true
 	);
 	if ( is_wp_error( $booking_id ) ) {
-		$done( 'error' );
+		return $booking_id;
 	}
 
 	$owner = $room['location_id'] ? sanitize_email( (string) get_post_meta( $room['location_id'], 'cobble_email', true ) ) : '';
@@ -546,11 +574,15 @@ function cobble_handle_room_booking() {
 	if ( '' !== $dinner ) {
 		$lines[] = cobble_dinner_line( $dinner, $guests, $room['location_id'] );
 	}
+	$owner_lines = array_merge( $lines, array( __( 'Name', 'cobbleandcandle-core' ) . ': ' . $name, __( 'Email', 'cobbleandcandle-core' ) . ': ' . $email, __( 'Phone', 'cobbleandcandle-core' ) . ': ' . $phone ) );
+	if ( 'ai' === $source ) {
+		$owner_lines[] = __( 'Sent by', 'cobbleandcandle-core' ) . ': ' . __( 'an AI assistant on the guest’s behalf. Please confirm with the guest directly.', 'cobbleandcandle-core' );
+	}
 	wp_mail(
 		$owner,
 		/* translators: 1: guest name, 2: room */
 		sprintf( __( 'Booking request: %1$s, %2$s', 'cobbleandcandle-core' ), $name, $room['name'] ),
-		implode( "\n", array_merge( $lines, array( __( 'Name', 'cobbleandcandle-core' ) . ': ' . $name, __( 'Email', 'cobbleandcandle-core' ) . ': ' . $email, __( 'Phone', 'cobbleandcandle-core' ) . ': ' . $phone, '', $message, '', __( 'Confirm or cancel:', 'cobbleandcandle-core' ) . ' ' . admin_url( 'edit.php?post_type=cobble_booking' ) ) ) ),
+		implode( "\n", array_merge( $owner_lines, array( '', $message, '', __( 'Confirm or cancel:', 'cobbleandcandle-core' ) . ' ' . admin_url( 'edit.php?post_type=cobble_booking' ) ) ) ),
 		array( 'Reply-To: ' . cobble_mail_name( $name ) . ' <' . $email . '>' )
 	);
 	$sent = wp_mail(
@@ -567,10 +599,14 @@ function cobble_handle_room_booking() {
 	 * @param bool $sent       Whether the guest email was sent.
 	 */
 	do_action( 'cobble_room_booking_requested', $booking_id, $sent );
-	$done( 'sent' );
+
+	return array(
+		'id'     => (int) $booking_id,
+		'total'  => (float) $total,
+		'nights' => (int) $nights,
+		'sent'   => (bool) $sent,
+	);
 }
-add_action( 'admin_post_cobble_room_booking', 'cobble_handle_room_booking' );
-add_action( 'admin_post_nopriv_cobble_room_booking', 'cobble_handle_room_booking' );
 
 /**
  * A display name safe for an email header (no quotes, angle brackets or line breaks).
@@ -950,8 +986,9 @@ function cobble_expire_pending_bookings() {
 					'value' => 'pending',
 				),
 				array(
-					'key'   => 'cobble_source',
-					'value' => 'site',
+					'key'     => 'cobble_source',
+					'value'   => array( 'site', 'ai' ), // Form requests and AI-assistant requests. Bookings the owner added never lapse.
+					'compare' => 'IN',
 				),
 			),
 		)

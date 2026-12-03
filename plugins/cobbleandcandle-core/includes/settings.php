@@ -46,9 +46,9 @@ function cobble_settings_fields() {
 		'discord'     => array( 'Discord', 'url', '' ),
 		'webhook_url' => array( __( 'Webhook address', 'cobbleandcandle-core' ), 'webhook', __( 'Optional. An https:// address (Zapier, Make, n8n, your CRM). We send it a signed message when a guest sends a table request, an inquiry, a message or a room booking request. Leave empty to turn off.', 'cobbleandcandle-core' ) ),
 		'webhook_secret' => array( __( 'Webhook secret', 'cobbleandcandle-core' ), 'secret', __( 'Used to sign each message so the receiver can check it came from this site. Made for you when you save an address. Keep it private.', 'cobbleandcandle-core' ) ),
-		'ai_llms'     => array( __( 'llms.txt for AI search', 'cobbleandcandle-core' ), 'onoff', __( 'Publishes /llms.txt and /llms-full.txt: a plain-text summary of your places, hours, menus, rooms and events that AI search and assistants can read. Rebuilt whenever you edit content. A real llms.txt file on your server wins.', 'cobbleandcandle-core' ) ),
+		'ai_llms'     => array( __( 'llms.txt for AI search', 'cobbleandcandle-core' ), 'onoff', __( 'Publishes /llms.txt, /llms-full.txt and one file each for menus, rooms and events: plain-text summaries of your places, hours, menus, rooms and events that AI search and assistants can read. Rebuilt whenever you edit content. A real llms.txt file on your server wins.', 'cobbleandcandle-core' ) ),
 		'ai_crawlers' => array( __( 'AI crawlers in robots.txt', 'cobbleandcandle-core' ), 'crawlers', __( 'Says which AI crawlers are welcome. “Search and assistants” are the ones that fetch a page when someone asks a question; “training” ones collect pages in bulk. Leave robots.txt alone if you manage it yourself. A real robots.txt file on your server overrides this.', 'cobbleandcandle-core' ) ),
-		'ai_abilities' => array( __( 'Assistant tools', 'cobbleandcandle-core' ), 'onoff', __( 'Lets AI assistants ask your site for opening hours, the menu, events, rooms and whether a room is free, through the WordPress Abilities API (WordPress 6.9 or newer; reachable by assistants through the MCP Adapter plugin). Read-only: nothing can be booked or changed.', 'cobbleandcandle-core' ) ),
+		'ai_abilities' => array( __( 'Assistant tools', 'cobbleandcandle-core' ), 'onoff', __( 'Lets AI assistants ask your site for opening hours, the menu, events, rooms and whether a room is free, and search across them, through the WordPress Abilities API (WordPress 6.9 or newer; reachable by assistants through the MCP Adapter plugin). Nothing can be booked or changed unless you also allow requests below.', 'cobbleandcandle-core' ) ),
 		'message_months' => array( __( 'Keep guest messages and support tickets for (months)', 'cobbleandcandle-core' ), 'months', __( 'Messages and tickets older than this are deleted automatically, once a day. 0 keeps them forever. Bookings are never deleted.', 'cobbleandcandle-core' ) ),
 		'remove_data' => array( __( 'Remove data on uninstall', 'cobbleandcandle-core' ), 'checkbox', __( 'Delete all locations, menus, menu items, events, rooms, bookings, messages and gallery categories when this plugin is deleted. Leave unticked to keep your content.', 'cobbleandcandle-core' ) ),
 	);
@@ -272,7 +272,7 @@ function cobble_render_brand_fields() {
 		array( __( 'Search & currency', 'cobbleandcandle-core' ), __( 'Shown to Google and other search engines.', 'cobbleandcandle-core' ), array( 'cuisine', 'price_range', 'currency' ) ),
 		array( __( 'Payments', 'cobbleandcandle-core' ), __( 'Shown in the footer’s bottom bar, and on each location page that has no list of its own.', 'cobbleandcandle-core' ), array( 'payments', 'payments_note' ) ),
 		array( __( 'Connections', 'cobbleandcandle-core' ), __( 'Send new requests to another system. Booking and ordering links are set on each location.', 'cobbleandcandle-core' ), array( 'webhook_url', 'webhook_secret' ) ),
-		array( __( 'AI search & assistants', 'cobbleandcandle-core' ), __( 'Make your hours, menu and rooms easy for AI search and assistants to find and quote correctly. All on by default; nothing is sent anywhere, requests are only answered.', 'cobbleandcandle-core' ), array( 'ai_llms', 'ai_crawlers', 'ai_abilities' ) ),
+		array( __( 'AI search & assistants', 'cobbleandcandle-core' ), __( 'Make your hours, menu and rooms easy for AI search and assistants to find and quote correctly. The first three are on by default, only answer requests and send nothing anywhere.', 'cobbleandcandle-core' ), array( 'ai_llms', 'ai_crawlers', 'ai_abilities' ) ),
 		array( __( 'Data & privacy', 'cobbleandcandle-core' ), '', array( 'message_months', 'remove_data' ) ),
 	);
 	?>
@@ -297,6 +297,14 @@ function cobble_render_brand_fields() {
 			<?php foreach ( array_intersect_key( $fields, array_flip( $keys ) ) as $key => list( $label, $type, $help ) ) : ?>
 				<?php cobble_render_setting_row( $key, $label, $type, $help ); ?>
 			<?php endforeach; ?>
+			<?php
+			/**
+			 * Extra rows at the end of a Brand tab group, such as the AI switches.
+			 *
+			 * @param array<int, string> $keys The group's setting keys.
+			 */
+			do_action( 'cobble_render_brand_group_rows', $keys );
+			?>
 		</table>
 		<?php
 	endforeach;

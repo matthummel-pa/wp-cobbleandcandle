@@ -60,6 +60,16 @@ echo "$(wc -l < "$work/urls-clean.txt" | tr -d ' ') front-end URLs visited"
 
 check_page "$BASE/this-page-does-not-exist-smoke-test/" 404
 
+# --- The plain-text files for AI search (Core plugin) ------------------------------------------------------------
+for file in llms.txt llms-full.txt llms-menu.txt llms-rooms.txt llms-events.txt; do
+  res="$(curl -sS --max-time 90 -o "$work/llms.txt" -w '%{http_code} %{content_type}' "$BASE/$file")" || { fail "/$file: request failed"; continue; }
+  if [[ "$res" == "200 text/plain"* ]] && head -c 2 "$work/llms.txt" | grep -q '^# ' && ! grep -qiE 'Fatal error|Warning:|Deprecated:' "$work/llms.txt"; then
+    pass "/$file"
+  else
+    fail "/$file: got '$res', expected 200 text/plain starting with a heading"
+  fi
+done
+
 # --- Theme assets: CSS and JS linked from the home page, then the fonts the CSS points to ---------------------
 curl -sS --max-time 60 -o "$work/home.html" "$BASE/"
 # WordPress prints stylesheet links with single quotes and script tags with double quotes: accept both.

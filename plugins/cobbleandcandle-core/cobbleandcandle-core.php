@@ -3,7 +3,7 @@
  * Plugin Name:       Cobble & Candle Core
  * Plugin URI:        https://github.com/matthummel-pa/wp-cobbleandcandle
  * Description:       Locations, menus and events for the Cobble & Candle restaurant theme. Your content stays when you switch themes.
- * Version:           1.6.0
+ * Version:           1.7.0
  * Requires at least: 6.6
  * Requires PHP:      8.3
  * Author:            Matt Hummel
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'COBBLE_CORE_VERSION', '1.6.0' );
+define( 'COBBLE_CORE_VERSION', '1.7.0' );
 define( 'COBBLE_CORE_FILE', __FILE__ );
 define( 'COBBLE_CORE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'COBBLE_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -76,6 +76,24 @@ require_once COBBLE_CORE_DIR . 'includes/backup.php';
 require_once COBBLE_CORE_DIR . 'includes/support-docs.php';
 require_once COBBLE_CORE_DIR . 'includes/support.php';
 require_once COBBLE_CORE_DIR . 'includes/tickets.php';
+
+/**
+ * Classes in src/ (CobbleAndCandle\Core\…): the AI helpers, llms.txt feeds, MCP abilities and the concierge.
+ * PSR-4 by hand, so the plugin still needs no Composer on the server.
+ */
+spl_autoload_register(
+	static function ( $class_name ) {
+		$prefix = 'CobbleAndCandle\\Core\\';
+		if ( 0 !== strpos( $class_name, $prefix ) ) {
+			return;
+		}
+		$file = COBBLE_CORE_DIR . 'src/' . str_replace( '\\', '/', substr( $class_name, strlen( $prefix ) ) ) . '.php';
+		if ( is_readable( $file ) ) {
+			require_once $file;
+		}
+	}
+);
+\CobbleAndCandle\Core\Plugin::boot();
 
 register_activation_hook(
 	__FILE__,
