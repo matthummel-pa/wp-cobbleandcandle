@@ -25,7 +25,9 @@ All fields are registered post meta (REST-enabled, schema-sanitized) and drive t
 | `cobble_payment_options( $options )` | the sixteen methods in Brand → Payments | Add, remove or rename a payment method (slug => label) |
 | `cobble_legal_page_slugs( $groups )` | privacy, terms, accessibility, cookies, cancellation, allergens | Page addresses the Legal menu step looks for (one page per group) |
 | `cobble_menu_allergens( $allergens )` | the nine US FDA major allergens | Add or remove an allergen a dish can be marked with (key => label), for example the EU's other allergens |
-| `cobble_menu_feed_item( $dish, $item )` | — | Change one dish in the JSON menu feed |
+| `cobble_menu_feed_item( $dish, $item )` | — | Change one dish in the JSON menu feed (also used by llms-full.txt and the menu assistant tool) |
+| `cobble_llms_txt( $text, $full )` | the generated Markdown | Change or add a section to `/llms.txt` (`$full` is true for `/llms-full.txt`). See [AI search and assistants](ai-search.md) |
+| `cobble_ai_bots( $bots )` | the published AI crawler names, in `search` and `training` lists | Add or remove an AI crawler named in robots.txt |
 | `cobble_event_providers( $providers )` | Eventbrite, Facebook, Meetup, Luma, Ticketmaster, DICE and others | Services a tickets link can go to (host fragment => name on the button) |
 | `cobble_hide_template_picker` | `true` | `false` brings back the Template picker on events, locations and rooms |
 | `cobble_classic_form_types( $types )` | dishes, events and rooms | The post types edited with the plain form (and how it is laid out). Remove `cobble_event` or `cobble_menu_item` to return it to the block editor |

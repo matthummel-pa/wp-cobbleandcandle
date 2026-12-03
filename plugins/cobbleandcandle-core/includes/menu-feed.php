@@ -62,17 +62,18 @@ function cobble_menu_feed_item( array $item, array $slugs ) {
 }
 
 /**
- * The feed.
+ * The feed's data: every menu that has dishes, optionally only what one location serves.
  *
- * @param WP_REST_Request $request Request.
- * @return WP_REST_Response
+ * Shared by the public JSON feed, llms.txt and the assistant tools (includes/ai.php), so they never disagree.
+ *
+ * @param string $only Location slug, or '' for every location.
+ * @return array<string, mixed>
  */
-function cobble_menu_feed( WP_REST_Request $request ) {
+function cobble_menu_feed_data( $only = '' ) {
 	$locations = array();
 	foreach ( cobble_get_locations() as $place ) {
 		$locations[ (int) $place->ID ] = (string) $place->post_name;
 	}
-	$only = (string) $request->get_param( 'location' );
 	$only = in_array( $only, $locations, true ) ? $only : '';
 	$out  = array();
 	$last = '';
@@ -108,22 +109,26 @@ function cobble_menu_feed( WP_REST_Request $request ) {
 			'sections' => $sections,
 		);
 	}
-	$places = array();
-	foreach ( $locations as $slug ) {
-		$places[] = $slug;
-	}
-	$response = new WP_REST_Response(
-		array(
-			'version'   => 1,
-			'site'      => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
-			'currency'  => (string) apply_filters( 'cobble_currency', 'USD' ),
-			'updated'   => $last ? gmdate( DATE_ATOM, strtotime( $last . ' UTC' ) ) : null,
-			'location'  => '' !== $only ? $only : null,
-			'locations' => $places,
-			'allergens' => cobble_menu_allergens(),
-			'menus'     => $out,
-		)
+	return array(
+		'version'   => 1,
+		'site'      => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
+		'currency'  => (string) apply_filters( 'cobble_currency', 'USD' ),
+		'updated'   => $last ? gmdate( DATE_ATOM, strtotime( $last . ' UTC' ) ) : null,
+		'location'  => '' !== $only ? $only : null,
+		'locations' => array_values( $locations ),
+		'allergens' => cobble_menu_allergens(),
+		'menus'     => $out,
 	);
+}
+
+/**
+ * The feed.
+ *
+ * @param WP_REST_Request $request Request.
+ * @return WP_REST_Response
+ */
+function cobble_menu_feed( WP_REST_Request $request ) {
+	$response = new WP_REST_Response( cobble_menu_feed_data( (string) $request->get_param( 'location' ) ) );
 	$response->header( 'Cache-Control', 'public, max-age=300' );
 	return $response;
 }

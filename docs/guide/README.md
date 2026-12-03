@@ -20,6 +20,7 @@ Plain-language guides for running your site. New here? Start with **[Getting sta
 | [Blocks](blocks.md) | The blocks that come with the theme, and choosing which appear in the block picker |
 | [AI features](ai.md) | Connecting an AI provider, the helpers for staff, the guest chat, AI assistants and the llms.txt feeds |
 | [SEO](seo.md) | What Google sees, Yoast / Rank Math, sharing |
+| [AI search and assistants](ai-search.md) | llms.txt, AI crawler rules, and read-only tools for AI assistants |
 | [Click tracking](tracking.md) | What the theme tells Google Tag Manager, and how to set it up |
 | [Troubleshooting](troubleshooting.md) | Status page, emails, logs, error tracking |
 | [FAQ](faq.md) | Short answers to common questions |

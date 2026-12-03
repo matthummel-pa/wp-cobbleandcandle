@@ -46,6 +46,9 @@ function cobble_settings_fields() {
 		'discord'     => array( 'Discord', 'url', '' ),
 		'webhook_url' => array( __( 'Webhook address', 'cobbleandcandle-core' ), 'webhook', __( 'Optional. An https:// address (Zapier, Make, n8n, your CRM). We send it a signed message when a guest sends a table request, an inquiry, a message or a room booking request. Leave empty to turn off.', 'cobbleandcandle-core' ) ),
 		'webhook_secret' => array( __( 'Webhook secret', 'cobbleandcandle-core' ), 'secret', __( 'Used to sign each message so the receiver can check it came from this site. Made for you when you save an address. Keep it private.', 'cobbleandcandle-core' ) ),
+		'ai_llms'     => array( __( 'llms.txt for AI search', 'cobbleandcandle-core' ), 'onoff', __( 'Publishes /llms.txt and /llms-full.txt: a plain-text summary of your places, hours, menus, rooms and events that AI search and assistants can read. Rebuilt whenever you edit content. A real llms.txt file on your server wins.', 'cobbleandcandle-core' ) ),
+		'ai_crawlers' => array( __( 'AI crawlers in robots.txt', 'cobbleandcandle-core' ), 'crawlers', __( 'Says which AI crawlers are welcome. “Search and assistants” are the ones that fetch a page when someone asks a question; “training” ones collect pages in bulk. Leave robots.txt alone if you manage it yourself. A real robots.txt file on your server overrides this.', 'cobbleandcandle-core' ) ),
+		'ai_abilities' => array( __( 'Assistant tools', 'cobbleandcandle-core' ), 'onoff', __( 'Lets AI assistants ask your site for opening hours, the menu, events, rooms and whether a room is free, through the WordPress Abilities API (WordPress 6.9 or newer; reachable by assistants through the MCP Adapter plugin). Read-only: nothing can be booked or changed.', 'cobbleandcandle-core' ) ),
 		'message_months' => array( __( 'Keep guest messages and support tickets for (months)', 'cobbleandcandle-core' ), 'months', __( 'Messages and tickets older than this are deleted automatically, once a day. 0 keeps them forever. Bookings are never deleted.', 'cobbleandcandle-core' ) ),
 		'remove_data' => array( __( 'Remove data on uninstall', 'cobbleandcandle-core' ), 'checkbox', __( 'Delete all locations, menus, menu items, events, rooms, bookings, messages and gallery categories when this plugin is deleted. Leave unticked to keep your content.', 'cobbleandcandle-core' ) ),
 	);
@@ -189,6 +192,10 @@ function cobble_sanitize_settings( $input ) {
 			$out[ $key ] = $id && wp_attachment_is_image( $id ) ? $id : 0;
 		} elseif ( 'checkbox' === $type ) {
 			$out[ $key ] = '1' === $value ? '1' : '';
+		} elseif ( 'onoff' === $type ) {
+			$out[ $key ] = 'off' === $value ? 'off' : 'on';
+		} elseif ( 'crawlers' === $type ) {
+			$out[ $key ] = in_array( $value, array( 'allow', 'search', 'off' ), true ) ? $value : 'allow';
 		} elseif ( 'months' === $type ) {
 			$out[ $key ] = '' === $value ? '12' : (string) min( 120, absint( $value ) );
 		} elseif ( 'url' === $type || 'webhook' === $type ) {
@@ -265,6 +272,7 @@ function cobble_render_brand_fields() {
 		array( __( 'Search & currency', 'cobbleandcandle-core' ), __( 'Shown to Google and other search engines.', 'cobbleandcandle-core' ), array( 'cuisine', 'price_range', 'currency' ) ),
 		array( __( 'Payments', 'cobbleandcandle-core' ), __( 'Shown in the footer’s bottom bar, and on each location page that has no list of its own.', 'cobbleandcandle-core' ), array( 'payments', 'payments_note' ) ),
 		array( __( 'Connections', 'cobbleandcandle-core' ), __( 'Send new requests to another system. Booking and ordering links are set on each location.', 'cobbleandcandle-core' ), array( 'webhook_url', 'webhook_secret' ) ),
+		array( __( 'AI search & assistants', 'cobbleandcandle-core' ), __( 'Make your hours, menu and rooms easy for AI search and assistants to find and quote correctly. All on by default; nothing is sent anywhere, requests are only answered.', 'cobbleandcandle-core' ), array( 'ai_llms', 'ai_crawlers', 'ai_abilities' ) ),
 		array( __( 'Data & privacy', 'cobbleandcandle-core' ), '', array( 'message_months', 'remove_data' ) ),
 	);
 	?>
@@ -347,6 +355,17 @@ function cobble_render_setting_row( $key, $label, $type, $help ) {
 				</div>
 			<?php elseif ( 'checkbox' === $type ) : ?>
 				<input type="checkbox" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" value="1" <?php checked( $value, '1' ); ?>>
+			<?php elseif ( 'onoff' === $type ) : ?>
+				<select id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>">
+					<option value="on" <?php selected( cobble_setting( $key, 'on' ), 'on' ); ?>><?php esc_html_e( 'On', 'cobbleandcandle-core' ); ?></option>
+					<option value="off" <?php selected( cobble_setting( $key, 'on' ), 'off' ); ?>><?php esc_html_e( 'Off', 'cobbleandcandle-core' ); ?></option>
+				</select>
+			<?php elseif ( 'crawlers' === $type ) : ?>
+				<select id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>">
+					<option value="allow" <?php selected( cobble_setting( $key, 'allow' ), 'allow' ); ?>><?php esc_html_e( 'Welcome search and assistants, and training', 'cobbleandcandle-core' ); ?></option>
+					<option value="search" <?php selected( cobble_setting( $key, 'allow' ), 'search' ); ?>><?php esc_html_e( 'Welcome search and assistants, not training', 'cobbleandcandle-core' ); ?></option>
+					<option value="off" <?php selected( cobble_setting( $key, 'allow' ), 'off' ); ?>><?php esc_html_e( 'Leave robots.txt alone', 'cobbleandcandle-core' ); ?></option>
+				</select>
 			<?php elseif ( 'months' === $type ) : ?>
 				<input type="number" min="0" max="120" step="1" class="small-text" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( cobble_setting( $key, '12' ) ); ?>">
 			<?php elseif ( 'secret' === $type ) : ?>

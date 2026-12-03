@@ -21,6 +21,23 @@ Optional AI helpers, `llms.txt` feeds and MCP abilities in Cobble & Candle Core.
 - The table request and room booking forms now share one function each with the AI-assistant abilities, so a request looks the same wherever it came from. A request from an assistant says so in the email to the house (and in the saved table request).
 - New code lives in `plugins/cobbleandcandle-core/src/` (namespace `CobbleAndCandle\Core`). The privacy policy guide gains a paragraph about the AI features.
 
+## [1.6.0] — 2026-11-22
+
+AI search and assistants, in Cobble & Candle Core. Core is now 1.6.0.
+
+### Added
+
+- **AI search and assistants.** Settings → Theme Settings → Brand → AI search & assistants (all on by default, read-only, nothing is sent anywhere). Needs Cobble & Candle Core with this release.
+  - **llms.txt and llms-full.txt:** a plain-text summary of your places, weekly hours, menus, rooms, events and latest journal posts for AI search and assistants, rebuilt when content changes. `llms-full.txt` adds every dish with price, diet tags, allergens and sold-out state, plus room and event details. A real file on the server wins; `cobble_llms_txt` filters the text.
+  - **AI crawlers in robots.txt:** welcome the published AI crawlers (search and assistant ones, and training ones), welcome only the search and assistant ones, or leave robots.txt alone. A real robots.txt on the server overrides WordPress's, and the Status page says so. `cobble_ai_bots` filters the names.
+  - **Assistant tools (WordPress 6.9 and newer):** five read-only WordPress Abilities (venue info and open now, menu with diet and allergen filters, events, rooms, room availability) that an AI assistant can call, for example through the MCP Adapter plugin. They cannot book or change anything. Older WordPress simply skips them.
+  - Status page rows for llms.txt, AI crawlers and assistant tools.
+  - Guide: `docs/guide/ai-search.md`.
+
+### Changed
+
+- The menu feed's data is built by `cobble_menu_feed_data()`, shared with llms.txt and the menu tool. The JSON feed's output is unchanged.
+
 ## [1.5.1] — 2026-11-08
 
 The footer's legal links and accepted payments, and the demo bar moves out of the theme into its own plugin. Cobble & Candle Core needs updating with the theme (one click, from the copy bundled in the theme).
