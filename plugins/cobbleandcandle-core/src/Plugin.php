@@ -1,7 +1,7 @@
 <?php
 /**
- * Starts the classes in src/: the AI helpers, the llms.txt feeds, the MCP abilities and the concierge. The older
- * procedural code in includes/ is loaded by cobbleandcandle-core.php and is not touched by this class.
+ * Starts the classes in src/: the AI helpers, the search and request abilities and the concierge. The llms.txt
+ * feeds and the read-only abilities live in includes/ai.php, which these build on.
  *
  * Everything here is safe on any WordPress version the plugin supports (6.6 and newer): the parts that need
  * WordPress 6.9 (Abilities API) or 7.0 (AI Client) check for their functions and otherwise do nothing.
@@ -25,7 +25,6 @@ final class Plugin {
 	 */
 	public static function boot(): void {
 		AI\Settings::register();
-		AI\LlmsTxt::register();
 		AI\AdminWorkflows::register();
 		AI\Health::register();
 		MCP\Abilities::register();

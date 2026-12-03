@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Cobble & Candle Core 1.5.1\n"
+"Project-Id-Version: Cobble & Candle Core 1.7.0\n"
 "Report-Msgid-Bugs-To: https://matthummel.com/\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-03T03:17:17+00:00\n"
+"POT-Creation-Date: 2026-12-03T16:32:27+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: cobbleandcandle-core\n"
@@ -48,6 +48,7 @@ msgid "Theme Settings"
 msgstr ""
 
 #: includes/admin-ui.php:71
+#: includes/ai.php:549
 #: includes/post-types.php:107
 #: includes/setup-pages.php:686
 msgid "Menus"
@@ -85,6 +86,391 @@ msgstr ""
 #: includes/blocks.php:86
 msgid "Cobble & Candle"
 msgstr ""
+
+#: includes/ai.php:393
+msgid "Allergen and diet tags come from the kitchen’s own list and a missing tag is not a promise that a dish is free of it. Ask the venue before ordering if an allergy is serious."
+msgstr ""
+
+#: includes/ai.php:406
+#: includes/fields.php:218
+msgid "Vegetarian"
+msgstr ""
+
+#: includes/ai.php:407
+#: includes/fields.php:219
+msgid "Vegan"
+msgstr ""
+
+#: includes/ai.php:408
+#: includes/fields.php:220
+msgid "Gluten-free"
+msgstr ""
+
+#: includes/ai.php:409
+#: includes/fields.php:221
+msgid "Spicy"
+msgstr ""
+
+#. translators: %s: cuisine, e.g. "Modern British, Seafood"
+#: includes/ai.php:468
+#, php-format
+msgid "Cuisine: %s."
+msgstr ""
+
+#. translators: %s: comma-separated place names
+#: includes/ai.php:472
+#, php-format
+msgid "Places: %s."
+msgstr ""
+
+#. translators: 1: time zone, 2: date
+#: includes/ai.php:481
+#, php-format
+msgid "Opening hours and times are in the %1$s time zone. Generated from the live site on %2$s."
+msgstr ""
+
+#: includes/ai.php:496
+msgid "Locations and opening hours"
+msgstr ""
+
+#: includes/ai.php:500
+msgid "Address"
+msgstr ""
+
+#: includes/ai.php:503
+#: includes/contact.php:83
+#: includes/events.php:474
+#: includes/fields.php:64
+#: includes/reservations.php:209
+#: includes/rooms.php:577
+#: includes/rooms.php:757
+#: includes/setup.php:766
+#: src/AI/AdminWorkflows.php:974
+msgid "Phone"
+msgstr ""
+
+#: includes/ai.php:506
+#: includes/contact.php:82
+#: includes/events.php:473
+#: includes/events.php:546
+#: includes/fields.php:68
+#: includes/inquiry.php:87
+#: includes/newsletter.php:426
+#: includes/reservations.php:210
+#: includes/rooms.php:577
+#: includes/rooms.php:756
+#: includes/social.php:23
+#: includes/status.php:148
+#: src/AI/AdminWorkflows.php:974
+msgid "Email"
+msgstr ""
+
+#: includes/ai.php:509
+msgid "Hours"
+msgstr ""
+
+#: includes/ai.php:512
+msgid "Holiday and special hours (these override the weekly hours)"
+msgstr ""
+
+#: includes/ai.php:518
+#: includes/ai.php:520
+#: includes/ai.php:522
+#: assets/blocks-editor.js:96
+#: assets/blocks-editor.js:120
+msgid "Reserve a table"
+msgstr ""
+
+#: includes/ai.php:520
+msgid "request form on the location page"
+msgstr ""
+
+#: includes/ai.php:522
+msgid "by phone only"
+msgstr ""
+
+#: includes/ai.php:528
+#: includes/fields.php:177
+msgid "Payments accepted"
+msgstr ""
+
+#. translators: %d: number of dishes
+#: includes/ai.php:556
+#, php-format
+msgid "%d dish"
+msgid_plural "%d dishes"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: comma-separated allergens
+#: includes/ai.php:578
+#, php-format
+msgid "contains %s"
+msgstr ""
+
+#: includes/ai.php:581
+msgid "allergens not recorded"
+msgstr ""
+
+#. translators: %s: comma-separated place names
+#: includes/ai.php:586
+#, php-format
+msgid "only at %s"
+msgstr ""
+
+#: includes/ai.php:589
+msgid "sold out today"
+msgstr ""
+
+#: includes/ai.php:610
+#: includes/ai.php:748
+#: includes/rooms.php:53
+#: includes/setup-pages.php:296
+#: includes/setup-pages.php:307
+msgid "Rooms"
+msgstr ""
+
+#: includes/ai.php:612
+msgid "Stays are requested on each room page and confirmed by the venue. Which nights are free is not listed here."
+msgstr ""
+
+#. translators: %d: number of guests
+#: includes/ai.php:618
+#, php-format
+msgid "sleeps %d"
+msgid_plural "sleeps %d"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: price per night
+#: includes/ai.php:621
+#, php-format
+msgid "from %s a night"
+msgstr ""
+
+#. translators: %s: price per night
+#: includes/ai.php:625
+#, php-format
+msgid "%s on Friday and Saturday nights"
+msgstr ""
+
+#. translators: %d: minimum number of nights
+#: includes/ai.php:628
+#, php-format
+msgid "minimum %d night"
+msgid_plural "minimum %d nights"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: time
+#: includes/ai.php:632
+#, php-format
+msgid "check-in %s"
+msgstr ""
+
+#. translators: %s: time
+#: includes/ai.php:636
+#, php-format
+msgid "check-out %s"
+msgstr ""
+
+#: includes/ai.php:664
+msgid "Upcoming events"
+msgstr ""
+
+#: includes/ai.php:666
+msgid "postponed"
+msgstr ""
+
+#: includes/ai.php:691
+#: includes/seed.php:523
+msgid "Journal"
+msgstr ""
+
+#: includes/ai.php:708
+msgid "Data for apps and assistants"
+msgstr ""
+
+#: includes/ai.php:711
+msgid "The menu on its own, every dish"
+msgstr ""
+
+#: includes/ai.php:712
+msgid "Rooms on their own, in full"
+msgstr ""
+
+#: includes/ai.php:713
+msgid "Upcoming events on their own, in full"
+msgstr ""
+
+#: includes/ai.php:715
+msgid "The same, with every dish, room and event in full"
+msgstr ""
+
+#: includes/ai.php:720
+msgid "Menus as JSON (prices, diet tags, allergens, sold out today)"
+msgstr ""
+
+#: includes/ai.php:722
+msgid "Room availability as JSON (full nights and prices; add ?from=YYYY-MM-DD&to=YYYY-MM-DD)"
+msgstr ""
+
+#: includes/ai.php:725
+msgid "Assistants connected through the WordPress MCP Adapter can send table and room requests with the tools cobble-candle/request-table and cobble-candle/request-room. The venue confirms each request."
+msgstr ""
+
+#: includes/ai.php:745
+#: includes/menu-import.php:218
+#: includes/menu-import.php:723
+#: includes/post-types.php:108
+#: includes/setup-pages.php:296
+#: includes/setup-pages.php:305
+#: includes/setup.php:219
+msgid "Menu"
+msgstr ""
+
+#: includes/ai.php:751
+#: includes/block-picker.php:54
+#: includes/journal.php:30
+#: includes/post-types.php:83
+#: includes/setup-pages.php:296
+#: includes/setup-pages.php:308
+#: includes/setup.php:817
+msgid "Events"
+msgstr ""
+
+#: includes/ai.php:933
+msgid "Get venue information"
+msgstr ""
+
+#: includes/ai.php:934
+msgid "Returns each location’s address, phone, email, weekly opening hours, upcoming holiday hours, whether it is open right now, how to reserve a table, ordering links and accepted payments. Use it to answer “where are you”, “are you open” and “how do I book”."
+msgstr ""
+
+#: includes/ai.php:956
+msgid "Get the menu"
+msgstr ""
+
+#: includes/ai.php:957
+msgid "Returns the menus with sections, dishes, prices, sizes, diet tags, allergens, calories and whether a dish is sold out today. Can be narrowed to one location, one diet tag (for example vegan), a menu, or dishes without an allergen."
+msgstr ""
+
+#: includes/ai.php:992
+msgid "Get upcoming events"
+msgstr ""
+
+#: includes/ai.php:993
+msgid "Returns upcoming events with date, place, price, availability and the page or ticket link."
+msgstr ""
+
+#: includes/ai.php:1018
+msgid "Get rooms to stay"
+msgstr ""
+
+#: includes/ai.php:1019
+msgid "Returns the rooms with nightly and weekend prices, minimum stay, how many guests they sleep, beds, amenities, check-in and check-out times and the cancellation policy. Use the room id with check-room-availability."
+msgstr ""
+
+#: includes/ai.php:1035
+msgid "Check a room is free"
+msgstr ""
+
+#: includes/ai.php:1036
+msgid "Checks whether a room is free for a stay and returns the nights, the total price and, if it is not bookable, why. This does not book anything: a guest sends a booking request on the room page and the owner confirms it."
+msgstr ""
+
+#: includes/ai.php:1153
+#: includes/rooms.php:426
+msgid "Room not found."
+msgstr ""
+
+#: includes/ai.php:1159
+msgid "Use YYYY-MM-DD dates, with the departure after the arrival."
+msgstr ""
+
+#. translators: 1: minimum nights, 2: maximum guests
+#: includes/ai.php:1165
+#, php-format
+msgid "Not bookable as asked: stays start today or later, last at least %1$d night(s) and at most 30, and the room sleeps up to %2$d."
+msgstr ""
+
+#: includes/ai.php:1169
+msgid "The room is full on at least one of those nights."
+msgstr ""
+
+#: includes/ai.php:1178
+msgid "Send a booking request on the room page; the owner confirms it."
+msgstr ""
+
+#: includes/ai.php:1192
+msgid "Restaurant, menu and stays"
+msgstr ""
+
+#: includes/ai.php:1193
+msgid "This venue: opening hours, menus, events and rooms, and requests the owner confirms."
+msgstr ""
+
+#: includes/ai.php:1221
+#: includes/ai.php:1223
+#: includes/ai.php:1225
+#: includes/ai.php:1227
+msgid "llms.txt"
+msgstr ""
+
+#: includes/ai.php:1221
+#: includes/ai.php:1246
+msgid "Turned off under Theme Settings → Brand → AI search & assistants."
+msgstr ""
+
+#: includes/ai.php:1223
+msgid "Not served: Settings → Reading asks search engines not to index this site."
+msgstr ""
+
+#: includes/ai.php:1225
+msgid "A llms.txt file on the server is being served instead of the generated one."
+msgstr ""
+
+#: includes/ai.php:1232
+#: includes/ai.php:1234
+#: includes/ai.php:1237
+msgid "AI crawlers"
+msgstr ""
+
+#: includes/ai.php:1232
+msgid "robots.txt is left alone."
+msgstr ""
+
+#: includes/ai.php:1234
+msgid "A real robots.txt file on the server overrides WordPress’s, so the AI crawler rules are not added. Delete the file, or add the rules to it by hand."
+msgstr ""
+
+#: includes/ai.php:1240
+msgid "robots.txt welcomes AI search and assistant crawlers and AI training crawlers."
+msgstr ""
+
+#: includes/ai.php:1241
+msgid "robots.txt welcomes AI search and assistant crawlers and turns AI training crawlers away."
+msgstr ""
+
+#. translators: %d: number of tools
+#: includes/ai.php:1246
+#: includes/ai.php:1248
+#: includes/ai.php:1255
+#: includes/settings.php:51
+msgid "Assistant tools"
+msgstr ""
+
+#: includes/ai.php:1248
+msgid "They need WordPress 6.9 or newer. Everything else on this list works without them."
+msgstr ""
+
+#. translators: %d: number of tools
+#: includes/ai.php:1255
+#, php-format
+msgid "%d tool is available to AI assistants."
+msgid_plural "%d tools are available to AI assistants."
+msgstr[0] ""
+msgstr[1] ""
 
 #: includes/announcement.php:109
 msgid "The announcement link was not saved: use a web address (https://…), a page on this site (/menu/), a phone number (tel:…) or an email link (mailto:…)."
@@ -199,59 +585,59 @@ msgstr ""
 msgid "brand fields (the logo is not in the file: pick it again)"
 msgstr ""
 
-#: includes/backup.php:175
+#: includes/backup.php:176
 msgid "brand fields and logo (the webhook, message retention and uninstall settings were kept)"
 msgstr ""
 
-#: includes/backup.php:202
-#: includes/backup.php:236
+#: includes/backup.php:203
+#: includes/backup.php:237
 msgid "style (colour and font changes made in the Site Editor were replaced)"
 msgstr ""
 
-#: includes/backup.php:208
+#: includes/backup.php:209
 msgid "colours"
 msgstr ""
 
-#: includes/backup.php:209
+#: includes/backup.php:210
 msgid "no colours (some would be too faint to read, so none were applied)"
 msgstr ""
 
-#: includes/backup.php:215
-#: includes/backup.php:218
+#: includes/backup.php:216
+#: includes/backup.php:219
 msgid "clock"
 msgstr ""
 
-#: includes/backup.php:232
+#: includes/backup.php:233
 msgid "colours (every style is back to its own)"
 msgstr ""
 
-#: includes/backup.php:266
+#: includes/backup.php:267
 msgid "blocks"
 msgstr ""
 
-#: includes/backup.php:276
+#: includes/backup.php:277
 msgid "blocks (all shown again)"
 msgstr ""
 
-#: includes/backup.php:308
+#: includes/backup.php:309
 msgid "That does not look like a settings file from this theme. Nothing was changed."
 msgstr ""
 
-#: includes/backup.php:312
+#: includes/backup.php:313
 msgid "That file was made by a different version of the theme and can’t be read. Nothing was changed."
 msgstr ""
 
 #. translators: 1: part name, 2: what was updated.
-#: includes/backup.php:333
+#: includes/backup.php:334
 #, php-format
 msgid "%1$s: updated %2$s."
 msgstr ""
 
-#: includes/backup.php:356
-#: includes/backup.php:374
-#: includes/backup.php:409
+#: includes/backup.php:357
+#: includes/backup.php:375
+#: includes/backup.php:410
 #: includes/setup.php:130
-#: includes/status.php:220
+#: includes/status.php:221
 #: includes/support.php:276
 #: includes/support.php:297
 #: includes/tickets.php:361
@@ -260,84 +646,84 @@ msgstr ""
 msgid "You are not allowed to do that."
 msgstr ""
 
-#: includes/backup.php:381
+#: includes/backup.php:382
 msgid "No file was uploaded. Choose the .json file you downloaded and try again. Nothing was changed."
 msgstr ""
 
-#: includes/backup.php:384
+#: includes/backup.php:385
 msgid "That file is too big to be a settings file. Nothing was changed."
 msgstr ""
 
-#: includes/backup.php:397
+#: includes/backup.php:398
 msgid "Tick at least one part to import. Nothing was changed."
 msgstr ""
 
-#: includes/backup.php:400
+#: includes/backup.php:401
 msgid "The file had nothing new for the parts you ticked."
 msgstr ""
 
-#: includes/backup.php:413
+#: includes/backup.php:414
 msgid "Tick the box to confirm the reset. Nothing was changed."
 msgstr ""
 
 #. translators: %s: what was reset.
-#: includes/backup.php:418
+#: includes/backup.php:419
 #, php-format
 msgid "Reset: %s."
 msgstr ""
 
-#: includes/backup.php:421
+#: includes/backup.php:422
 msgid "Everything was already at its defaults."
 msgstr ""
 
-#: includes/backup.php:436
+#: includes/backup.php:437
 msgid "Back up, move or reset"
 msgstr ""
 
-#: includes/backup.php:437
+#: includes/backup.php:438
 msgid "Download these settings, load them on another copy of the site, or put the theme’s own settings back to their defaults. Content (locations, menus, events, rooms, bookings, messages) and images are never included, and neither are the webhook, service connections or the uninstall switch."
 msgstr ""
 
-#: includes/backup.php:448
+#: includes/backup.php:449
 msgid "Download"
 msgstr ""
 
-#: includes/backup.php:452
+#: includes/backup.php:453
 msgid "Download settings (.json)"
 msgstr ""
 
-#: includes/backup.php:455
+#: includes/backup.php:456
 #: includes/menu-import.php:771
 msgid "Import"
 msgstr ""
 
-#: includes/backup.php:459
+#: includes/backup.php:460
 msgid "Settings file"
 msgstr ""
 
-#: includes/backup.php:462
+#: includes/backup.php:463
 msgid "What to load (this replaces the current values for each part you tick)"
 msgstr ""
 
-#: includes/backup.php:467
+#: includes/backup.php:468
 msgid "Import settings"
 msgstr ""
 
 #. translators: 1: kind of colour, 2: style name.
-#: includes/backup.php:470
+#: includes/backup.php:471
 #: includes/colors.php:535
 msgid "Reset"
 msgstr ""
 
-#: includes/backup.php:474
+#: includes/backup.php:475
 msgid "Clears the brand fields and logo, goes back to the default style, and shows every block again. Your name, description, timezone, content, connections and the webhook are kept. Download a copy first if you may want these back."
 msgstr ""
 
-#: includes/backup.php:475
+#: includes/backup.php:476
 msgid "Yes, reset the theme settings"
 msgstr ""
 
-#: includes/backup.php:476
+#: includes/backup.php:477
 msgid "Reset to defaults"
 msgstr ""
 
@@ -351,15 +737,6 @@ msgstr ""
 
 #: includes/block-picker.php:53
 msgid "Locations and hours"
-msgstr ""
-
-#: includes/block-picker.php:54
-#: includes/journal.php:30
-#: includes/post-types.php:83
-#: includes/setup-pages.php:296
-#: includes/setup-pages.php:308
-#: includes/setup.php:817
-msgid "Events"
 msgstr ""
 
 #: includes/block-picker.php:55
@@ -797,23 +1174,23 @@ msgid "Remove photo"
 msgstr ""
 
 #: includes/classic-form.php:256
-#: assets/editor-fields.js:157
+#: assets/editor-fields.js:160
 msgid "— Choose —"
 msgstr ""
 
 #: includes/classic-form.php:307
 #: includes/fonts.php:853
 #: includes/fonts.php:881
-#: includes/settings.php:346
+#: includes/settings.php:358
 #: includes/tickets.php:736
 #: assets/blocks-editor.js:139
-#: assets/editor-fields.js:143
+#: assets/editor-fields.js:146
 msgid "Remove"
 msgstr ""
 
 #: includes/classic-form.php:322
 #: includes/menu-import.php:741
-#: assets/editor-fields.js:146
+#: assets/editor-fields.js:149
 msgid "Add"
 msgstr ""
 
@@ -1093,13 +1470,13 @@ msgstr ""
 
 #: includes/connections.php:432
 #: includes/reservations.php:211
-#: includes/settings.php:277
+#: includes/settings.php:285
 #: includes/setup.php:38
 msgid "Newsletter"
 msgstr ""
 
 #: includes/connections.php:433
-#: includes/settings.php:264
+#: includes/settings.php:271
 #: includes/setup.php:30
 #: includes/setup.php:747
 msgid "Brand"
@@ -1237,32 +1614,6 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
-#: includes/contact.php:82
-#: includes/events.php:473
-#: includes/events.php:546
-#: includes/fields.php:68
-#: includes/inquiry.php:87
-#: includes/newsletter.php:426
-#: includes/reservations.php:210
-#: includes/rooms.php:577
-#: includes/rooms.php:756
-#: includes/social.php:23
-#: includes/status.php:148
-#: src/AI/AdminWorkflows.php:967
-msgid "Email"
-msgstr ""
-
-#: includes/contact.php:83
-#: includes/events.php:474
-#: includes/fields.php:64
-#: includes/reservations.php:209
-#: includes/rooms.php:577
-#: includes/rooms.php:757
-#: includes/setup.php:766
-#: src/AI/AdminWorkflows.php:967
-msgid "Phone"
-msgstr ""
-
 #: includes/contact.php:84
 #: includes/fields.php:270
 #: includes/inquiry.php:91
@@ -1284,7 +1635,7 @@ msgid "Event"
 msgstr ""
 
 #: includes/events.php:470
-#: includes/status.php:321
+#: includes/status.php:322
 msgid "When"
 msgstr ""
 
@@ -1460,10 +1811,6 @@ msgstr ""
 msgid "Accessibility"
 msgstr ""
 
-#: includes/fields.php:177
-msgid "Payments accepted"
-msgstr ""
-
 #: includes/fields.php:181
 msgid "Taken at this location (leave all empty to use the list in Theme Settings → Brand)"
 msgstr ""
@@ -1494,26 +1841,6 @@ msgstr ""
 
 #: includes/fields.php:216
 msgid "Dietary"
-msgstr ""
-
-#: includes/fields.php:218
-#: src/Data/Offerings.php:41
-msgid "Vegetarian"
-msgstr ""
-
-#: includes/fields.php:219
-#: src/Data/Offerings.php:42
-msgid "Vegan"
-msgstr ""
-
-#: includes/fields.php:220
-#: src/Data/Offerings.php:43
-msgid "Gluten-free"
-msgstr ""
-
-#: includes/fields.php:221
-#: src/Data/Offerings.php:44
-msgid "Spicy"
 msgstr ""
 
 #: includes/fields.php:226
@@ -2404,15 +2731,6 @@ msgstr ""
 msgid "Only the first 2,000 rows are imported. Split larger files."
 msgstr ""
 
-#: includes/menu-import.php:218
-#: includes/menu-import.php:723
-#: includes/post-types.php:108
-#: includes/setup-pages.php:296
-#: includes/setup-pages.php:305
-#: includes/setup.php:219
-msgid "Menu"
-msgstr ""
-
 #. translators: %d: line number
 #: includes/menu-import.php:236
 #, php-format
@@ -2433,7 +2751,7 @@ msgstr ""
 
 #: includes/menu-import.php:391
 #: includes/menu-import.php:421
-#: src/AI/AdminWorkflows.php:331
+#: src/AI/AdminWorkflows.php:332
 msgid "You are not allowed to import menus."
 msgstr ""
 
@@ -2735,6 +3053,7 @@ msgid "The Support tab shows guides from a public documentation site. When an ad
 msgstr ""
 
 #: includes/newsletter.php:20
+#: includes/settings.php:365
 msgid "Off"
 msgstr ""
 
@@ -3376,12 +3695,6 @@ msgstr ""
 msgid "Step-free access"
 msgstr ""
 
-#: includes/rooms.php:53
-#: includes/setup-pages.php:296
-#: includes/setup-pages.php:307
-msgid "Rooms"
-msgstr ""
-
 #: includes/rooms.php:54
 #: includes/rooms.php:566
 #: includes/rooms.php:751
@@ -3422,10 +3735,6 @@ msgstr ""
 
 #: includes/rooms.php:118
 msgid "Confirmed"
-msgstr ""
-
-#: includes/rooms.php:426
-msgid "Room not found."
 msgstr ""
 
 #: includes/rooms.php:431
@@ -3619,10 +3928,6 @@ msgstr ""
 msgid "Sleep above the supper room, wake to the harbour."
 msgstr ""
 
-#: includes/seed.php:523
-msgid "Journal"
-msgstr ""
-
 #. translators: %s: site name
 #: includes/seo.php:471
 #, php-format
@@ -3720,97 +4025,141 @@ msgid "Used to sign each message so the receiver can check it came from this sit
 msgstr ""
 
 #: includes/settings.php:49
-msgid "Keep guest messages and support tickets for (months)"
+msgid "llms.txt for AI search"
 msgstr ""
 
 #: includes/settings.php:49
+msgid "Publishes /llms.txt, /llms-full.txt and one file each for menus, rooms and events: plain-text summaries of your places, hours, menus, rooms and events that AI search and assistants can read. Rebuilt whenever you edit content. A real llms.txt file on your server wins."
+msgstr ""
+
+#: includes/settings.php:50
+msgid "AI crawlers in robots.txt"
+msgstr ""
+
+#: includes/settings.php:50
+msgid "Says which AI crawlers are welcome. “Search and assistants” are the ones that fetch a page when someone asks a question; “training” ones collect pages in bulk. Leave robots.txt alone if you manage it yourself. A real robots.txt file on your server overrides this."
+msgstr ""
+
+#: includes/settings.php:51
+msgid "Lets AI assistants ask your site for opening hours, the menu, events, rooms and whether a room is free, and search across them, through the WordPress Abilities API (WordPress 6.9 or newer; reachable by assistants through the MCP Adapter plugin). Nothing can be booked or changed unless you also allow requests below."
+msgstr ""
+
+#: includes/settings.php:52
+msgid "Keep guest messages and support tickets for (months)"
+msgstr ""
+
+#: includes/settings.php:52
 msgid "Messages and tickets older than this are deleted automatically, once a day. 0 keeps them forever. Bookings are never deleted."
 msgstr ""
 
-#: includes/settings.php:50
+#: includes/settings.php:53
 msgid "Remove data on uninstall"
 msgstr ""
 
-#: includes/settings.php:50
+#: includes/settings.php:53
 msgid "Delete all locations, menus, menu items, events, rooms, bookings, messages and gallery categories when this plugin is deleted. Leave unticked to keep your content."
 msgstr ""
 
-#: includes/settings.php:64
+#: includes/settings.php:67
 msgid "Cash"
 msgstr ""
 
-#: includes/settings.php:65
+#: includes/settings.php:68
 msgid "Debit cards"
 msgstr ""
 
-#: includes/settings.php:75
+#: includes/settings.php:78
 msgid "Contactless"
 msgstr ""
 
-#: includes/settings.php:78
+#: includes/settings.php:81
 msgid "Gift cards"
 msgstr ""
 
-#: includes/settings.php:79
+#: includes/settings.php:82
 msgid "Checks"
 msgstr ""
 
-#: includes/settings.php:264
+#: includes/settings.php:271
 msgid "How your name and mark appear across the site."
 msgstr ""
 
-#: includes/settings.php:265
+#: includes/settings.php:272
 msgid "Search & currency"
 msgstr ""
 
-#: includes/settings.php:265
+#: includes/settings.php:272
 msgid "Shown to Google and other search engines."
 msgstr ""
 
-#: includes/settings.php:266
+#: includes/settings.php:273
 msgid "Payments"
 msgstr ""
 
-#: includes/settings.php:266
+#: includes/settings.php:273
 msgid "Shown in the footer’s bottom bar, and on each location page that has no list of its own."
 msgstr ""
 
-#: includes/settings.php:267
+#: includes/settings.php:274
 msgid "Connections"
 msgstr ""
 
-#: includes/settings.php:267
+#: includes/settings.php:274
 msgid "Send new requests to another system. Booking and ordering links are set on each location."
 msgstr ""
 
-#: includes/settings.php:268
+#: includes/settings.php:275
+msgid "AI search & assistants"
+msgstr ""
+
+#: includes/settings.php:275
+msgid "Make your hours, menu and rooms easy for AI search and assistants to find and quote correctly. The first three are on by default, only answer requests and send nothing anywhere."
+msgstr ""
+
+#: includes/settings.php:276
 msgid "Data & privacy"
 msgstr ""
 
 #. translators: 1: link to the Social & sharing tab, 2: link to the Newsletter tab.
-#: includes/settings.php:275
+#: includes/settings.php:283
 #, php-format
 msgid "Looking for your social profile links or the newsletter? They have their own tabs: %1$s and %2$s."
 msgstr ""
 
-#: includes/settings.php:276
+#: includes/settings.php:284
 #: includes/setup.php:39
 msgid "Social & sharing"
 msgstr ""
 
-#: includes/settings.php:345
+#: includes/settings.php:357
 msgid "Choose logo"
 msgstr ""
 
-#: includes/settings.php:356
+#: includes/settings.php:364
+msgid "On"
+msgstr ""
+
+#: includes/settings.php:369
+msgid "Welcome search and assistants, and training"
+msgstr ""
+
+#: includes/settings.php:370
+msgid "Welcome search and assistants, not training"
+msgstr ""
+
+#: includes/settings.php:371
+msgid "Leave robots.txt alone"
+msgstr ""
+
+#: includes/settings.php:379
 msgid "Show"
 msgstr ""
 
-#: includes/settings.php:356
+#: includes/settings.php:379
 msgid "Hide"
 msgstr ""
 
-#: includes/settings.php:356
+#: includes/settings.php:379
 msgid "secret"
 msgstr ""
 
@@ -4623,121 +4972,121 @@ msgstr ""
 msgid "SEO"
 msgstr ""
 
-#: includes/status.php:169
+#: includes/status.php:170
 msgid "Object cache"
 msgstr ""
 
-#: includes/status.php:169
+#: includes/status.php:170
 msgid "Persistent object cache in use."
 msgstr ""
 
-#: includes/status.php:169
+#: includes/status.php:170
 msgid "None (fine for most sites)."
 msgstr ""
 
 #. translators: %s: site name
-#: includes/status.php:230
+#: includes/status.php:231
 #, php-format
 msgid "Test email from %s"
 msgstr ""
 
-#: includes/status.php:231
+#: includes/status.php:232
 msgid "This is a test from Tools → Cobble & Candle status. If you can read it, booking and contact requests will reach you too."
 msgstr ""
 
-#: includes/status.php:277
+#: includes/status.php:278
 msgid "OK"
 msgstr ""
 
-#: includes/status.php:278
+#: includes/status.php:279
 msgid "Check"
 msgstr ""
 
-#: includes/status.php:279
+#: includes/status.php:280
 msgid "Problem"
 msgstr ""
 
-#: includes/status.php:280
+#: includes/status.php:281
 msgid "Info"
 msgstr ""
 
-#: includes/status.php:285
+#: includes/status.php:286
 msgid "Status & logs"
 msgstr ""
 
-#: includes/status.php:285
+#: includes/status.php:286
 msgid "Health checks, recent problems and a system report to send with support requests."
 msgstr ""
 
-#: includes/status.php:288
+#: includes/status.php:289
 msgid "Test email sent. Check your inbox (and spam folder)."
 msgstr ""
 
-#: includes/status.php:290
+#: includes/status.php:291
 msgid "The test email could not be sent. Install an SMTP plugin (e.g. WP Mail SMTP) or ask your host to enable email."
 msgstr ""
 
-#: includes/status.php:292
+#: includes/status.php:293
 msgid "Log cleared."
 msgstr ""
 
-#: includes/status.php:294
+#: includes/status.php:295
 msgid "The llms.txt files were rebuilt and tested again."
 msgstr ""
 
-#: includes/status.php:298
+#: includes/status.php:299
 msgid "Health checks"
 msgstr ""
 
-#: includes/status.php:311
+#: includes/status.php:312
 msgid "Send a test email to me"
 msgstr ""
 
-#: includes/status.php:312
+#: includes/status.php:313
 msgid "Rebuild and re-test llms.txt"
 msgstr ""
 
-#: includes/status.php:317
+#: includes/status.php:318
 msgid "Recent problems"
 msgstr ""
 
-#: includes/status.php:322
+#: includes/status.php:323
 msgid "Level"
 msgstr ""
 
-#: includes/status.php:323
+#: includes/status.php:324
 msgid "Area"
 msgstr ""
 
-#: includes/status.php:324
+#: includes/status.php:325
 msgid "What happened"
 msgstr ""
 
 #. translators: %d: how many times
-#: includes/status.php:335
+#: includes/status.php:336
 #, php-format
 msgid "(×%d)"
 msgstr ""
 
-#: includes/status.php:345
+#: includes/status.php:346
 msgid "Clear log"
 msgstr ""
 
-#: includes/status.php:347
+#: includes/status.php:348
 msgid "Nothing has gone wrong yet. Failed emails, unreadable calendar feeds and import problems will show here."
 msgstr ""
 
-#: includes/status.php:349
+#: includes/status.php:350
 msgid "Keeps the last 200 events. No guest names, emails or phone numbers are stored. Developers can send events to an error tracker with the cobble_log hook."
 msgstr ""
 
-#: includes/status.php:353
-#: includes/status.php:355
+#: includes/status.php:354
+#: includes/status.php:356
 #: includes/support.php:147
 msgid "System report"
 msgstr ""
 
-#: includes/status.php:354
+#: includes/status.php:355
 msgid "Copy this into a support request. It contains versions and settings, never passwords, emails or guest details."
 msgstr ""
 
@@ -5294,201 +5643,205 @@ msgstr ""
 msgid "Webhook failed twice and was dropped."
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:115
+#: src/AI/AdminWorkflows.php:116
 msgid "You are not allowed to edit this location."
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:129
+#: src/AI/AdminWorkflows.php:130
 msgid "You are not allowed to read this request."
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:140
+#: src/AI/AdminWorkflows.php:141
 #: src/AI/Prompt.php:52
 msgid "AI is not set up on this site."
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:158
+#: src/AI/AdminWorkflows.php:159
 msgid "That is a lot of AI requests in an hour. Try again later."
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:184
+#: src/AI/AdminWorkflows.php:185
 msgid "Enrich missing descriptions, diet tags & allergens with AI"
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:188
+#: src/AI/AdminWorkflows.php:189
 msgid "AI looks at the rows shown in the table below (up to 50 at a time) and its suggestions appear there for you to review. Nothing is saved until you press Import, and a suggestion never replaces something already in your file or on the dish. Dish names, sections and descriptions are sent to the AI provider you connected. Allergen suggestions are hints for a chef to check, not a safety record."
 msgstr ""
 
 #. translators: %d: number of dishes not yet checked
-#: src/AI/AdminWorkflows.php:201
+#: src/AI/AdminWorkflows.php:202
 #, php-format
 msgid "%d dish is still unchecked: run it again."
 msgid_plural "%d dishes are still unchecked: run it again."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/AI/AdminWorkflows.php:206
+#: src/AI/AdminWorkflows.php:207
 msgid "Get AI suggestions"
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:218
+#: src/AI/AdminWorkflows.php:219
 msgid "AI suggestions are in the table. Read them, untick any you do not want, then import."
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:219
+#: src/AI/AdminWorkflows.php:220
 msgid "Some suggestions are in the table, but AI stopped early. Read what is there, or run it again for the rest."
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:220
+#: src/AI/AdminWorkflows.php:221
 msgid "Nothing left to suggest for the rows AI looks at (the first 50 shown): each already has a description, diet tags and allergens, or has been checked."
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:221
+#: src/AI/AdminWorkflows.php:222
 msgid "The AI service did not give a usable answer, so nothing was suggested. Your import is untouched. Try again in a moment."
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:222
+#: src/AI/AdminWorkflows.php:223
 msgid "Tick “Enrich missing descriptions, diet tags & allergens with AI” first."
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:223
+#: src/AI/AdminWorkflows.php:224
 msgid "AI is not set up on this site. Add a connector under Settings → Connectors."
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:224
+#: src/AI/AdminWorkflows.php:225
 msgid "That is a lot of AI runs in an hour. Try again later."
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:238
+#: src/AI/AdminWorkflows.php:239
 msgid "AI suggestions (review)"
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:266
+#: src/AI/AdminWorkflows.php:267
 msgid "Use description"
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:272
+#: src/AI/AdminWorkflows.php:273
 msgid "Use diet tags (check them first)"
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:276
+#: src/AI/AdminWorkflows.php:277
 msgid "Use allergens (check them first)"
 msgstr ""
 
 #. translators: %s: low, medium or high
-#: src/AI/AdminWorkflows.php:281
+#: src/AI/AdminWorkflows.php:282
 #, php-format
 msgid "AI confidence: %s"
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:542
+#: src/AI/AdminWorkflows.php:543
 msgid "Describe your holiday hours"
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:543
+#: src/AI/AdminWorkflows.php:544
 msgid "For example: Closed Thanksgiving and Dec 25; open 4pm–11pm New Year’s Eve. The rows below are filled in for you to check. Nothing is saved until you press Update."
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:544
+#: src/AI/AdminWorkflows.php:545
 msgid "Fill in rows with AI"
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:545
+#: src/AI/AdminWorkflows.php:546
 msgid "Working…"
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:546
+#: src/AI/AdminWorkflows.php:547
 msgid "No dates were found in that text."
 msgstr ""
 
 #. translators: %d: number of rows
-#: src/AI/AdminWorkflows.php:548
+#: src/AI/AdminWorkflows.php:549
 #, php-format
 msgid "Rows added or changed: %d. Check them, then press Update."
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:549
+#: src/AI/AdminWorkflows.php:550
 msgid "AI could not read that. Nothing was changed."
 msgstr ""
 
 #. translators: %s: holiday name or date
-#: src/AI/AdminWorkflows.php:620
+#: src/AI/AdminWorkflows.php:621
 #, php-format
 msgid "“%s” was left out: its date is not a real date within the next 18 months."
 msgstr ""
 
 #. translators: %s: holiday name or date
-#: src/AI/AdminWorkflows.php:625
+#: src/AI/AdminWorkflows.php:626
 #, php-format
 msgid "“%s” was left out: its opening and closing times were unclear."
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:710
+#: src/AI/AdminWorkflows.php:711
 msgid "Drafting…"
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:711
+#: src/AI/AdminWorkflows.php:712
 msgid "Draft ready. Read and edit it before you send."
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:712
+#: src/AI/AdminWorkflows.php:713
 msgid "AI could not write a draft. Nothing was changed."
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:713
+#: src/AI/AdminWorkflows.php:714
 msgid "Check before sending:"
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:741
+#: src/AI/AdminWorkflows.php:742
 msgid "Reply to the guest"
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:744
+#: src/AI/AdminWorkflows.php:745
 msgid "Save the booking first, then a reply can be drafted."
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:767
+#: src/AI/AdminWorkflows.php:768
 msgid "What should the reply do?"
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:769
+#: src/AI/AdminWorkflows.php:770
 msgid "Let AI decide from the facts"
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:770
+#: src/AI/AdminWorkflows.php:771
 msgid "Confirm the request"
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:771
+#: src/AI/AdminWorkflows.php:772
 msgid "Suggest another time or dates"
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:772
+#: src/AI/AdminWorkflows.php:773
 msgid "Decline politely"
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:774
+#: src/AI/AdminWorkflows.php:775
 msgid "Draft Reply with AI"
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:778
+#: src/AI/AdminWorkflows.php:779
 msgid "Reply"
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:782
+#: src/AI/AdminWorkflows.php:783
 msgid "Open in your email app"
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:783
+#: src/AI/AdminWorkflows.php:784
 msgid "The draft is never sent for you. AI can be wrong about times and prices: read it first."
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:802
+#: src/AI/AdminWorkflows.php:803
 msgid "Not found."
 msgstr ""
 
-#: src/AI/AdminWorkflows.php:841
+#: src/AI/AdminWorkflows.php:843
 msgid "The draft contains a link that is not from your website. Check it."
+msgstr ""
+
+#: src/AI/AdminWorkflows.php:851
+msgid "The draft mentions a web or email address. Check it is yours."
 msgstr ""
 
 #. translators: %s: WordPress version
@@ -5534,62 +5887,57 @@ msgstr ""
 msgid "No provider is connected. Add one under Settings → Connectors to turn on the AI helpers. Optional."
 msgstr ""
 
-#: src/AI/Health.php:76
-#: src/AI/Health.php:81
-msgid "MCP abilities"
-msgstr ""
-
-#: src/AI/Health.php:76
-msgid "Not available: the Abilities API arrived in WordPress 6.9."
-msgstr ""
-
-#: src/AI/Health.php:79
+#: src/AI/Health.php:77
 msgid "Requests from AI assistants are ON."
 msgstr ""
 
-#: src/AI/Health.php:79
+#: src/AI/Health.php:77
 msgid "Requests from AI assistants are off (reading is allowed)."
 msgstr ""
 
-#. translators: 1: abilities registered, 2: abilities expected, 3: whether writes are on
-#: src/AI/Health.php:84
-#, php-format
-msgid "%1$d of %2$d registered, all marked public for the MCP Adapter. %3$s Assistants also need the MCP Adapter plugin."
+#: src/AI/Health.php:79
+msgid "Search and request tools"
 msgstr ""
 
-#: src/AI/Health.php:94
-#: src/AI/Settings.php:90
+#. translators: 1: abilities registered, 2: abilities expected, 3: whether writes are on
+#: src/AI/Health.php:82
+#, php-format
+msgid "%1$d of %2$d registered. %3$s Assistants also need the MCP Adapter plugin."
+msgstr ""
+
+#: src/AI/Health.php:92
+#: src/AI/Settings.php:103
 msgid "AI House Concierge"
 msgstr ""
 
-#: src/AI/Health.php:96
+#: src/AI/Health.php:94
 msgid "On: guests see an “Ask the house” button."
 msgstr ""
 
-#: src/AI/Health.php:96
+#: src/AI/Health.php:94
 msgid "Off. Turn it on under Settings → Theme Settings → Brand → AI."
 msgstr ""
 
-#: src/AI/Health.php:113
+#: src/AI/Health.php:128
 msgid "Not published: there is nothing to list yet."
 msgstr ""
 
-#. translators: 1: size in KB, 2: how long ago it was built
-#: src/AI/Health.php:118
+#. translators: %s: size in KB
+#: src/AI/Health.php:132
 #, php-format
-msgid "%1$s KB, built %2$s ago."
+msgid "%s KB."
 msgstr ""
 
-#: src/AI/Health.php:157
+#: src/AI/Health.php:171
 msgid "Could not test from this server (a loopback request failed). Open it in a browser to check."
 msgstr ""
 
-#: src/AI/Health.php:166
+#: src/AI/Health.php:180
 msgid "Answers as plain text."
 msgstr ""
 
 #. translators: 1: HTTP status, 2: content type
-#: src/AI/Health.php:172
+#: src/AI/Health.php:186
 #, php-format
 msgid "Answered HTTP %1$d (%2$s) instead of plain text. A cache, security plugin or server rule may be in the way, or the site is hidden from search engines."
 msgstr ""
@@ -5598,40 +5946,32 @@ msgstr ""
 msgid "The AI service did not give a usable answer. Nothing was changed. Try again in a moment."
 msgstr ""
 
-#: src/AI/Settings.php:85
-msgid "AI"
-msgstr ""
-
-#: src/AI/Settings.php:86
-msgid "Optional. Everything here is off until you turn it on, and the site works the same without it."
-msgstr ""
-
-#: src/AI/Settings.php:95
-msgid "Enable AI House Concierge"
-msgstr ""
-
-#: src/AI/Settings.php:97
-msgid "Adds an “Ask the house” button that opens a chat drawer. It answers only from your locations, hours, menus, rooms and events, and sends guests to the booking and menu pages. Guests’ questions go to the AI provider you connected under Settings → Connectors. Answers can still be wrong: it tells guests to check allergens with staff."
-msgstr ""
-
-#: src/AI/Settings.php:99
-msgid "Most questions answered per day, whole site"
-msgstr ""
-
-#: src/AI/Settings.php:102
-msgid "Each question is a paid request to your AI provider, so this is your ceiling. One visitor can ask 8 questions per 10 minutes and 30 a day."
-msgstr ""
-
-#: src/AI/Settings.php:108
+#: src/AI/Settings.php:88
 msgid "AI assistants can send requests"
 msgstr ""
 
-#: src/AI/Settings.php:113
+#: src/AI/Settings.php:93
 msgid "Let connected AI assistants send table and room requests"
 msgstr ""
 
+#: src/AI/Settings.php:95
+msgid "Off until you tick it, and needs “Assistant tools” above to be on. For assistants connected through the WordPress MCP Adapter. A request is checked against your hours, minimum stays and calendar, then arrives as a pending request you confirm, like a form request. Rate-limited."
+msgstr ""
+
+#: src/AI/Settings.php:108
+msgid "Enable AI House Concierge"
+msgstr ""
+
+#: src/AI/Settings.php:110
+msgid "Off until you tick it. Adds an “Ask the house” button that opens a chat drawer. It answers from your locations, hours, menus, rooms and events, and sends guests to the booking and menu pages. Guests’ questions go to the AI provider you connected under Settings → Connectors. Answers can still be wrong: it tells guests to check allergens with staff."
+msgstr ""
+
+#: src/AI/Settings.php:112
+msgid "Most questions answered per day, whole site"
+msgstr ""
+
 #: src/AI/Settings.php:115
-msgid "For assistants connected through the WordPress MCP Adapter. A request is checked against your hours, minimum stays and calendar, then arrives as a pending request you confirm, exactly like a form request. Rate-limited. Reading your hours, menus, rooms and events is always allowed."
+msgid "Each question is a paid request to your AI provider, so this is your ceiling. One visitor can ask 8 questions per 10 minutes and 30 a day."
 msgstr ""
 
 #: src/Blocks/Concierge/Concierge.php:100
@@ -5691,106 +6031,61 @@ msgstr ""
 msgid "Send"
 msgstr ""
 
-#: src/MCP/Abilities.php:59
-msgid "Restaurant and rooms"
+#: src/Data/Offerings.php:104
+msgid "closed"
 msgstr ""
 
-#: src/MCP/Abilities.php:60
-msgid "Locations, opening hours, menus, rooms and events, and table and room requests."
+#: src/Data/Offerings.php:106
+msgid "(next day)"
 msgstr ""
 
-#: src/MCP/Abilities.php:257
+#: src/MCP/Abilities.php:97
 msgid "This is a request, not a confirmed booking: the house confirms it by email or phone. Never tell the guest it is confirmed."
 msgstr ""
 
-#: src/MCP/Abilities.php:261
-msgid "Get locations"
-msgstr ""
-
-#: src/MCP/Abilities.php:262
-msgid "Lists the restaurant’s locations with address, phone, whether it is open now, weekly opening hours, upcoming holiday hours, and how guests book a table (this site’s form, or another booking service)."
-msgstr ""
-
-#: src/MCP/Abilities.php:286
-msgid "Get opening hours"
-msgstr ""
-
-#: src/MCP/Abilities.php:287
-msgid "Opening hours for one location over 1 to 14 days from a date (default today), with holiday overrides and, for each day, the times a table can be requested. Times are 24-hour in the location’s timezone."
-msgstr ""
-
-#: src/MCP/Abilities.php:338
-msgid "Get menu"
-msgstr ""
-
-#: src/MCP/Abilities.php:339
-msgid "The menus with sections and dishes: description, price and sizes, diet tags (v vegetarian, vg vegan, gf gluten-free), allergens the house has recorded, calories and whether a dish is sold out today. A dish with no allergen information is NOT allergen-free."
-msgstr ""
-
-#: src/MCP/Abilities.php:395
-msgid "Get rooms"
-msgstr ""
-
-#: src/MCP/Abilities.php:396
-msgid "The rooms for an overnight stay: nightly and weekend price, minimum nights, maximum guests, beds, amenities, check-in and check-out, cancellation and house rules. Send check_in and check_out to also get availability and a total for those dates."
-msgstr ""
-
-#: src/MCP/Abilities.php:428
-msgid "Get events"
-msgstr ""
-
-#: src/MCP/Abilities.php:429
-msgid "Upcoming events (tastings, live music, dinners): when, where, price, whether it is sold out, cancelled or postponed, seats left, and the ticket link."
-msgstr ""
-
-#: src/MCP/Abilities.php:464
+#: src/MCP/Abilities.php:101
 msgid "Search dishes, rooms and events"
 msgstr ""
 
-#: src/MCP/Abilities.php:465
+#: src/MCP/Abilities.php:102
 msgid "Answers questions that mix limits, such as \"vegan starters under $12 without nuts\", \"a room for two with a fireplace on 14 March\" or \"free events on Saturday\". Every filter is optional and they combine. A diet or allergen filter returns dishes only; amenities return rooms only; guests returns rooms and events with enough space. Allergen filters only keep dishes where the house recorded allergen information."
 msgstr ""
 
-#: src/MCP/Abilities.php:554
-#: src/Rest/ConciergeController.php:250
+#: src/MCP/Abilities.php:188
+#: src/Rest/ConciergeController.php:271
 msgid "Request a table"
 msgstr ""
 
-#: src/MCP/Abilities.php:555
-msgid "Sends a table request for a guest. It is checked against the location’s opening and holiday hours and booking times, then arrives as a pending request the house confirms by email or phone. Needs the guest’s real name, email and phone, so ask the guest first. Returns a reference number. "
+#: src/MCP/Abilities.php:189
+msgid "Sends a table request for a guest. It is checked against the location’s opening and holiday hours and booking times (if the time cannot be taken, the error lists the times that can), then arrives as a pending request the house confirms by email or phone. Needs the guest’s real name, email and phone, so ask the guest first. Returns a reference number. "
 msgstr ""
 
-#: src/MCP/Abilities.php:620
+#: src/MCP/Abilities.php:251
 msgid "Request a room"
 msgstr ""
 
-#: src/MCP/Abilities.php:621
-msgid "Sends an overnight stay request for a guest. It checks the minimum stay, the guest limit and the room calendar, works out the total (weekend nights use the weekend price), and creates a pending request. Nothing is charged. Needs the guest’s real name and email, so ask the guest first. Returns a reference number and the quoted total. "
+#: src/MCP/Abilities.php:252
+msgid "Sends an overnight stay request for a guest, using a room id from cobbleandcandle/get-rooms. It checks the minimum stay, the guest limit and the room calendar, works out the total (weekend nights use the weekend price), and creates a pending request. Nothing is charged. Needs the guest’s real name and email, so ask the guest first. Returns a reference number and the quoted total. "
 msgstr ""
 
 #: src/MCP/Handlers.php:41
 msgid "This site does not take requests from AI assistants. Ask the guest to use the booking form on the website."
 msgstr ""
 
-#: src/MCP/Handlers.php:69
-#: src/MCP/Handlers.php:211
-msgid "Use a real date as YYYY-MM-DD."
-msgstr ""
-
-#: src/MCP/Handlers.php:148
-msgid "Send both check_in and check_out, or neither."
-msgstr ""
-
-#: src/MCP/Handlers.php:207
+#: src/MCP/Handlers.php:61
 msgid "type must be menu, room or event."
 msgstr ""
 
-#: src/MCP/Handlers.php:283
+#: src/MCP/Handlers.php:65
+msgid "Use a real date as YYYY-MM-DD."
+msgstr ""
+
+#: src/MCP/Handlers.php:141
 msgid "per night"
 msgstr ""
 
 #. translators: %d: number of dishes left out
-#: src/MCP/Handlers.php:309
+#: src/MCP/Handlers.php:167
 #, php-format
 msgid "%d dish was left out because the house has not recorded allergen information for it. That is not the same as allergen-free. Ask the house, or set include_unknown_allergens to true."
 msgid_plural "%d dishes were left out because the house has not recorded allergen information for them. That is not the same as allergen-free. Ask the house, or set include_unknown_allergens to true."
@@ -5798,159 +6093,164 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: location name, 2: booking page or phone
-#: src/MCP/Handlers.php:358
+#: src/MCP/Handlers.php:216
 #, php-format
 msgid "%1$s does not take table requests this way. Book with: %2$s"
 msgstr ""
 
-#: src/MCP/Handlers.php:370
+#: src/MCP/Handlers.php:228
 msgid "A guest name, a phone number and a valid email address are needed."
 msgstr ""
 
 #. translators: %s: largest party size
-#: src/MCP/Handlers.php:376
+#: src/MCP/Handlers.php:234
 #, php-format
 msgid "Table requests are for 1 to %s guests. For a larger party ask the guest to call the house or use the private dining inquiry."
 msgstr ""
 
-#: src/MCP/Handlers.php:381
+#: src/MCP/Handlers.php:239
 msgid "Send a date from today up to a year ahead as YYYY-MM-DD, and a time as HH:MM (24-hour)."
 msgstr ""
 
 #. translators: 1: location, 2: date, 3: holiday name or empty
-#: src/MCP/Handlers.php:389
+#: src/MCP/Handlers.php:247
 #, php-format
 msgid "%1$s is closed on %2$s. %3$s"
 msgstr ""
 
-#. translators: 1: location, 2: time
-#: src/MCP/Handlers.php:391
+#. translators: 1: location, 2: time, 3: date, 4: list of times
+#: src/MCP/Handlers.php:249
 #, php-format
-msgid "%1$s cannot take a table request for %2$s. Choose one of available_times."
+msgid "%1$s cannot take a table request for %2$s on %3$s. Times that can be requested that day: %4$s."
 msgstr ""
 
-#: src/MCP/Handlers.php:402
+#. translators: 1: location, 2: time, 3: date, 4: list of times
+#: src/MCP/Handlers.php:249
+msgid "none"
+msgstr ""
+
+#: src/MCP/Handlers.php:260
 msgid "This email address has already sent several requests today. The house will answer those first."
 msgstr ""
 
-#: src/MCP/Handlers.php:416
+#: src/MCP/Handlers.php:274
 msgid "Dietary needs and notes"
 msgstr ""
 
-#: src/MCP/Handlers.php:422
+#: src/MCP/Handlers.php:280
 msgid "The request could not be sent. Ask the guest to call the house."
 msgstr ""
 
-#: src/MCP/Handlers.php:432
+#: src/MCP/Handlers.php:290
 msgid "Request received. This is a request, not a confirmed table: the house will confirm by email or phone."
 msgstr ""
 
-#: src/MCP/Handlers.php:463
-msgid "That room was not found. Use get-rooms for the list."
+#: src/MCP/Handlers.php:321
+msgid "That room was not found. Use cobbleandcandle/get-rooms for the list."
 msgstr ""
 
-#: src/MCP/Handlers.php:466
+#: src/MCP/Handlers.php:324
 msgid "A guest name and a valid email address are needed."
 msgstr ""
 
-#: src/MCP/Handlers.php:473
+#: src/MCP/Handlers.php:331
 msgid "This email address already has open requests. The house will answer those first."
 msgstr ""
 
-#: src/MCP/Handlers.php:477
+#: src/MCP/Handlers.php:335
 msgid "This room has many unanswered requests. Ask the guest to try again later or call the house."
 msgstr ""
 
-#: src/MCP/Handlers.php:495
+#: src/MCP/Handlers.php:353
 msgid "The request could not be saved. Ask the guest to call the house."
 msgstr ""
 
-#: src/MCP/Handlers.php:517
+#: src/MCP/Handlers.php:375
 msgid "Request received. Nothing is charged: the house will confirm the stay by email."
 msgstr ""
 
-#: src/MCP/Handlers.php:554
+#: src/MCP/Handlers.php:412
 msgid "The room is not free on all of those nights."
 msgstr ""
 
-#: src/MCP/Handlers.php:558
+#: src/MCP/Handlers.php:416
 msgid "Send check_in and check_out as real dates (YYYY-MM-DD), with check-out after check-in."
 msgstr ""
 
-#: src/MCP/Handlers.php:561
+#: src/MCP/Handlers.php:419
 msgid "Check-in cannot be in the past."
 msgstr ""
 
 #. translators: %d: minimum nights
-#: src/MCP/Handlers.php:565
+#: src/MCP/Handlers.php:423
 #, php-format
 msgid "The minimum stay is %d night."
 msgid_plural "The minimum stay is %d nights."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/MCP/Handlers.php:568
+#: src/MCP/Handlers.php:426
 msgid "Stays are limited to 30 nights. For longer stays ask the guest to call the house."
 msgstr ""
 
 #. translators: %d: maximum guests
-#: src/MCP/Handlers.php:572
+#: src/MCP/Handlers.php:430
 #, php-format
 msgid "This room sleeps up to %d guests."
 msgstr ""
 
-#: src/MCP/Handlers.php:574
+#: src/MCP/Handlers.php:432
 msgid "Check-in is too far ahead. Requests open 18 months before arrival."
 msgstr ""
 
-#: src/MCP/Handlers.php:600
+#: src/MCP/Handlers.php:458
 msgid "Too many requests. Try again in a few minutes, or ask the guest to call the house."
 msgstr ""
 
-#: src/MCP/Handlers.php:618
+#: src/MCP/Handlers.php:476
 msgid "Too many requests. Try again in a minute."
 msgstr ""
 
 #. translators: 1: the word, 2: the words we know
-#: src/MCP/Handlers.php:678
+#: src/MCP/Handlers.php:536
 #, php-format
 msgid "Unknown value \"%1$s\". Use one of: %2$s."
 msgstr ""
 
-#: src/MCP/Handlers.php:740
+#: src/MCP/Handlers.php:598
 msgid "Allergen and diet tags are entered by the house. A dish with no allergen information is not necessarily allergen-free. For any allergy, tell the guest to confirm with staff before ordering."
 msgstr ""
 
-#: src/MCP/Handlers.php:749
-msgid "That location was not found. Use get-locations for the list."
+#: src/MCP/Handlers.php:607
+msgid "That location was not found. Use cobbleandcandle/get-venue-info for the list."
 msgstr ""
 
-#: src/Plugin.php:45
+#: src/Plugin.php:44
 msgid "Cobble & Candle Core: AI features"
 msgstr ""
 
-#: src/Plugin.php:47
+#: src/Plugin.php:46
 msgid "If the site owner connects an AI provider and turns the AI features on, some text is sent to that provider to be processed: questions typed into the AI House Concierge (together with this site’s public menu, hours, room and event information), and, when staff use the AI helpers in the dashboard, dish names for menu imports, a sentence about holiday hours, or the text of a guest’s request when staff ask for a draft reply. Replies drafted for staff are never sent to guests automatically. Concierge questions are not stored by this site."
 msgstr ""
 
-#: src/Plugin.php:48
+#: src/Plugin.php:47
 msgid "Which provider receives this text, and how it is kept, is described in that provider’s own privacy policy. Please add it here."
 msgstr ""
 
-#: src/Plugin.php:49
+#: src/Plugin.php:48
 msgid "AI assistants connected through the WordPress MCP Adapter can read the public menus, hours, rooms and events and, if the owner allows it, send table and room requests on a guest’s behalf. Those requests are kept like any other request under Messages and Bookings."
 msgstr ""
 
-#: src/Rest/ConciergeController.php:88
-#: src/Rest/ConciergeController.php:104
+#: src/Rest/ConciergeController.php:87
+#: src/Rest/ConciergeController.php:103
 msgid "The concierge is not available."
 msgstr ""
 
-#: src/Rest/ConciergeController.php:92
+#: src/Rest/ConciergeController.php:91
 msgid "This page has expired. Please try again."
 msgstr ""
 
-#: src/Rest/ConciergeController.php:107
+#: src/Rest/ConciergeController.php:118
 msgid "Too many requests. Please wait a moment."
 msgstr ""
 
@@ -5963,19 +6263,19 @@ msgstr ""
 msgid "Sorry, I can’t answer right now. Please use the menu or booking pages, or call us."
 msgstr ""
 
-#: src/Rest/ConciergeController.php:251
+#: src/Rest/ConciergeController.php:272
 msgid "See rooms and request a stay"
 msgstr ""
 
-#: src/Rest/ConciergeController.php:252
+#: src/Rest/ConciergeController.php:273
 msgid "See the menu"
 msgstr ""
 
-#: src/Rest/ConciergeController.php:253
+#: src/Rest/ConciergeController.php:274
 msgid "See events"
 msgstr ""
 
-#: src/Rest/ConciergeController.php:254
+#: src/Rest/ConciergeController.php:275
 msgid "Contact the house"
 msgstr ""
 
@@ -6218,11 +6518,6 @@ msgstr ""
 
 #: assets/blocks-editor.js:95
 msgid "A seasonal tasting menu served in three restored merchant houses, each lit as it was a century ago. Two seatings nightly."
-msgstr ""
-
-#: assets/blocks-editor.js:96
-#: assets/blocks-editor.js:120
-msgid "Reserve a table"
 msgstr ""
 
 #: assets/blocks-editor.js:96

@@ -111,7 +111,8 @@ final class AdminWorkflows {
 	 */
 	public static function canEditLocation( \WP_REST_Request $request ): bool|\WP_Error {
 		$id = absint( $request['location_id'] );
-		if ( 'cobble_location' !== get_post_type( $id ) || ! current_user_can( 'edit_post', $id ) ) {
+		// edit_others_posts keeps contributors, who can draft a location of their own, from spending the owner's AI credit.
+		if ( 'cobble_location' !== get_post_type( $id ) || ! current_user_can( 'edit_post', $id ) || ! current_user_can( 'edit_others_posts' ) ) {
 			return new \WP_Error( 'rest_forbidden', __( 'You are not allowed to edit this location.', 'cobbleandcandle-core' ), array( 'status' => rest_authorization_required_code() ) );
 		}
 		return self::requireAi();
@@ -530,7 +531,7 @@ final class AdminWorkflows {
 	 */
 	public static function enqueueEditor(): void {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		if ( ! $screen || 'cobble_location' !== $screen->post_type || ! ProviderStatus::isAvailable() || ! wp_script_is( 'cobble-editor-fields', 'enqueued' ) ) {
+		if ( ! $screen || 'cobble_location' !== $screen->post_type || ! current_user_can( 'edit_others_posts' ) || ! ProviderStatus::isAvailable() || ! wp_script_is( 'cobble-editor-fields', 'enqueued' ) ) {
 			return;
 		}
 		wp_add_inline_script(
@@ -834,14 +835,20 @@ final class AdminWorkflows {
 
 		$body  = trim( sanitize_textarea_field( (string) $answer['body'] ) );
 		$check = array_map( 'sanitize_text_field', array_slice( array_map( 'strval', (array) $answer['check_before_sending'] ), 0, 6 ) );
-		if ( preg_match_all( '#https?://[^\s]+#i', $body, $found ) ) {
-			$own_host = (string) wp_parse_url( home_url(), PHP_URL_HOST );
+		$written  = (string) $answer['subject'] . "\n" . $body;
+		$own_host = (string) wp_parse_url( home_url(), PHP_URL_HOST );
+		if ( preg_match_all( '#https?://[^\s]+#i', $written, $found ) ) {
 			foreach ( $found[0] as $link ) {
 				if ( (string) wp_parse_url( $link, PHP_URL_HOST ) !== $own_host ) {
 					$check[] = __( 'The draft contains a link that is not from your website. Check it.', 'cobbleandcandle-core' );
 					break;
 				}
 			}
+		}
+		// Addresses written without "http": www.…, a bare domain, or an email address.
+		$rest = (string) preg_replace( array( '#https?://[^\s]+#i', '#(?<![\w.\-])(?:www\.)?' . preg_quote( (string) preg_replace( '/^www\./', '', $own_host ), '#' ) . '(?![\w\-]|\.\w)#i' ), ' ', $written );
+		if ( preg_match( '#\bwww\.\w|[\w.+\-]+@[\w\-]+\.\w|\b[a-z0-9\-]+\.(?:com|net|org|io|co|info|biz|xyz|link|top)\b#i', $rest ) ) {
+			$check[] = __( 'The draft mentions a web or email address. Check it is yours.', 'cobbleandcandle-core' );
 		}
 		return rest_ensure_response(
 			array(
@@ -979,6 +986,8 @@ final class AdminWorkflows {
 			}
 		}
 		$clean = (string) preg_replace( '/[\w.+\-]+@[\w\-]+(?:\.[\w\-]+)+/u', '[email removed]', implode( "\n", $lines ) );
+		// Numbers typed into the message itself: North American shapes, and anything written with a leading +.
+		$clean = (string) preg_replace( array( '/(?<![\d\-])(?:\+?1[ .\-]?)?\(?\d{3}\)?[ .\-]?\d{3}[ .\-]?\d{4}(?![\d\-])/', '/\+\d[\d ().\-]{6,}\d/' ), '[phone removed]', $clean );
 		return mb_substr( $clean, 0, 4000 );
 	}
 

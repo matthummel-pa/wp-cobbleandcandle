@@ -241,7 +241,7 @@ function cobble_handle_status_action() {
 		$result = 'cleared';
 	} elseif ( 'llms' === $do ) {
 		// Rebuild the llms.txt feeds and test them again from this server.
-		\CobbleAndCandle\Core\AI\LlmsTxt::flush();
+		cobble_ai_flush();
 		\CobbleAndCandle\Core\AI\Health::forgetProbe();
 		$result = 'llms';
 	}

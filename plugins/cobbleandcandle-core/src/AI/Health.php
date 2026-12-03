@@ -1,7 +1,7 @@
 <?php
 /**
- * Rows for Tools → Cobble & Candle status: is the WordPress AI Client there, is a connector set up, are the abilities
- * registered, and do the llms.txt feeds answer from the real site.
+ * Rows for Tools → Cobble & Candle status that add to the ones in includes/ai.php: is the WordPress AI Client there, is
+ * a connector set up, may assistants send requests, and do the text files answer from the real site.
  *
  * @package CobbleAndCandleCore
  */
@@ -71,17 +71,15 @@ final class Health {
 			}
 		}
 
-		$total = count( Abilities::NAMES );
-		if ( ! function_exists( 'wp_register_ability' ) ) {
-			$checks[] = array( __( 'MCP abilities', 'cobbleandcandle-core' ), 'info', __( 'Not available: the Abilities API arrived in WordPress 6.9.', 'cobbleandcandle-core' ) );
-		} else {
+		if ( function_exists( 'wp_register_ability' ) && cobble_ai_enabled( 'ai_abilities' ) ) {
 			$count    = Abilities::registeredCount();
+			$total    = count( Abilities::NAMES );
 			$writes   = Settings::mcpWritesEnabled() ? __( 'Requests from AI assistants are ON.', 'cobbleandcandle-core' ) : __( 'Requests from AI assistants are off (reading is allowed).', 'cobbleandcandle-core' );
 			$checks[] = array(
-				__( 'MCP abilities', 'cobbleandcandle-core' ),
+				__( 'Search and request tools', 'cobbleandcandle-core' ),
 				$count === $total ? 'ok' : 'warn',
 				/* translators: 1: abilities registered, 2: abilities expected, 3: whether writes are on */
-				sprintf( __( '%1$d of %2$d registered, all marked public for the MCP Adapter. %3$s Assistants also need the MCP Adapter plugin.', 'cobbleandcandle-core' ), $count, $total, $writes ),
+				sprintf( __( '%1$d of %2$d registered. %3$s Assistants also need the MCP Adapter plugin.', 'cobbleandcandle-core' ), $count, $total, $writes ),
 			);
 		}
 
@@ -100,23 +98,39 @@ final class Health {
 	}
 
 	/**
-	 * One row per feed: is there something to publish, how big, and does the real site answer for it.
+	 * The text files to test. llms.txt itself has its own row from includes/ai.php.
+	 *
+	 * @return array<string, string> File name => which text.
+	 */
+	private static function files(): array {
+		if ( ! cobble_ai_enabled( 'ai_llms' ) || ! get_option( 'blog_public' ) ) {
+			return array();
+		}
+		return array_diff( cobble_ai_llms_files(), array( 'index' ) );
+	}
+
+	/**
+	 * One row per file: is there something to publish, how big, and does the real site answer for it.
 	 *
 	 * @return array<int, array{0: string, 1: string, 2: string}>
 	 */
 	private static function feedRows(): array {
+		// Building and fetching the files belongs on the status screen, not on every screen that reads the health checks.
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( $screen && 'tools_page_cobble-status' !== $screen->id ) {
+			return array();
+		}
 		$probe = self::probe();
 		$rows  = array();
-		foreach ( LlmsTxt::FILES as $key => $file ) {
-			$body = LlmsTxt::get( $key );
+		foreach ( self::files() as $file => $which ) {
+			$body = cobble_ai_llms( $which );
 			if ( '' === $body ) {
 				$rows[] = array( '/' . $file, 'info', __( 'Not published: there is nothing to list yet.', 'cobbleandcandle-core' ) );
 				continue;
 			}
-			$built = LlmsTxt::builtAt( $key );
-			/* translators: 1: size in KB, 2: how long ago it was built */
-			$size = sprintf( __( '%1$s KB, built %2$s ago.', 'cobbleandcandle-core' ), number_format_i18n( strlen( $body ) / 1024, 1 ), $built ? human_time_diff( $built ) : '0 s' );
-			$seen = $probe[ $key ] ?? array( 'state' => 'info', 'text' => '' );
+			/* translators: %s: size in KB */
+			$size   = sprintf( __( '%s KB.', 'cobbleandcandle-core' ), number_format_i18n( strlen( $body ) / 1024, 1 ) );
+			$seen   = $probe[ $file ] ?? array( 'state' => 'info', 'text' => '' );
 			$rows[] = array( '/' . $file, $seen['state'], trim( $size . ' ' . $seen['text'] ) );
 		}
 		return $rows;
@@ -138,12 +152,12 @@ final class Health {
 			return array();
 		}
 		$out = array();
-		foreach ( LlmsTxt::FILES as $key => $file ) {
-			if ( '' === LlmsTxt::get( $key ) ) {
+		foreach ( self::files() as $file => $which ) {
+			if ( '' === cobble_ai_llms( $which ) ) {
 				continue;
 			}
 			$response = wp_remote_get(
-				LlmsTxt::url( $key ),
+				home_url( '/' . $file ),
 				array(
 					'timeout'     => 4,
 					'redirection' => 2,
@@ -152,7 +166,7 @@ final class Health {
 				)
 			);
 			if ( is_wp_error( $response ) ) {
-				$out[ $key ] = array(
+				$out[ $file ] = array(
 					'state' => 'info',
 					'text'  => __( 'Could not test from this server (a loopback request failed). Open it in a browser to check.', 'cobbleandcandle-core' ),
 				);
@@ -161,12 +175,12 @@ final class Health {
 			$code = (int) wp_remote_retrieve_response_code( $response );
 			$type = (string) wp_remote_retrieve_header( $response, 'content-type' );
 			if ( 200 === $code && str_starts_with( strtolower( $type ), 'text/plain' ) ) {
-				$out[ $key ] = array(
+				$out[ $file ] = array(
 					'state' => 'ok',
 					'text'  => __( 'Answers as plain text.', 'cobbleandcandle-core' ),
 				);
 			} else {
-				$out[ $key ] = array(
+				$out[ $file ] = array(
 					'state' => 'warn',
 					/* translators: 1: HTTP status, 2: content type */
 					'text'  => sprintf( __( 'Answered HTTP %1$d (%2$s) instead of plain text. A cache, security plugin or server rule may be in the way, or the site is hidden from search engines.', 'cobbleandcandle-core' ), $code, '' !== $type ? $type : '?' ),

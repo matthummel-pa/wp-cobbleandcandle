@@ -1,8 +1,8 @@
 <?php
 /**
- * The house's facts as plain arrays: locations and hours, menu dishes, rooms and events. The llms.txt feeds, the
- * MCP abilities, the search ability and the concierge all read from here, so they can never disagree. It only reads
- * what the existing includes/ functions already provide; it stores nothing.
+ * The house's facts as plain arrays: locations and hours, menu dishes, rooms and events. The search and request
+ * abilities, the AI helpers and the concierge read from here. It only reads what the existing includes/ functions
+ * already provide; it stores nothing.
  *
  * Strings are raw plain text (no HTML). Escape when printing in a page.
  *
@@ -37,12 +37,7 @@ final class Offerings {
 	 * @return array<string, string>
 	 */
 	public static function dietLabels(): array {
-		return array(
-			'v'     => __( 'Vegetarian', 'cobbleandcandle-core' ),
-			'vg'    => __( 'Vegan', 'cobbleandcandle-core' ),
-			'gf'    => __( 'Gluten-free', 'cobbleandcandle-core' ),
-			'spicy' => __( 'Spicy', 'cobbleandcandle-core' ),
-		);
+		return cobble_ai_diet_labels();
 	}
 
 	/**
@@ -106,9 +101,9 @@ final class Offerings {
 	public static function windowText( ?array $row ): string {
 		$window = cobble_day_window( $row );
 		if ( ! $window ) {
-			return 'closed';
+			return __( 'closed', 'cobbleandcandle-core' );
 		}
-		return cobble_minutes_to_time( $window[0] ) . '-' . cobble_minutes_to_time( $window[1] ) . ( $window[1] > 1440 ? ' (next day)' : '' );
+		return cobble_minutes_to_time( $window[0] ) . '-' . cobble_minutes_to_time( $window[1] ) . ( $window[1] > 1440 ? ' ' . __( '(next day)', 'cobbleandcandle-core' ) : '' );
 	}
 
 	/**
@@ -125,6 +120,21 @@ final class Offerings {
 			}
 		}
 		return $out;
+	}
+
+	/**
+	 * The ID of the published location with this slug, or 0.
+	 *
+	 * @param string $slug Location slug.
+	 * @return int
+	 */
+	public static function locationId( string $slug ): int {
+		foreach ( cobble_get_locations() as $post ) {
+			if ( $post->post_name === $slug && self::isOpen( $post->ID ) ) {
+				return $post->ID;
+			}
+		}
+		return 0;
 	}
 
 	/**
@@ -154,6 +164,7 @@ final class Offerings {
 		}
 		return array(
 			'id'               => (int) $data['id'],
+			'slug'             => (string) get_post_field( 'post_name', (int) $data['id'] ),
 			'name'             => (string) $data['name'],
 			'url'              => (string) $data['url'],
 			'address'          => self::plain( $data['address'] ),
@@ -271,7 +282,7 @@ final class Offerings {
 			foreach ( $menu['sections'] as $section ) {
 				$items = array();
 				foreach ( $section['items'] as $item ) {
-					if ( self::isOpen( (int) $item['id'] ) ) {
+					if ( ! cobble_ai_dish_hidden( (int) $item['id'] ) ) {
 						$items[] = self::dish( $item, (string) $menu['term']->name, (string) $section['term']->name, $url );
 					}
 				}
@@ -341,7 +352,9 @@ final class Offerings {
 		}
 		$places = array();
 		foreach ( array_filter( array_map( 'absint', (array) $item['locations'] ) ) as $id ) {
-			$places[ $id ] = cobble_plain_title( $id );
+			if ( cobble_ai_is_public( $id ) ) {
+				$places[ $id ] = cobble_plain_title( $id );
+			}
 		}
 		return array(
 			'type'           => 'menu',
@@ -404,7 +417,7 @@ final class Offerings {
 				'house_rules'     => array_map( array( self::class, 'plain' ), (array) $room['rules'] ),
 				'highlights'      => array_map( array( self::class, 'plain' ), (array) $room['highlights'] ),
 				'location_id'     => (int) $room['location_id'],
-				'location_name'   => $room['location_id'] ? cobble_plain_title( (int) $room['location_id'] ) : '',
+				'location_name'   => $room['location_id'] && cobble_ai_is_public( (int) $room['location_id'] ) ? cobble_plain_title( (int) $room['location_id'] ) : '',
 			);
 		}
 		return $out;
@@ -479,7 +492,7 @@ final class Offerings {
 		}
 		$out = array();
 		foreach ( cobble_upcoming_events( max( 1, $limit ) ) as $event ) {
-			if ( ! self::isOpen( (int) $event['id'] ) ) {
+			if ( 'cancelled' === $event['status'] || ! self::isOpen( (int) $event['id'] ) ) {
 				continue;
 			}
 			$out[] = array(
@@ -494,7 +507,7 @@ final class Offerings {
 				'end_date'      => substr( (string) ( $event['end'] ?: $event['start'] ), 0, 10 ),
 				'price_text'    => self::plain( $event['price'] ),
 				'location_id'   => (int) $event['location_id'],
-				'location_name' => (string) $event['location'],
+				'location_name' => $event['location_id'] && ! cobble_ai_is_public( (int) $event['location_id'] ) ? '' : (string) $event['location'],
 				'status'        => (string) $event['status'],
 				'state'         => (string) $event['state'],
 				'seats_left'    => null === $event['seats_left'] ? null : (int) $event['seats_left'],

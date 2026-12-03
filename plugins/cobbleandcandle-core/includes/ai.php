@@ -5,11 +5,13 @@
  * Three things, all read-only and all built from the same live data as the menu page and the search listing:
  *
  *  1. /llms.txt and /llms-full.txt: a plain-text summary of the venue (places, hours, menus, rooms, events) for AI
- *     search and assistants, rebuilt when content changes.
+ *     search and assistants, rebuilt when content changes. /llms-menu.txt, /llms-rooms.txt and /llms-events.txt
+ *     carry one subject each.
  *  2. A robots.txt policy for the published AI crawlers: allow all of them, allow only the ones that fetch pages to answer a
  *     question (not the ones that collect training data), or leave robots.txt alone.
  *  3. WordPress Abilities (WordPress 6.9 and newer): hours, menu, events, rooms and room availability as tools an AI
- *     assistant can call, for example through the MCP Adapter plugin. Nothing here can book, change or delete anything.
+ *     assistant can call, for example through the MCP Adapter plugin. Nothing in this file can book, change or delete
+ *     anything; the search and request tools are added by src/MCP.
  *
  * The switches live under Settings → Theme Settings → Brand → AI search & assistants. Everything is on by default; none of it
  * sends data anywhere, it only answers requests.
@@ -147,6 +149,16 @@ function cobble_ai_price( $price ) {
 }
 
 /**
+ * Whether a post may be quoted to a machine: password-protected content is for invited guests only.
+ *
+ * @param int $post_id Post ID.
+ * @return bool
+ */
+function cobble_ai_is_open( $post_id ) {
+	return '' === (string) get_post_field( 'post_password', (int) $post_id );
+}
+
+/**
  * Every published location, ready to read.
  *
  * @return array<int, array<string, mixed>>
@@ -154,10 +166,11 @@ function cobble_ai_price( $price ) {
 function cobble_ai_venues() {
 	$out = array();
 	foreach ( cobble_get_locations() as $post ) {
-		$l = cobble_location( $post );
+		$l = cobble_ai_is_open( $post->ID ) ? cobble_location( $post ) : array();
 		if ( ! $l ) {
 			continue;
 		}
+		$full  = \CobbleAndCandle\Core\Data\Offerings::location( $post );
 		$hours = array();
 		foreach ( $l['hours'] as list( $days, $time ) ) {
 			$hours[] = array(
@@ -181,6 +194,7 @@ function cobble_ai_venues() {
 			'email'         => cobble_ai_line( $l['email'] ),
 			'map_url'       => (string) $l['map_url'],
 			'hours'         => $hours,
+			'holidays'      => $full['holidays'] ?? array(),
 			'open_now'      => cobble_ai_line( $l['status']['text'] ?? '' ),
 			'today'         => cobble_ai_line( $l['today'] ),
 			'reservations'  => array(
@@ -204,7 +218,7 @@ function cobble_ai_venues() {
 function cobble_ai_events( $limit = 20 ) {
 	$out = array();
 	foreach ( cobble_upcoming_events( max( 1, min( 50, (int) $limit ) ) ) as $event ) {
-		if ( 'cancelled' === $event['status'] ) {
+		if ( 'cancelled' === $event['status'] || ! cobble_ai_is_open( $event['id'] ) ) {
 			continue;
 		}
 		$out[] = array(
@@ -213,7 +227,7 @@ function cobble_ai_events( $limit = 20 ) {
 			'url'          => (string) $event['url'],
 			'starts'       => (string) $event['iso'],
 			'when'         => cobble_ai_line( $event['when'] ),
-			'location'     => cobble_ai_line( $event['location'] ),
+			'location'     => $event['location_id'] && ! cobble_ai_is_public( $event['location_id'] ) ? '' : cobble_ai_line( $event['location'] ),
 			'summary'      => cobble_ai_line( $event['excerpt'] ),
 			'price'        => cobble_ai_price( $event['price'] ),
 			'availability' => cobble_ai_line( $event['availability'] ),
@@ -252,13 +266,79 @@ function cobble_ai_rooms() {
 }
 
 /**
+ * May the public be told about this location? Published and not password-protected.
+ *
+ * @param int $post_id Location post ID.
+ * @return bool
+ */
+function cobble_ai_is_public( $post_id ) {
+	return 'publish' === get_post_status( $post_id ) && cobble_ai_is_open( $post_id );
+}
+
+/**
+ * Is a dish kept from the public: protected itself, or served only at locations that are protected or unpublished?
+ *
+ * @param int $post_id Dish post ID.
+ * @return bool
+ */
+function cobble_ai_dish_hidden( $post_id ) {
+	if ( ! cobble_ai_is_open( $post_id ) ) {
+		return true;
+	}
+	$places = array_filter( array_map( 'absint', (array) get_post_meta( $post_id, 'cobble_available_at', true ) ), 'get_post_status' );
+	return $places && ! array_filter( $places, 'cobble_ai_is_public' );
+}
+
+/**
+ * The menu feed's data with only what the public may see: no password-protected dishes or locations, and no dishes served
+ * only at a protected or unpublished location.
+ *
+ * @param string $only Location slug, or '' for every location.
+ * @return array<string, mixed>
+ */
+function cobble_ai_menu_data( $only = '' ) {
+	$hidden = array();
+	foreach ( cobble_get_locations() as $place ) {
+		if ( ! cobble_ai_is_open( $place->ID ) ) {
+			$hidden[] = (string) $place->post_name;
+		}
+	}
+	$data  = cobble_menu_feed_data( $only );
+	$menus = array();
+	foreach ( in_array( $only, $hidden, true ) ? array() : $data['menus'] as $menu ) {
+		$sections = array();
+		foreach ( $menu['sections'] as $section ) {
+			$items = array();
+			foreach ( $section['items'] as $dish ) {
+				if ( cobble_ai_dish_hidden( $dish['id'] ) ) {
+					continue;
+				}
+				$dish['locations'] = array_values( array_diff( (array) $dish['locations'], $hidden ) );
+				$items[]           = $dish;
+			}
+			if ( $items ) {
+				$section['items'] = $items;
+				$sections[]       = $section;
+			}
+		}
+		if ( $sections ) {
+			$menu['sections'] = $sections;
+			$menus[]          = $menu;
+		}
+	}
+	$data['menus']     = $menus;
+	$data['locations'] = array_values( array_diff( (array) $data['locations'], $hidden ) );
+	return $data;
+}
+
+/**
  * The menus, filtered: what one location serves, a diet tag, without an allergen, or one menu.
  *
  * @param array<string, string> $args location | diet | exclude_allergen | menu (all optional slugs/keys).
  * @return array<string, mixed> The menu feed's data (see includes/menu-feed.php), narrowed.
  */
 function cobble_ai_menu( array $args = array() ) {
-	$data     = cobble_menu_feed_data( sanitize_title( $args['location'] ?? '' ) );
+	$data     = cobble_ai_menu_data( sanitize_title( $args['location'] ?? '' ) );
 	$asked    = cobble_ai_line( $args['diet'] ?? '' );
 	$diet     = cobble_ai_diet_code( $asked );
 	$allergen = sanitize_key( $args['exclude_allergen'] ?? '' );
@@ -274,7 +354,12 @@ function cobble_ai_menu( array $args = array() ) {
 			$items = array();
 			foreach ( $section['items'] as $dish ) {
 				// A diet nobody uses (or a typo) matches nothing, rather than quietly returning every dish.
-				if ( '' !== $asked && ( '' === $diet || ! in_array( $diet, (array) $dish['diet'], true ) ) ) {
+				// A vegan dish is vegetarian too.
+				$tags = (array) $dish['diet'];
+				if ( in_array( 'vg', $tags, true ) ) {
+					$tags[] = 'v';
+				}
+				if ( '' !== $asked && ( '' === $diet || ! in_array( $diet, $tags, true ) ) ) {
 					continue;
 				}
 				if ( '' !== $allergen && in_array( $allergen, (array) $dish['allergens'], true ) ) {
@@ -347,17 +432,29 @@ function cobble_ai_diet_code( $wanted ) {
 }
 
 /**
- * Build llms.txt (the short index) or llms-full.txt (the same, with every dish, room and event spelled out).
+ * The text files served: file name => which text.
  *
- * The format follows https://llmstxt.org: a title, a one-line summary, then sections of links. It reads the same live data as the
- * site, in the site's language, and carries no private information.
- *
- * @param bool $full Whether to include dishes, rooms and event details in full.
- * @return string Markdown.
+ * @return array<string, string>
  */
-function cobble_ai_build_llms( $full = false ) {
+function cobble_ai_llms_files() {
+	return array(
+		'llms.txt'        => 'index',
+		'llms-full.txt'   => 'full',
+		'llms-menu.txt'   => 'menu',
+		'llms-rooms.txt'  => 'rooms',
+		'llms-events.txt' => 'events',
+	);
+}
+
+/**
+ * The title, the one-line summary and the time zone note every file starts with.
+ *
+ * @param array<int, array<string, mixed>> $venues Locations from cobble_ai_venues().
+ * @param string                           $about  What a one-subject file covers, or ''.
+ * @return array<int, string>
+ */
+function cobble_ai_llms_header( array $venues, $about = '' ) {
 	$name    = cobble_ai_line( wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) );
-	$venues  = cobble_ai_venues();
 	$cuisine = cobble_ai_line( cobble_setting( 'cuisine' ) );
 	$tagline = cobble_ai_line( cobble_setting( 'tagline', get_bloginfo( 'description' ) ) );
 	$places  = array_values( array_filter( array_map( static fn( $v ) => $v['name'], $venues ) ) );
@@ -375,133 +472,210 @@ function cobble_ai_build_llms( $full = false ) {
 		$summary[] = sprintf( __( 'Places: %s.', 'cobbleandcandle-core' ), implode( ', ', $places ) );
 	}
 
-	$lines   = array( '# ' . $name, '' );
-	$lines[] = '> ' . ( $summary ? implode( ' ', $summary ) : $name );
-	$lines[] = '';
-	/* translators: 1: time zone, 2: date */
-	$lines[] = sprintf( __( 'Opening hours and times are in the %1$s time zone. Generated from the live site on %2$s.', 'cobbleandcandle-core' ), wp_timezone_string(), wp_date( 'Y-m-d' ) );
-	$lines[] = '';
+	return array(
+		'# ' . $name . ( '' !== $about ? ': ' . $about : '' ),
+		'',
+		'> ' . ( $summary ? implode( ' ', $summary ) : $name ),
+		'',
+		/* translators: 1: time zone, 2: date */
+		sprintf( __( 'Opening hours and times are in the %1$s time zone. Generated from the live site on %2$s.', 'cobbleandcandle-core' ), wp_timezone_string(), wp_date( 'Y-m-d' ) ),
+		'',
+	);
+}
 
-	if ( $venues ) {
-		$lines[] = '## ' . __( 'Locations and opening hours', 'cobbleandcandle-core' );
-		$lines[] = '';
-		foreach ( $venues as $v ) {
-			$lines[] = '### ' . cobble_ai_link( $v['name'], $v['url'] );
-			if ( '' !== $v['address'] ) {
-				$lines[] = '- ' . __( 'Address', 'cobbleandcandle-core' ) . ': ' . $v['address'];
-			}
-			if ( '' !== $v['phone'] ) {
-				$lines[] = '- ' . __( 'Phone', 'cobbleandcandle-core' ) . ': ' . $v['phone'];
-			}
-			if ( '' !== $v['email'] ) {
-				$lines[] = '- ' . __( 'Email', 'cobbleandcandle-core' ) . ': ' . $v['email'];
-			}
-			if ( $v['hours'] ) {
-				$lines[] = '- ' . __( 'Hours', 'cobbleandcandle-core' ) . ': ' . implode( '; ', array_map( static fn( $h ) => $h['days'] . ' ' . $h['hours'], $v['hours'] ) );
-				$lines[] = '- ' . __( 'Holiday hours are on the location page and override the weekly hours.', 'cobbleandcandle-core' );
-			}
-			if ( '' !== $v['reservations']['url'] ) {
-				$lines[] = '- ' . __( 'Reserve a table', 'cobbleandcandle-core' ) . ': ' . $v['reservations']['url'];
-			} elseif ( 'native' === $v['reservations']['mode'] ) {
-				$lines[] = '- ' . __( 'Reserve a table', 'cobbleandcandle-core' ) . ': ' . cobble_ai_link( __( 'request form on the location page', 'cobbleandcandle-core' ), $v['url'] );
-			}
-			foreach ( $v['order'] as $link ) {
-				$lines[] = '- ' . $link['service'] . ': ' . $link['url']; // The label already reads "Order on Toast" or "Order online".
-			}
-			if ( $v['payments'] ) {
-				$lines[] = '- ' . __( 'Payments accepted', 'cobbleandcandle-core' ) . ': ' . implode( ', ', $v['payments'] ) . ( '' !== $v['payments_note'] ? ' (' . $v['payments_note'] . ')' : '' );
-			}
-			$lines[] = '';
-		}
+/**
+ * Locations with weekly and holiday hours, how to book and how to pay.
+ *
+ * @param array<int, array<string, mixed>> $venues Locations from cobble_ai_venues().
+ * @return array<int, string>
+ */
+function cobble_ai_llms_venue_lines( array $venues ) {
+	if ( ! $venues ) {
+		return array();
 	}
-
-	$feed  = cobble_menu_feed_data();
-	$menus = $feed['menus'];
-	if ( $menus ) {
-		$page    = function_exists( 'cobble_menu_page_id' ) ? (int) cobble_menu_page_id() : 0;
-		$lines[] = '## ' . __( 'Menus', 'cobbleandcandle-core' );
-		$lines[] = '';
-		$lines[] = cobble_ai_allergen_note();
-		$lines[] = '';
-		foreach ( $menus as $menu ) {
-			$count   = 0;
-			foreach ( $menu['sections'] as $section ) {
-				$count += count( $section['items'] );
+	$lines = array( '## ' . __( 'Locations and opening hours', 'cobbleandcandle-core' ), '' );
+	foreach ( $venues as $v ) {
+		$lines[] = '### ' . cobble_ai_link( $v['name'], $v['url'] );
+		if ( '' !== $v['address'] ) {
+			$lines[] = '- ' . __( 'Address', 'cobbleandcandle-core' ) . ': ' . $v['address'];
+		}
+		if ( '' !== $v['phone'] ) {
+			$lines[] = '- ' . __( 'Phone', 'cobbleandcandle-core' ) . ': ' . $v['phone'];
+		}
+		if ( '' !== $v['email'] ) {
+			$lines[] = '- ' . __( 'Email', 'cobbleandcandle-core' ) . ': ' . $v['email'];
+		}
+		if ( $v['hours'] ) {
+			$lines[] = '- ' . __( 'Hours', 'cobbleandcandle-core' ) . ': ' . implode( '; ', array_map( static fn( $h ) => $h['days'] . ' ' . $h['hours'], $v['hours'] ) );
+		}
+		if ( $v['holidays'] ) {
+			$lines[] = '- ' . __( 'Holiday and special hours (these override the weekly hours)', 'cobbleandcandle-core' ) . ':';
+			foreach ( $v['holidays'] as $day ) {
+				$lines[] = '  - ' . cobble_ai_line( $day['date'] ) . ( '' !== $day['label'] ? ' (' . cobble_ai_line( $day['label'] ) . ')' : '' ) . ': ' . cobble_ai_line( $day['hours'] );
 			}
-			/* translators: %d: number of dishes */
-			$detail  = sprintf( _n( '%d dish', '%d dishes', $count, 'cobbleandcandle-core' ), $count );
-			$detail .= '' !== $menu['served'] ? ', ' . cobble_ai_line( $menu['served'] ) : '';
-			$detail .= '' !== $menu['intro'] ? '. ' . cobble_ai_line( $menu['intro'] ) : '';
-			$lines[] = '- ' . cobble_ai_link( $menu['name'], $page ? get_permalink( $page ) : '' ) . ': ' . $detail;
-			if ( $full ) {
-				foreach ( $menu['sections'] as $section ) {
-					$lines[] = '  - ' . cobble_ai_line( $section['name'] );
-					foreach ( $section['items'] as $dish ) {
-						$bits = array();
-						if ( '' !== $dish['price'] ) {
-							$bits[] = cobble_ai_price( $dish['price'] );
-						}
-						foreach ( $dish['sizes'] as $size ) {
-							$bits[] = cobble_ai_line( $size['label'] ) . ' ' . cobble_ai_price( $size['price'] );
-						}
-						if ( $dish['diet'] ) {
-							$bits[] = implode( ', ', array_map( static fn( $code ) => cobble_ai_line( cobble_ai_diet_labels()[ $code ] ?? $code ), $dish['diet'] ) );
-						}
-						if ( $dish['allergens'] ) {
-							/* translators: %s: comma-separated allergens */
-							$bits[] = sprintf( __( 'contains %s', 'cobbleandcandle-core' ), implode( ', ', array_map( static fn( $key ) => $feed['allergens'][ $key ] ?? $key, $dish['allergens'] ) ) );
-						}
-						if ( $dish['sold_out'] ) {
-							$bits[] = __( 'sold out today', 'cobbleandcandle-core' );
-						}
-						$lines[] = '    - ' . cobble_ai_line( $dish['name'] ) . ( $bits ? ' (' . implode( '; ', $bits ) . ')' : '' ) . ( '' !== $dish['description'] ? ': ' . cobble_ai_line( $dish['description'] ) : '' );
-					}
+		}
+		if ( '' !== $v['reservations']['url'] ) {
+			$lines[] = '- ' . __( 'Reserve a table', 'cobbleandcandle-core' ) . ': ' . $v['reservations']['url'];
+		} elseif ( 'native' === $v['reservations']['mode'] ) {
+			$lines[] = '- ' . __( 'Reserve a table', 'cobbleandcandle-core' ) . ': ' . cobble_ai_link( __( 'request form on the location page', 'cobbleandcandle-core' ), $v['url'] );
+		} elseif ( 'call' === $v['reservations']['mode'] ) {
+			$lines[] = '- ' . __( 'Reserve a table', 'cobbleandcandle-core' ) . ': ' . __( 'by phone only', 'cobbleandcandle-core' );
+		}
+		foreach ( $v['order'] as $link ) {
+			$lines[] = '- ' . $link['service'] . ': ' . $link['url']; // The label already reads "Order on Toast" or "Order online".
+		}
+		if ( $v['payments'] ) {
+			$lines[] = '- ' . __( 'Payments accepted', 'cobbleandcandle-core' ) . ': ' . implode( ', ', $v['payments'] ) . ( '' !== $v['payments_note'] ? ' (' . $v['payments_note'] . ')' : '' );
+		}
+		$lines[] = '';
+	}
+	return $lines;
+}
+
+/**
+ * The menus; in full, every dish.
+ *
+ * @param array<int, array<string, mixed>> $venues Locations, to name where a dish is served.
+ * @param bool                             $full   Whether to list the dishes.
+ * @return array<int, string>
+ */
+function cobble_ai_llms_menu_lines( array $venues, $full ) {
+	$feed = cobble_ai_menu_data();
+	if ( ! $feed['menus'] ) {
+		return array();
+	}
+	$places = array_column( $venues, 'name', 'slug' );
+	$page   = function_exists( 'cobble_menu_page_id' ) ? (int) cobble_menu_page_id() : 0;
+	$lines  = array( '## ' . __( 'Menus', 'cobbleandcandle-core' ), '', cobble_ai_allergen_note(), '' );
+	foreach ( $feed['menus'] as $menu ) {
+		$count = 0;
+		foreach ( $menu['sections'] as $section ) {
+			$count += count( $section['items'] );
+		}
+		/* translators: %d: number of dishes */
+		$detail  = sprintf( _n( '%d dish', '%d dishes', $count, 'cobbleandcandle-core' ), $count );
+		$detail .= '' !== $menu['served'] ? ', ' . cobble_ai_line( $menu['served'] ) : '';
+		$detail .= '' !== $menu['intro'] ? '. ' . cobble_ai_line( $menu['intro'] ) : '';
+		$lines[] = '- ' . cobble_ai_link( $menu['name'], $page ? get_permalink( $page ) : '' ) . ': ' . $detail;
+		if ( ! $full ) {
+			continue;
+		}
+		foreach ( $menu['sections'] as $section ) {
+			$lines[] = '  - ' . cobble_ai_line( $section['name'] );
+			foreach ( $section['items'] as $dish ) {
+				$bits = array();
+				if ( '' !== $dish['price'] ) {
+					$bits[] = cobble_ai_price( $dish['price'] );
 				}
+				foreach ( $dish['sizes'] as $size ) {
+					$bits[] = cobble_ai_line( $size['label'] ) . ' ' . cobble_ai_price( $size['price'] );
+				}
+				if ( $dish['diet'] ) {
+					$bits[] = implode( ', ', array_map( static fn( $code ) => cobble_ai_line( cobble_ai_diet_labels()[ $code ] ?? $code ), $dish['diet'] ) );
+				}
+				if ( $dish['allergens'] ) {
+					/* translators: %s: comma-separated allergens */
+					$bits[] = sprintf( __( 'contains %s', 'cobbleandcandle-core' ), implode( ', ', array_map( static fn( $key ) => $feed['allergens'][ $key ] ?? $key, $dish['allergens'] ) ) );
+				} else {
+					// Said out loud so that a reader never takes silence for "free of allergens".
+					$bits[] = __( 'allergens not recorded', 'cobbleandcandle-core' );
+				}
+				$only = array_values( array_intersect_key( $places, array_flip( (array) $dish['locations'] ) ) );
+				if ( $only ) {
+					/* translators: %s: comma-separated place names */
+					$bits[] = sprintf( __( 'only at %s', 'cobbleandcandle-core' ), implode( ', ', $only ) );
+				}
+				if ( $dish['sold_out'] ) {
+					$bits[] = __( 'sold out today', 'cobbleandcandle-core' );
+				}
+				$lines[] = '    - ' . cobble_ai_line( $dish['name'] ) . ' (' . implode( '; ', $bits ) . ')' . ( '' !== $dish['description'] ? ': ' . cobble_ai_line( $dish['description'] ) : '' );
 			}
 		}
-		$lines[] = '';
 	}
+	$lines[] = '';
+	return $lines;
+}
 
+/**
+ * The rooms; in full, with beds, times, policies and amenities.
+ *
+ * @param bool $full Full detail.
+ * @return array<int, string>
+ */
+function cobble_ai_llms_room_lines( $full ) {
 	$rooms = cobble_ai_rooms();
-	if ( $rooms ) {
-		$lines[] = '## ' . __( 'Rooms', 'cobbleandcandle-core' );
-		$lines[] = '';
-		foreach ( $rooms as $room ) {
-			$bits = array();
-			/* translators: %d: number of guests */
-			$bits[] = sprintf( _n( 'sleeps %d', 'sleeps %d', $room['max_guests'], 'cobbleandcandle-core' ), $room['max_guests'] );
-			if ( '' !== $room['price_night'] ) {
-				/* translators: %s: price per night */
-				$bits[] = sprintf( __( 'from %s a night', 'cobbleandcandle-core' ), $room['price_night'] );
-			}
-			/* translators: %d: minimum number of nights */
-			$bits[] = sprintf( _n( 'minimum %d night', 'minimum %d nights', $room['min_nights'], 'cobbleandcandle-core' ), $room['min_nights'] );
-			if ( $full ) {
-				foreach ( array( 'beds', 'breakfast', 'cancellation' ) as $key ) {
-					if ( '' !== $room[ $key ] ) {
-						$bits[] = $room[ $key ];
-					}
-				}
-				if ( $room['amenities'] ) {
-					$bits[] = implode( ', ', $room['amenities'] );
-				}
-			}
-			$lines[] = '- ' . cobble_ai_link( $room['name'], $room['url'] ) . ': ' . implode( '; ', $bits ) . ( $full && '' !== $room['summary'] ? '. ' . $room['summary'] : '' );
-		}
+	if ( ! $rooms ) {
+		return array();
+	}
+	$lines = array( '## ' . __( 'Rooms', 'cobbleandcandle-core' ), '' );
+	if ( $full ) {
+		$lines[] = __( 'Stays are requested on each room page and confirmed by the venue. Which nights are free is not listed here.', 'cobbleandcandle-core' );
 		$lines[] = '';
 	}
+	foreach ( $rooms as $room ) {
+		$bits = array();
+		/* translators: %d: number of guests */
+		$bits[] = sprintf( _n( 'sleeps %d', 'sleeps %d', $room['max_guests'], 'cobbleandcandle-core' ), $room['max_guests'] );
+		if ( '' !== $room['price_night'] ) {
+			/* translators: %s: price per night */
+			$bits[] = sprintf( __( 'from %s a night', 'cobbleandcandle-core' ), $room['price_night'] );
+		}
+		if ( '' !== $room['price_weekend'] && $room['price_weekend'] !== $room['price_night'] ) {
+			/* translators: %s: price per night */
+			$bits[] = sprintf( __( '%s on Friday and Saturday nights', 'cobbleandcandle-core' ), $room['price_weekend'] );
+		}
+		/* translators: %d: minimum number of nights */
+		$bits[] = sprintf( _n( 'minimum %d night', 'minimum %d nights', $room['min_nights'], 'cobbleandcandle-core' ), $room['min_nights'] );
+		if ( $full ) {
+			if ( '' !== $room['check_in'] ) {
+				/* translators: %s: time */
+				$bits[] = sprintf( __( 'check-in %s', 'cobbleandcandle-core' ), $room['check_in'] );
+			}
+			if ( '' !== $room['check_out'] ) {
+				/* translators: %s: time */
+				$bits[] = sprintf( __( 'check-out %s', 'cobbleandcandle-core' ), $room['check_out'] );
+			}
+			foreach ( array( 'beds', 'breakfast', 'cancellation' ) as $key ) {
+				if ( '' !== $room[ $key ] ) {
+					$bits[] = $room[ $key ];
+				}
+			}
+			if ( $room['amenities'] ) {
+				$bits[] = implode( ', ', $room['amenities'] );
+			}
+		}
+		$lines[] = '- ' . cobble_ai_link( $room['name'], $room['url'] ) . ': ' . implode( '; ', $bits ) . ( $full && '' !== $room['summary'] ? '. ' . $room['summary'] : '' );
+	}
+	$lines[] = '';
+	return $lines;
+}
 
+/**
+ * Upcoming events; in full, with their summaries.
+ *
+ * @param bool $full Full detail.
+ * @return array<int, string>
+ */
+function cobble_ai_llms_event_lines( $full ) {
 	$events = cobble_ai_events( 20 );
-	if ( $events ) {
-		$lines[] = '## ' . __( 'Upcoming events', 'cobbleandcandle-core' );
-		$lines[] = '';
-		foreach ( $events as $event ) {
-			$bits = array_filter( array( 'postponed' === $event['status'] ? __( 'postponed', 'cobbleandcandle-core' ) : '', $event['when'], $event['location'], $event['price'], $event['availability'] ) );
-			$lines[] = '- ' . cobble_ai_link( $event['title'], $event['url'] ) . ( $bits ? ': ' . implode( ', ', $bits ) : '' ) . ( $full && '' !== $event['summary'] ? '. ' . $event['summary'] : '' );
-		}
-		$lines[] = '';
+	if ( ! $events ) {
+		return array();
 	}
+	$lines = array( '## ' . __( 'Upcoming events', 'cobbleandcandle-core' ), '' );
+	foreach ( $events as $event ) {
+		$bits    = array_filter( array( 'postponed' === $event['status'] ? __( 'postponed', 'cobbleandcandle-core' ) : '', $event['when'], $event['location'], $event['price'], $event['availability'] ) );
+		$lines[] = '- ' . cobble_ai_link( $event['title'], $event['url'] ) . ( $bits ? ': ' . implode( ', ', $bits ) : '' ) . ( $full && '' !== $event['summary'] ? '. ' . $event['summary'] : '' );
+	}
+	$lines[] = '';
+	return $lines;
+}
 
+/**
+ * The latest journal posts.
+ *
+ * @return array<int, string>
+ */
+function cobble_ai_llms_journal_lines() {
 	$journal = get_posts(
 		array(
 			'post_type'      => 'post',
@@ -511,70 +685,185 @@ function cobble_ai_build_llms( $full = false ) {
 			'no_found_rows'  => true,
 		)
 	);
-	if ( $journal ) {
-		$lines[] = '## ' . __( 'Journal', 'cobbleandcandle-core' );
-		$lines[] = '';
-		foreach ( $journal as $post ) {
-			$lines[] = '- ' . cobble_ai_link( cobble_plain_title( $post ), (string) get_permalink( $post ) ) . ': ' . wp_date( 'Y-m-d', get_post_timestamp( $post ) );
-		}
-		$lines[] = '';
+	if ( ! $journal ) {
+		return array();
 	}
-
-	$lines[] = '## ' . __( 'Data for apps and assistants', 'cobbleandcandle-core' );
+	$lines = array( '## ' . __( 'Journal', 'cobbleandcandle-core' ), '' );
+	foreach ( $journal as $post ) {
+		$lines[] = '- ' . cobble_ai_link( cobble_plain_title( $post ), (string) get_permalink( $post ) ) . ': ' . wp_date( 'Y-m-d', get_post_timestamp( $post ) );
+	}
 	$lines[] = '';
+	return $lines;
+}
+
+/**
+ * Where else the same facts are: the JSON endpoints, the other text files and, when the owner allows them, the request tools.
+ *
+ * @param bool               $full      True in llms-full.txt, which does not point at the other text files.
+ * @param array<int, string> $subjects  One-subject files that have something to list.
+ * @param bool               $has_rooms Whether there are rooms.
+ * @return array<int, string>
+ */
+function cobble_ai_llms_data_lines( $full, array $subjects, $has_rooms ) {
+	$lines = array( '## ' . __( 'Data for apps and assistants', 'cobbleandcandle-core' ), '' );
+	if ( ! $full ) {
+		$about = array(
+			'llms-menu.txt'   => __( 'The menu on its own, every dish', 'cobbleandcandle-core' ),
+			'llms-rooms.txt'  => __( 'Rooms on their own, in full', 'cobbleandcandle-core' ),
+			'llms-events.txt' => __( 'Upcoming events on their own, in full', 'cobbleandcandle-core' ),
+		);
+		$lines[] = '- ' . cobble_ai_link( __( 'The same, with every dish, room and event in full', 'cobbleandcandle-core' ), home_url( '/llms-full.txt' ) );
+		foreach ( $subjects as $file ) {
+			$lines[] = '- ' . cobble_ai_link( $about[ $file ], home_url( '/' . $file ) );
+		}
+	}
 	$lines[] = '- ' . __( 'Menus as JSON (prices, diet tags, allergens, sold out today)', 'cobbleandcandle-core' ) . ': ' . rest_url( 'cobbleandcandle/v1/menus' );
-	if ( $rooms ) {
+	if ( $has_rooms ) {
 		$lines[] = '- ' . __( 'Room availability as JSON (full nights and prices; add ?from=YYYY-MM-DD&to=YYYY-MM-DD)', 'cobbleandcandle-core' ) . ': ' . rest_url( 'cobbleandcandle/v1/rooms/{room_id}/availability' );
 	}
-	if ( ! $full ) {
-		$lines[] = '- ' . cobble_ai_link( __( 'The same, with every dish, room and event in full', 'cobbleandcandle-core' ), home_url( '/llms-full.txt' ) );
+	if ( function_exists( 'wp_register_ability' ) && cobble_ai_enabled( 'ai_abilities' ) && \CobbleAndCandle\Core\AI\Settings::mcpWritesEnabled() ) {
+		$lines[] = '- ' . __( 'Assistants connected through the WordPress MCP Adapter can send table and room requests with the tools cobble-candle/request-table and cobble-candle/request-room. The venue confirms each request.', 'cobbleandcandle-core' );
 	}
 	$lines[] = '';
+	return $lines;
+}
+
+/**
+ * Build one text.
+ *
+ * The format follows https://llmstxt.org: a title, a one-line summary, then sections of links. It reads the same live data as the
+ * site and carries nothing that is not public.
+ *
+ * @param string $which index (llms.txt) | full | menu | rooms | events | concierge (the full facts with the menu last).
+ * @return string Markdown; '' when a one-subject file has nothing to list.
+ */
+function cobble_ai_build_llms( $which = 'index' ) {
+	$venues = cobble_ai_venues();
+
+	if ( 'menu' === $which || 'rooms' === $which || 'events' === $which ) {
+		if ( 'menu' === $which ) {
+			$about = __( 'Menu', 'cobbleandcandle-core' );
+			$body  = cobble_ai_llms_menu_lines( $venues, true );
+		} elseif ( 'rooms' === $which ) {
+			$about = __( 'Rooms', 'cobbleandcandle-core' );
+			$body  = cobble_ai_llms_room_lines( true );
+		} else {
+			$about = __( 'Events', 'cobbleandcandle-core' );
+			$body  = cobble_ai_llms_event_lines( true );
+		}
+		return $body ? implode( "\n", array_merge( cobble_ai_llms_header( $venues, $about ), $body ) ) : '';
+	}
+
+	$full   = 'index' !== $which;
+	$menu   = cobble_ai_llms_menu_lines( $venues, $full );
+	$rooms  = cobble_ai_llms_room_lines( $full );
+	$events = cobble_ai_llms_event_lines( $full );
+	$lines  = array_merge( cobble_ai_llms_header( $venues ), cobble_ai_llms_venue_lines( $venues ) );
+
+	if ( 'concierge' === $which ) {
+		// The menu goes last: when the facts have to be cut to fit a prompt, dishes are lost before rooms and events.
+		$lines = array_merge( $lines, $rooms, $events, cobble_ai_llms_journal_lines(), $menu );
+	} else {
+		$subjects = array_keys(
+			array_filter(
+				array(
+					'llms-menu.txt'   => (bool) $menu,
+					'llms-rooms.txt'  => (bool) $rooms,
+					'llms-events.txt' => (bool) $events,
+				)
+			)
+		);
+		$lines    = array_merge( $lines, $menu, $rooms, $events, cobble_ai_llms_journal_lines(), cobble_ai_llms_data_lines( $full, $subjects, (bool) $rooms ) );
+	}
 
 	/**
 	 * The finished llms.txt / llms-full.txt, for adding a section of your own (a policy note, a dress code, a press kit link).
 	 *
 	 * @param string $text Markdown.
-	 * @param bool   $full True for llms-full.txt.
+	 * @param bool   $full True for llms-full.txt (and the guest chat's facts, which are built the same way).
 	 */
-	return (string) apply_filters( 'cobble_llms_txt', implode( "\n", $lines ), (bool) $full );
+	return (string) apply_filters( 'cobble_llms_txt', implode( "\n", $lines ), $full );
 }
 
 /**
- * Cached llms text (an hour, and cleared whenever content or settings change).
+ * The cache name of a text.
  *
- * @param bool $full Full version.
+ * @param string $which As for cobble_ai_build_llms().
  * @return string
  */
-function cobble_ai_llms( $full = false ) {
-	$key  = $full ? 'cobble_llms_full' : 'cobble_llms';
+function cobble_ai_llms_key( $which ) {
+	return 'index' === $which ? 'cobble_llms' : 'cobble_llms_' . $which;
+}
+
+/**
+ * Cached text (an hour, and cleared whenever content or settings change).
+ *
+ * @param string $which As for cobble_ai_build_llms().
+ * @return string
+ */
+function cobble_ai_llms( $which = 'index' ) {
+	$key  = cobble_ai_llms_key( $which );
 	$text = get_transient( $key );
-	if ( ! is_string( $text ) || '' === $text ) {
-		$text = cobble_ai_build_llms( (bool) $full );
+	if ( ! is_string( $text ) ) {
+		// These are public texts in the site's language, even when the person whose visit rebuilds them uses another.
+		$switched = switch_to_locale( get_locale() );
+		$text     = cobble_ai_build_llms( $which );
+		if ( $switched ) {
+			restore_previous_locale();
+		}
 		set_transient( $key, $text, HOUR_IN_SECONDS );
 	}
 	return $text;
 }
 
 /**
- * Forget the cached llms text.
+ * Forget every cached text.
  */
 function cobble_ai_flush() {
-	delete_transient( 'cobble_llms' );
-	delete_transient( 'cobble_llms_full' );
+	foreach ( array( 'index', 'full', 'menu', 'rooms', 'events', 'concierge' ) as $which ) {
+		delete_transient( cobble_ai_llms_key( $which ) );
+	}
 }
 add_action( 'save_post', 'cobble_ai_flush' );
 add_action( 'deleted_post', 'cobble_ai_flush' );
 add_action( 'created_term', 'cobble_ai_flush' );
 add_action( 'edited_term', 'cobble_ai_flush' );
 add_action( 'delete_term', 'cobble_ai_flush' );
-add_action( 'update_option_cobbleandcandle_brand', 'cobble_ai_flush' );
-add_action( 'update_option_blogname', 'cobble_ai_flush' );
-add_action( 'update_option_blogdescription', 'cobble_ai_flush' );
+foreach ( array( 'cobbleandcandle_brand', 'cobble_ai', 'blogname', 'blogdescription', 'blog_public', 'timezone_string', 'gmt_offset', 'home', 'permalink_structure', 'WPLANG' ) as $cobble_ai_option ) {
+	add_action( 'add_option_' . $cobble_ai_option, 'cobble_ai_flush' );
+	add_action( 'update_option_' . $cobble_ai_option, 'cobble_ai_flush' );
+}
+unset( $cobble_ai_option );
 
 /**
- * Answer /llms.txt and /llms-full.txt. A real file with that name on the server is served by the web server before WordPress
- * runs, so an owner who wants to write their own only has to upload one.
+ * Forget the texts once, at the end of the request: one save can touch many fields.
+ */
+function cobble_ai_flush_later() {
+	add_action( 'shutdown', 'cobble_ai_flush' );
+}
+add_action( 'set_object_terms', 'cobble_ai_flush_later' );
+
+/**
+ * This plugin's own fields changed (the block editor, the importer and the sold-out switch write them after, or without,
+ * saving the post).
+ *
+ * @param mixed  $meta_id   Meta ID or IDs.
+ * @param int    $object_id Post or term ID.
+ * @param string $meta_key  Meta key.
+ */
+function cobble_ai_flush_on_meta( $meta_id, $object_id, $meta_key ) {
+	if ( 0 === strpos( (string) $meta_key, 'cobble_' ) ) {
+		cobble_ai_flush_later();
+	}
+}
+foreach ( array( 'added_post_meta', 'updated_post_meta', 'deleted_post_meta', 'added_term_meta', 'updated_term_meta', 'deleted_term_meta' ) as $cobble_ai_hook ) {
+	add_action( $cobble_ai_hook, 'cobble_ai_flush_on_meta', 10, 3 );
+}
+unset( $cobble_ai_hook );
+
+/**
+ * Answer /llms.txt and the files beside it. A real file with that name on the server is served by the web server before
+ * WordPress runs, so an owner who wants to write their own only has to upload one.
  *
  * @param \WP $wp WordPress environment.
  */
@@ -582,16 +871,21 @@ function cobble_ai_serve_llms( $wp ) {
 	if ( ! cobble_ai_enabled( 'ai_llms' ) || ! get_option( 'blog_public' ) ) {
 		return;
 	}
-	$path = trim( (string) ( $wp->request ?? '' ), '/' );
-	if ( ! in_array( $path, array( 'llms.txt', 'llms-full.txt' ), true ) ) {
+	$files = cobble_ai_llms_files();
+	$path  = trim( (string) ( $wp->request ?? '' ), '/' );
+	if ( ! isset( $files[ $path ] ) ) {
 		// Plain permalinks leave $wp->request empty: read the path from the request line instead.
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only compared with two fixed names, never printed.
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only compared with fixed names, never printed.
 		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_parse_url( wp_unslash( $_SERVER['REQUEST_URI'] ), PHP_URL_PATH ) : '';
 		$home = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );
 		$path = trim( '/' !== $home && 0 === strpos( $uri, $home ) ? substr( $uri, strlen( $home ) ) : $uri, '/' );
-		if ( ! in_array( $path, array( 'llms.txt', 'llms-full.txt' ), true ) ) {
+		if ( ! isset( $files[ $path ] ) ) {
 			return;
 		}
+	}
+	$text = cobble_ai_llms( $files[ $path ] );
+	if ( '' === $text ) {
+		return; // Nothing to list: WordPress answers 404.
 	}
 	$method = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : 'get';
 	status_header( 200 );
@@ -599,7 +893,7 @@ function cobble_ai_serve_llms( $wp ) {
 	header( 'X-Content-Type-Options: nosniff' );
 	header( 'Cache-Control: public, max-age=3600' );
 	if ( 'head' !== $method ) {
-		echo cobble_ai_llms( 'llms-full.txt' === $path ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plain text; every value went through cobble_ai_line() (tags stripped).
+		echo $text; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plain text; every value went through cobble_ai_line() (tags stripped).
 	}
 	exit;
 }
@@ -610,8 +904,8 @@ add_action( 'parse_request', 'cobble_ai_serve_llms' );
  * ---------------------------------------------------------------------------------------------------------------- */
 
 /**
- * The abilities: name => registration arguments. Every one is read-only, answers from public data, and needs no login, like
- * the pages it describes.
+ * The abilities: name => registration arguments. The ones defined here are read-only, answer from public data and need no
+ * login, like the pages they describe. `cobble_ai_abilities` adds the search and request tools (src/MCP).
  *
  * @return array<string, array<string, mixed>>
  */
@@ -634,10 +928,10 @@ function cobble_ai_abilities() {
 		'description' => 'A location slug from get-venue-info. Leave empty for every location.',
 	);
 
-	return array(
+	$abilities = array(
 		'cobbleandcandle/get-venue-info'          => array(
 			'label'               => __( 'Get venue information', 'cobbleandcandle-core' ),
-			'description'         => __( 'Returns each location’s address, phone, email, weekly opening hours, whether it is open right now, how to reserve a table, ordering links and accepted payments. Use it to answer “where are you”, “are you open” and “how do I book”.', 'cobbleandcandle-core' ),
+			'description'         => __( 'Returns each location’s address, phone, email, weekly opening hours, upcoming holiday hours, whether it is open right now, how to reserve a table, ordering links and accepted payments. Use it to answer “where are you”, “are you open” and “how do I book”.', 'cobbleandcandle-core' ),
 			'category'            => 'cobbleandcandle',
 			'input_schema'        => array(
 				'type'                 => 'object',
@@ -780,6 +1074,12 @@ function cobble_ai_abilities() {
 			'meta'                => $meta,
 		),
 	);
+	/**
+	 * The assistant tools: ability name => wp_register_ability() arguments.
+	 *
+	 * @param array<string, array<string, mixed>> $abilities Abilities.
+	 */
+	return (array) apply_filters( 'cobble_ai_abilities', $abilities );
 }
 
 /**
@@ -890,7 +1190,7 @@ function cobble_ai_register_ability_category() {
 		'cobbleandcandle',
 		array(
 			'label'       => __( 'Restaurant, menu and stays', 'cobbleandcandle-core' ),
-			'description' => __( 'Read-only information about this venue: opening hours, menus, events and rooms.', 'cobbleandcandle-core' ),
+			'description' => __( 'This venue: opening hours, menus, events and rooms, and requests the owner confirms.', 'cobbleandcandle-core' ),
 		)
 	);
 }
@@ -947,8 +1247,12 @@ function cobble_ai_status_checks() {
 	} elseif ( ! function_exists( 'wp_register_ability' ) ) {
 		$checks[] = array( __( 'Assistant tools', 'cobbleandcandle-core' ), 'info', __( 'They need WordPress 6.9 or newer. Everything else on this list works without them.', 'cobbleandcandle-core' ) );
 	} else {
+		$tools = count( cobble_ai_abilities() );
+		if ( ! \CobbleAndCandle\Core\AI\Settings::mcpWritesEnabled() ) {
+			$tools -= count( array_intersect( array( 'cobble-candle/request-table', 'cobble-candle/request-room' ), array_keys( cobble_ai_abilities() ) ) );
+		}
 		/* translators: %d: number of tools */
-		$checks[] = array( __( 'Assistant tools', 'cobbleandcandle-core' ), 'ok', sprintf( _n( '%d read-only tool is available to AI assistants.', '%d read-only tools are available to AI assistants.', count( cobble_ai_abilities() ), 'cobbleandcandle-core' ), count( cobble_ai_abilities() ) ) );
+		$checks[] = array( __( 'Assistant tools', 'cobbleandcandle-core' ), 'ok', sprintf( _n( '%d tool is available to AI assistants.', '%d tools are available to AI assistants.', $tools, 'cobbleandcandle-core' ), $tools ) );
 	}
 
 	return $checks;

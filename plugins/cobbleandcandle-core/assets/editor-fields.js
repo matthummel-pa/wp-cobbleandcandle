@@ -75,7 +75,7 @@
 	 * "Describe your holiday hours": the owner types a sentence, the server turns it into rows, and they are added to the
 	 * list below as unsaved changes. Only shown when WordPress has an AI provider (window.ccFieldsAi is set by the server).
 	 */
-	function HolidayAiBar( { rows, onChange } ) {
+	function HolidayAiBar() {
 		const ai = window.ccFieldsAi && window.ccFieldsAi.holiday;
 		const postId = useSelect( ( select ) => select( 'core/editor' ).getCurrentPostId(), [] );
 		const [ text, setText ] = useState( '' );
@@ -92,12 +92,15 @@
 				.then( ( result ) => {
 					const found = Array.isArray( result.rows ) ? result.rows : [];
 					const byDate = new Map( found.map( ( row ) => [ row.date, row ] ) );
+					// Read the list as it is now: it, or another field, may have been edited while the answer was on its way.
+					const now = ( wp.data.select( 'core/editor' ).getEditedPostAttribute( 'meta' ) || {} ).cobble_holiday_hours;
+					const rows = Array.isArray( now ) ? now : [];
 					// A date typed in again replaces its old row; every other row stays as it was.
 					const kept = rows.filter( ( row ) => ! row.date || ! byDate.has( row.date ) );
 					const merged = kept.concat( found ).sort( ( a, b ) => String( a.date || '~' ).localeCompare( String( b.date || '~' ) ) );
 					const warnings = Array.isArray( result.warnings ) && result.warnings.length ? ' ' + result.warnings.join( ' ' ) : '';
 					if ( found.length ) {
-						onChange( merged );
+						wp.data.dispatch( 'core/editor' ).editPost( { meta: { cobble_holiday_hours: merged } } );
 						setMessage( ai.added.replace( '%d', String( found.length ) ) + warnings );
 					} else {
 						setMessage( ai.none + warnings );
@@ -132,7 +135,7 @@
 		return el(
 			BaseControl,
 			{ label: field.label, __nextHasNoMarginBottom: true },
-			field.ai === 'holiday-hours' && el( HolidayAiBar, { rows, onChange } ),
+			field.ai === 'holiday-hours' && el( HolidayAiBar ),
 			rows.map( ( row, i ) =>
 				el(
 					'div',

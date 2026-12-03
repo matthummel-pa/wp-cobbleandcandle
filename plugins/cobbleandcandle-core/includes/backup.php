@@ -172,6 +172,7 @@ function cobble_backup_reset_brand() {
 		}
 	}
 	update_option( 'cobbleandcandle_brand', cobble_sanitize_settings( $keep ) );
+	delete_option( 'cobble_ai' ); // The guest chat and AI-assistant requests go back to off.
 	return array( __( 'brand fields and logo (the webhook, message retention and uninstall settings were kept)', 'cobbleandcandle-core' ) );
 }
 

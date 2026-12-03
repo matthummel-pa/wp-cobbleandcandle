@@ -46,16 +46,19 @@ final class RateLimiter {
 		if ( wp_using_ext_object_cache() ) {
 			wp_cache_add( $name, 0, self::CACHE_GROUP, $window );
 			$count = wp_cache_incr( $name, 1, self::CACHE_GROUP );
-			return false === $count ? 1 : (int) $count;
+			return false === $count ? PHP_INT_MAX : (int) $count; // A cache that cannot count refuses.
 		}
 
 		global $wpdb;
 		// Without a persistent cache a transient is a row in the options table. Start it (with its expiry) once, then
 		// add one in the database itself: two requests at the same moment each get their own number.
-		if ( false === get_transient( $name ) ) {
-			set_transient( $name, 0, $window );
-		}
 		$row = '_transient_' . $name;
+		if ( false === get_transient( $name ) ) {
+			// INSERT IGNORE, not set_transient(): a request that arrives a moment later must not put the count back to zero.
+			add_option( '_transient_timeout_' . $name, time() + $window, '', false );
+			$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, '0', 'off')", $row ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- starting the atomic counter.
+			wp_cache_delete( 'notoptions', 'options' );
+		}
 		$changed = $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = option_value + 1 WHERE option_name = %s", $row ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- an atomic counter has to be one statement.
 		if ( ! $changed ) {
 			// The row is gone (cleaned up between the two steps): start it again at this hit, never at zero.
@@ -74,6 +77,10 @@ final class RateLimiter {
 	 */
 	public static function ip(): string {
 		$ip = function_exists( 'cobble_client_ip' ) ? cobble_client_ip() : '';
+		// An IPv4 visitor written the IPv6 way keeps their own address.
+		if ( preg_match( '/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i', $ip, $mapped ) ) {
+			return $mapped[1];
+		}
 		if ( str_contains( $ip, ':' ) ) {
 			$packed = inet_pton( $ip );
 			if ( false !== $packed && 16 === strlen( $packed ) ) {

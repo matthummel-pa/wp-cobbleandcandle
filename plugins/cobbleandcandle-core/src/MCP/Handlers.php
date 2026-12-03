@@ -1,6 +1,6 @@
 <?php
 /**
- * What each ability does. Read abilities share the house's public data (Data\Offerings). The two write abilities
+ * What the abilities in this folder do. The search reads the house's public data (Data\Offerings). The two write abilities
  * check the same rules as the booking forms, then call the same functions the forms call, so a request that comes
  * from an AI assistant arrives as the same pending request in the same place.
  *
@@ -44,155 +44,9 @@ final class Handlers {
 	}
 
 	/**
-	 * Locations with hours and how to book.
-	 *
-	 * @return array<string, mixed>
-	 */
-	public static function getLocations(): array {
-		return array( 'locations' => Offerings::locations() );
-	}
-
-	/**
-	 * Hours for a location over a few days.
-	 *
-	 * @param array<string, mixed>|null $input location_id, date, days.
-	 * @return array<string, mixed>|\WP_Error
-	 */
-	public static function getHours( $input = null ): array|\WP_Error {
-		$input    = is_array( $input ) ? $input : array();
-		$location = Offerings::location( absint( $input['location_id'] ?? 0 ) );
-		if ( ! $location ) {
-			return self::noLocation();
-		}
-		$date = isset( $input['date'] ) ? sanitize_text_field( (string) $input['date'] ) : Offerings::today();
-		if ( ! cobble_is_valid_date( $date ) ) {
-			return new \WP_Error( 'cobble_invalid_date', __( 'Use a real date as YYYY-MM-DD.', 'cobbleandcandle-core' ), array( 'status' => 400 ) );
-		}
-		$days = min( 14, max( 1, absint( $input['days'] ?? 1 ) ) );
-		$out  = array();
-		for ( $i = 0; $i < $days; $i++ ) {
-			$day = gmdate( 'Y-m-d', strtotime( $date . ' 12:00:00 UTC +' . $i . ' days' ) );
-			$out[] = Offerings::day( $location['id'], $day );
-		}
-		return array(
-			'location_id' => $location['id'],
-			'location'    => $location['name'],
-			'timezone'    => $location['timezone'],
-			'status_now'  => $location['status'],
-			'days'        => $out,
-		);
-	}
-
-	/**
-	 * Menus and dishes.
-	 *
-	 * @param array<string, mixed>|null $input location_id, menu, include_sold_out.
-	 * @return array<string, mixed>
-	 */
-	public static function getMenu( $input = null ): array|\WP_Error {
-		$limited = self::throttleRead();
-		if ( $limited ) {
-			return $limited;
-		}
-		$input    = is_array( $input ) ? $input : array();
-		$location = absint( $input['location_id'] ?? 0 );
-		$name     = isset( $input['menu'] ) ? strtolower( sanitize_text_field( (string) $input['menu'] ) ) : '';
-		$sold     = ! array_key_exists( 'include_sold_out', $input ) || ! empty( $input['include_sold_out'] );
-		$menus    = array();
-		foreach ( Offerings::menus() as $menu ) {
-			if ( '' !== $name && strtolower( $menu['name'] ) !== $name ) {
-				continue;
-			}
-			$sections = array();
-			foreach ( $menu['sections'] as $section ) {
-				$items = array_values(
-					array_filter(
-						$section['items'],
-						static fn( array $item ) => ( $sold || ! $item['sold_out'] ) && self::servedAt( $item, $location )
-					)
-				);
-				if ( $items ) {
-					$section['items'] = $items;
-					$sections[]       = $section;
-				}
-			}
-			if ( $sections ) {
-				$menu['sections'] = $sections;
-				$menus[]          = $menu;
-			}
-		}
-		return array(
-			'currency' => Offerings::currency(),
-			'menus'    => $menus,
-			'notes'    => self::allergenNote(),
-		);
-	}
-
-	/**
-	 * Rooms, with a quote and availability when dates are given.
-	 *
-	 * @param array<string, mixed>|null $input check_in, check_out, guests.
-	 * @return array<string, mixed>|\WP_Error
-	 */
-	public static function getRooms( $input = null ): array|\WP_Error {
-		$limited = self::throttleRead();
-		if ( $limited ) {
-			return $limited;
-		}
-		$input     = is_array( $input ) ? $input : array();
-		$check_in  = isset( $input['check_in'] ) ? sanitize_text_field( (string) $input['check_in'] ) : '';
-		$check_out = isset( $input['check_out'] ) ? sanitize_text_field( (string) $input['check_out'] ) : '';
-		$guests    = max( 1, absint( $input['guests'] ?? 1 ) );
-		$dated     = '' !== $check_in && '' !== $check_out;
-		if ( ( '' !== $check_in ) !== ( '' !== $check_out ) ) {
-			return new \WP_Error( 'cobble_need_both_dates', __( 'Send both check_in and check_out, or neither.', 'cobbleandcandle-core' ), array( 'status' => 400 ) );
-		}
-		$rooms = array();
-		foreach ( Offerings::rooms() as $room ) {
-			if ( $dated ) {
-				$data      = cobble_room( $room['id'] );
-				$problem   = cobble_stay_problem( $data, $check_in, $check_out, $guests );
-				$room['available'] = '' === $problem;
-				$room['stay']      = array(
-					'check_in'  => $check_in,
-					'check_out' => $check_out,
-					'nights'    => count( cobble_stay_nights( $check_in, $check_out ) ),
-					'problem'   => '' === $problem ? '' : self::stayProblemText( $data, $check_in, $check_out, $guests, $problem ),
-					'total'     => '' === $problem ? (float) cobble_stay_total( $data, $check_in, $check_out ) : 0.0,
-				);
-			}
-			$rooms[] = $room;
-		}
-		return array(
-			'currency' => Offerings::currency(),
-			'rooms'    => $rooms,
-		);
-	}
-
-	/**
-	 * Upcoming events.
-	 *
-	 * @param array<string, mixed>|null $input from, limit, location_id.
-	 * @return array<string, mixed>
-	 */
-	public static function getEvents( $input = null ): array {
-		$input    = is_array( $input ) ? $input : array();
-		$from     = isset( $input['from'] ) && cobble_is_valid_date( (string) $input['from'] ) ? (string) $input['from'] : Offerings::today();
-		$limit    = min( 50, max( 1, absint( $input['limit'] ?? 20 ) ) );
-		$location = absint( $input['location_id'] ?? 0 );
-		$events   = array_values(
-			array_filter(
-				Offerings::events( 100 ),
-				static fn( array $event ) => $event['end_date'] >= $from && ( ! $location || ! $event['location_id'] || $event['location_id'] === $location )
-			)
-		);
-		return array( 'events' => array_slice( $events, 0, $limit ) );
-	}
-
-	/**
 	 * Search dishes, rooms and events with several limits at once.
 	 *
-	 * @param array<string, mixed>|null $input type, query, max_price, exclude_allergens, diet, date, amenities, location_id, limit, include_unknown_allergens.
+	 * @param array<string, mixed>|null $input type, query, max_price, exclude_allergens, diet, date, amenities, guests, location, limit, include_unknown_allergens.
 	 * @return array<string, mixed>|\WP_Error
 	 */
 	public static function search( $input = null ): array|\WP_Error {
@@ -229,7 +83,11 @@ final class Handlers {
 		}
 		$query     = strtolower( sanitize_text_field( (string) ( $input['query'] ?? '' ) ) );
 		$max_price = isset( $input['max_price'] ) && is_numeric( $input['max_price'] ) ? (float) $input['max_price'] : null;
-		$location  = absint( $input['location_id'] ?? 0 );
+		$wanted    = sanitize_title( (string) ( $input['location'] ?? '' ) );
+		$location  = '' === $wanted ? 0 : Offerings::locationId( $wanted );
+		if ( '' !== $wanted && ! $location ) {
+			return self::noLocation();
+		}
 		$limit     = min( 25, max( 1, absint( $input['limit'] ?? 10 ) ) );
 		$guests    = absint( $input['guests'] ?? 0 );
 		$unknown   = ! empty( $input['include_unknown_allergens'] );
@@ -322,7 +180,7 @@ final class Handlers {
 	/**
 	 * Send a table request for a location.
 	 *
-	 * @param array<string, mixed>|null $input location_id, date, time, party_size, guest_name, email, phone, dietary_notes.
+	 * @param array<string, mixed>|null $input location, date, time, party_size, guest_name, email, phone, dietary_notes.
 	 * @return array<string, mixed>|\WP_Error
 	 */
 	public static function requestTable( $input = null ): array|\WP_Error {
@@ -337,7 +195,7 @@ final class Handlers {
 		}
 
 		$choices  = cobble_reservation_choices();
-		$location = absint( $input['location_id'] ?? 0 );
+		$location = Offerings::locationId( sanitize_title( (string) ( $input['location'] ?? '' ) ) );
 		$date     = sanitize_text_field( (string) ( $input['date'] ?? '' ) );
 		$time     = sanitize_text_field( (string) ( $input['time'] ?? '' ) );
 		$party    = (string) absint( $input['party_size'] ?? 0 );
@@ -387,8 +245,8 @@ final class Handlers {
 				$day && $day['closed']
 					/* translators: 1: location, 2: date, 3: holiday name or empty */
 					? sprintf( __( '%1$s is closed on %2$s. %3$s', 'cobbleandcandle-core' ), $place['name'], $date, (string) $day['holiday'] )
-					/* translators: 1: location, 2: time */
-					: sprintf( __( '%1$s cannot take a table request for %2$s. Choose one of available_times.', 'cobbleandcandle-core' ), $place['name'], $time ),
+					/* translators: 1: location, 2: time, 3: date, 4: list of times */
+					: sprintf( __( '%1$s cannot take a table request for %2$s on %3$s. Times that can be requested that day: %4$s.', 'cobbleandcandle-core' ), $place['name'], $time, $date, empty( $day['slots'] ) ? __( 'none', 'cobbleandcandle-core' ) : implode( ', ', $day['slots'] ) ),
 				array(
 					'status'          => 409,
 					'hours'           => $day['hours'] ?? '',
@@ -422,14 +280,14 @@ final class Handlers {
 			return new \WP_Error( 'cobble_request_failed', __( 'The request could not be sent. Ask the guest to call the house.', 'cobbleandcandle-core' ), array( 'status' => 500, 'phone' => $place['phone'] ) );
 		}
 		return array(
-			'reference'   => $result['stored'] ? 'CC-T-' . $result['stored'] : 'CC-T-' . strtoupper( substr( md5( $email . $date . $time ), 0, 6 ) ),
-			'status'      => 'pending',
-			'location_id' => $location,
-			'location'    => $place['name'],
-			'date'        => $date,
-			'time'        => $time,
-			'party_size'  => (int) $party,
-			'message'     => __( 'Request received. This is a request, not a confirmed table: the house will confirm by email or phone.', 'cobbleandcandle-core' ),
+			'reference'     => $result['stored'] ? 'CC-T-' . $result['stored'] : 'CC-T-' . strtoupper( substr( md5( $email . $date . $time ), 0, 6 ) ),
+			'status'        => 'pending',
+			'location'      => $place['slug'],
+			'location_name' => $place['name'],
+			'date'          => $date,
+			'time'          => $time,
+			'party_size'    => (int) $party,
+			'message'       => __( 'Request received. This is a request, not a confirmed table: the house will confirm by email or phone.', 'cobbleandcandle-core' ),
 		);
 	}
 
@@ -460,7 +318,7 @@ final class Handlers {
 		$notes     = sanitize_textarea_field( (string) ( $input['notes'] ?? '' ) );
 
 		if ( ! $room || 'publish' !== get_post_status( $room['id'] ) || post_password_required( $room['id'] ) ) {
-			return new \WP_Error( 'cobble_no_room', __( 'That room was not found. Use get-rooms for the list.', 'cobbleandcandle-core' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'cobble_no_room', __( 'That room was not found. Use cobbleandcandle/get-rooms for the list.', 'cobbleandcandle-core' ), array( 'status' => 404 ) );
 		}
 		if ( cobble_over_limit( array( array( $name, 200 ), array( $email, 254 ), array( $phone, 40 ), array( $notes, 4000 ) ) ) || '' === $name || ! is_email( $email ) ) {
 			return new \WP_Error( 'cobble_invalid_contact', __( 'A guest name and a valid email address are needed.', 'cobbleandcandle-core' ), array( 'status' => 400 ) );
@@ -746,6 +604,6 @@ final class Handlers {
 	 * @return \WP_Error
 	 */
 	private static function noLocation(): \WP_Error {
-		return new \WP_Error( 'cobble_no_location', __( 'That location was not found. Use get-locations for the list.', 'cobbleandcandle-core' ), array( 'status' => 404 ) );
+		return new \WP_Error( 'cobble_no_location', __( 'That location was not found. Use cobbleandcandle/get-venue-info for the list.', 'cobbleandcandle-core' ), array( 'status' => 404 ) );
 	}
 }
