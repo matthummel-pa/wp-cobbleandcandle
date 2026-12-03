@@ -2,7 +2,7 @@
 # This is the check that the pruned, packed zip still runs: no source checkout, no dev dependencies, MySQL, the
 # bundled Core plugin installed from inside the theme, seeded demo content, front end and wp-admin.
 #
-# Matrix: PHP 8.3 and 8.4, WordPress 6.6 (the theme's minimum) and the latest release.
+# Matrix: PHP 8.3, 8.4 and 8.5, WordPress 6.6 (the theme's minimum) and the latest release.
 # What fails the job: a non-200 page, an error message in a page, a missing theme asset or font, a failed admin
 # login, or PHP fatals, warnings or notices in debug.log. PHP deprecations are reported as a warning only.
 #
@@ -95,6 +95,7 @@ jobs:
           - { php: '8.3', wp: '6.6.2' }
           - { php: '8.3', wp: 'latest' }
           - { php: '8.4', wp: 'latest' }
+          - { php: '8.5', wp: 'latest' }
           # The same theme zip with the Demo Bar plugin installed on top, the way the demo site is set up.
           - { php: '8.3', wp: 'latest', variant: 'demo' }
 
