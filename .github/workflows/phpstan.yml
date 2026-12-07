@@ -35,15 +35,5 @@ jobs:
       - name: Install dependencies
         run: composer install --no-interaction --no-progress --prefer-dist
 
-      # TEMPORARY: prints a generated baseline so it can be committed. Removed before review.
-      - name: Generate baseline (temporary)
-        run: |
-          vendor/bin/phpstan analyse --memory-limit=3G --no-progress --generate-baseline=/tmp/baseline.neon --allow-empty-baseline || true
-          wc -l /tmp/baseline.neon
-          echo "BASELINE-BEGIN"
-          gzip -c /tmp/baseline.neon | base64 -w 2000
-          echo "BASELINE-END"
-
       - name: PHPStan
         run: vendor/bin/phpstan analyse --memory-limit=3G --no-progress
-        continue-on-error: true

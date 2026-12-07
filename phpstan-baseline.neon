@@ -1,2 +1,277 @@
 parameters:
-	ignoreErrors: []
+	ignoreErrors:
+		-
+			message: '#^PHPDoc type array of property App\\View\\Composers\\App\:\:\$views is not covariant with PHPDoc type array\<string\> of overridden property Roots\\Acorn\\View\\Composer\:\:\$views\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/View/Composers/App.php
+
+		-
+			message: '#^Right side of && is always false\.$#'
+			identifier: booleanAnd.rightAlwaysFalse
+			count: 1
+			path: app/admin.php
+
+		-
+			message: '#^Function public_path not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: app/setup.php
+
+		-
+			message: '#^Offset ''methods'' on array\{methods\: array\<string, string\>, note\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/theme.php
+
+		-
+			message: '#^Offset ''note'' on array\{methods\: array\<string, string\>, note\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/theme.php
+
+		-
+			message: '#^Parameter \#1 \$args of function wp_nav_menu expects array\{menu\?\: int\|string\|WP_Term, menu_class\?\: string, menu_id\?\: string, container\?\: string, container_class\?\: string, container_id\?\: string, container_aria_label\?\: string, fallback_cb\?\: \(callable\(\)\: mixed\)\|false, \.\.\.\}, array\{theme_location\: string, container\: false, menu_class\: string, items_wrap\: ''\<ul class\="%%2\$s"\>%%3…'', depth\: 1, fallback_cb\: false, echo\: false\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/theme.php
+
+		-
+			message: '#^Function cobbleandcandle_fs\(\) has invalid return type Freemius\.$#'
+			identifier: class.notFound
+			count: 1
+			path: functions.php
+
+		-
+			message: '#^Function cobbleandcandle_preflight not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: functions.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''42939'' and '''' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: functions.php
+
+		-
+			message: '#^Constant COBBLE_CORE_URL not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: plugins/cobbleandcandle-core/includes/admin-ui.php
+
+		-
+			message: '#^Offset ''search'' on array\{search\: array\<int, string\>, training\: array\<int, string\>\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: plugins/cobbleandcandle-core/includes/ai.php
+
+		-
+			message: '#^Offset ''training'' on array\{search\: array\<int, string\>, training\: array\<int, string\>\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: plugins/cobbleandcandle-core/includes/ai.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: plugins/cobbleandcandle-core/includes/ai.php
+
+		-
+			message: '#^Property WP\:\:\$request \(string\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: plugins/cobbleandcandle-core/includes/ai.php
+
+		-
+			message: '#^Function cobble_backup_export_look\(\) should return array\<string, string\> but returns array\<string, array\<string, array\<string, string\>\>\|string\>\.$#'
+			identifier: return.type
+			count: 1
+			path: plugins/cobbleandcandle-core/includes/backup.php
+
+		-
+			message: '#^Constant COBBLE_CORE_DIR not found\.$#'
+			identifier: constant.notFound
+			count: 2
+			path: plugins/cobbleandcandle-core/includes/blocks.php
+
+		-
+			message: '#^Constant COBBLE_CORE_URL not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: plugins/cobbleandcandle-core/includes/blocks.php
+
+		-
+			message: '#^Constant COBBLE_CORE_URL not found\.$#'
+			identifier: constant.notFound
+			count: 2
+			path: plugins/cobbleandcandle-core/includes/classic-form.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: plugins/cobbleandcandle-core/includes/classic-form.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 1
+			path: plugins/cobbleandcandle-core/includes/classic-form.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: plugins/cobbleandcandle-core/includes/classic-form.php
+
+		-
+			message: '#^Call to function is_array\(\) with array\<string, string\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: plugins/cobbleandcandle-core/includes/colors.php
+
+		-
+			message: '#^Constant COBBLE_CORE_URL not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: plugins/cobbleandcandle-core/includes/colors.php
+
+		-
+			message: '#^Offset ''label'' on array\{label\: string, title\: string, sw\: array\{string, string\}\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: plugins/cobbleandcandle-core/includes/colors.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: plugins/cobbleandcandle-core/includes/connections.php
+
+		-
+			message: '#^Constant COBBLE_CORE_URL not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: plugins/cobbleandcandle-core/includes/fields.php
+
+		-
+			message: '#^Function cobble_status_windows\(\) should return array\{week\: array\<int, array\{int, int\}\|null\>, holidays\: array\<string, array\{int, int\}\|null\>\} but returns array\{week\: non\-empty\-list\<array\{int, int\}\|null\>, holidays\: stdClass\}\.$#'
+			identifier: return.type
+			count: 1
+			path: plugins/cobbleandcandle-core/includes/hours.php
+
+		-
+			message: '#^Action callback returns array\{ok\: int, failed\: int\} but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: plugins/cobbleandcandle-core/includes/ical.php
+
+		-
+			message: '#^Constant COBBLE_CORE_URL not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: plugins/cobbleandcandle-core/includes/newsletter.php
+
+		-
+			message: '#^Function cobble_reservation_choices\(\) should return array\{party\: array\<int, string\>, seating\: array\<int, string\>, occasions\: array\<int, string\>\} but returns array\{party\: array\{''1'', ''2'', ''3'', ''4'', ''5'', ''6'', ''7'', ''8''\}, seating\: array\{any\: string, dining\: string, bar\: string, outdoors\: string\}, occasions\: array\{none\: string, birthday\: string, anniversary\: string, business\: string, other\: string\}\}\.$#'
+			identifier: return.type
+			count: 1
+			path: plugins/cobbleandcandle-core/includes/reservations.php
+
+		-
+			message: '#^Call to function is_array\(\) with array\{term_id\: int, term_taxonomy_id\: int\|numeric\-string\}\|array\{term_id\: string, term_taxonomy_id\: string\} will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: plugins/cobbleandcandle-core/includes/seed-images.php
+
+		-
+			message: '#^Call to function is_wp_error\(\) with int\<0, max\> will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: plugins/cobbleandcandle-core/includes/seed-images.php
+
+		-
+			message: '#^Constant COBBLE_CORE_DIR not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: plugins/cobbleandcandle-core/includes/seed-images.php
+
+		-
+			message: '#^Constant COBBLE_CORE_DIR not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: plugins/cobbleandcandle-core/includes/seed.php
+
+		-
+			message: '#^Constant COBBLE_CORE_URL not found\.$#'
+			identifier: constant.notFound
+			count: 2
+			path: plugins/cobbleandcandle-core/includes/settings.php
+
+		-
+			message: '#^Call to function is_wp_error\(\) with WP_Error will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: plugins/cobbleandcandle-core/includes/status.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: plugins/cobbleandcandle-core/includes/status.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between '''' and non\-empty\-string will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: plugins/cobbleandcandle-core/includes/support-docs.php
+
+		-
+			message: '#^Constant COBBLE_CORE_URL not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: plugins/cobbleandcandle-core/includes/support.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: plugins/cobbleandcandle-core/includes/tickets.php
+
+		-
+			message: '#^Parameter \#4 \$autoload of function add_option expects bool\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: plugins/cobbleandcandle-core/includes/tickets.php
+
+		-
+			message: '#^Call to function is_array\(\) with array\<int, array\<string, array\<string, array\{schedule\: string\|false, args\: array\<mixed\>, interval\?\: int\<0, max\>\}\>\>\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: plugins/cobbleandcandle-core/includes/webhooks.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 3
+			path: plugins/cobbleandcandle-core/includes/webhooks.php
+
+		-
+			message: '#^Constant COBBLE_CORE_URL not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: plugins/cobbleandcandle-core/src/AI/AdminWorkflows.php
+
+		-
+			message: '#^Constant COBBLE_CORE_DIR not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: plugins/cobbleandcandle-core/src/Blocks/Concierge/Concierge.php
+
+		-
+			message: '#^Constant COBBLE_CORE_URL not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: plugins/cobbleandcandle-core/src/Blocks/Concierge/Concierge.php
