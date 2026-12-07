@@ -1,0 +1,39 @@
+name: PHPStan
+
+# Static analysis for the theme PHP and the Core plugin (phpstan.neon.dist, level 5).
+# Existing findings are recorded in phpstan-baseline.neon, so only new ones fail the check.
+
+on:
+  pull_request:
+    paths:
+      - '**.php'
+      - 'phpstan*.neon*'
+      - 'composer.json'
+      - 'composer.lock'
+      - '.github/workflows/phpstan.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phpstan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  phpstan:
+    name: PHPStan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: PHPStan
+        run: vendor/bin/phpstan analyse --memory-limit=3G --no-progress
