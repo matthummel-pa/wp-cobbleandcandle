@@ -64,7 +64,7 @@ export function seatingSlots( windows, iso, now = new Date() ) {
 		iso === isoDate( now )
 			? now.getHours() * 60 + now.getMinutes() + 30
 			: -1;
-	const step = Math.max( 5, Number( windows.step ) || 30 );
+	const step = Math.max( 1, Number( windows.step ) || 30 );
 	const slots = [];
 	for ( let m = range[ 0 ]; m <= range[ 1 ]; m += step ) {
 		if ( m < soonest ) {

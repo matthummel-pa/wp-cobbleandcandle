@@ -15,18 +15,22 @@ import { store, getContext, getElement } from '@wordpress/interactivity';
 import { addDays, isoDate, lang, seatingSlots } from '../../js/booking';
 
 const MONTHS_AHEAD = 11;
-const FETCH_DAYS = 380;
+// Longest stay the server accepts (cobble_stay_problem in the Core plugin).
+const MAX_NIGHTS = 30;
 
 /**
  * Nights of a stay: every date from check-in up to (not including) check-out.
  *
- * @param {string} from Check-in (ISO).
- * @param {string} to   Check-out (ISO).
+ * Stops one night past `limit`, so a caller can tell a stay that is too long without walking a typed-in decade.
+ *
+ * @param {string} from  Check-in (ISO).
+ * @param {string} to    Check-out (ISO).
+ * @param {number} limit Longest stay worth listing in full.
  * @return {string[]} ISO dates.
  */
-export function nightsBetween( from, to ) {
+export function nightsBetween( from, to, limit = MAX_NIGHTS ) {
 	const out = [];
-	for ( let d = from; d < to && out.length < 400; d = addDays( d, 1 ) ) {
+	for ( let d = from; d < to && out.length <= limit; d = addDays( d, 1 ) ) {
 		out.push( d );
 	}
 	return out;
@@ -143,7 +147,9 @@ function update( context ) {
 			: [];
 
 	let problem = '';
-	if ( stay.length && stay.length < minNights ) {
+	if ( stay.length > MAX_NIGHTS ) {
+		problem = context.labels.max;
+	} else if ( stay.length && stay.length < minNights ) {
 		problem = context.labels.min;
 	} else if ( stay.some( ( n ) => full.has( n ) ) ) {
 		problem = context.labels.taken;
@@ -164,6 +170,9 @@ function update( context ) {
 	context.minOut = context.checkIn
 		? addDays( context.checkIn, minNights )
 		: context.tomorrow;
+	context.maxOut = context.checkIn
+		? addDays( context.checkIn, MAX_NIGHTS )
+		: null;
 	context.needDates = ! context.checkIn;
 	context.noDinnerSlots =
 		!! context.checkIn && context.dinnerSlots.length === 0;
@@ -265,8 +274,15 @@ store( 'cobbleandcandle/room-details', {
 				} ).format( new Date( 2024, 0, 1 + i ) ), // 1 Jan 2024 was a Monday.
 			} ) );
 			update( context );
+			// Through the last night of the last month the calendar can show (exclusive end: the 1st after it).
+			const base = new Date( `${ context.today }T12:00` );
 			const to = isoDate(
-				new Date( Date.now() + FETCH_DAYS * 86400000 )
+				new Date(
+					base.getFullYear(),
+					base.getMonth() + MONTHS_AHEAD + 2,
+					1,
+					12
+				)
 			);
 			try {
 				const url = new URL( context.rest );

@@ -47,6 +47,7 @@
       'noDinnerSlots' => false,
       'needDates' => true,
       'minOut' => $tomorrow,
+      'maxOut' => null,
       'months' => [],
       'weekdays' => [],
       'atStart' => true,
@@ -58,6 +59,8 @@
       'labels' => [
           /* translators: %d: minimum number of nights */
           'min' => sprintf(_n('Minimum stay %d night.', 'Minimum stay %d nights.', $room['min_nights'], 'cobbleandcandle'), $room['min_nights']),
+          /* translators: %d: longest stay in nights */
+          'max' => sprintf(__('Stays can be up to %d nights. For longer stays, please contact us.', 'cobbleandcandle'), 30),
           'taken' => __('Some of those nights are taken. Please choose other dates.', 'cobbleandcandle'),
           /* translators: %d: number of nights (1) */
           'nights' => __('%d night', 'cobbleandcandle'),
@@ -275,7 +278,7 @@
 
               <div class="form-grid">
                 <div class="field"><label for="{{ $uid }}-in">{{ __('Check-in', 'cobbleandcandle') }} <span class="req" aria-hidden="true">*</span></label><input id="{{ $uid }}-in" name="cobble_check_in" type="date" min="{{ wp_date('Y-m-d') }}" required data-wp-bind--value="context.checkIn" data-wp-on--change="actions.setCheckIn"></div>
-                <div class="field"><label for="{{ $uid }}-out">{{ __('Check-out', 'cobbleandcandle') }} <span class="req" aria-hidden="true">*</span></label><input id="{{ $uid }}-out" name="cobble_check_out" type="date" min="{{ wp_date('Y-m-d', strtotime('+1 day')) }}" required data-wp-bind--value="context.checkOut" data-wp-bind--min="context.minOut" data-wp-on--change="actions.setCheckOut"></div>
+                <div class="field"><label for="{{ $uid }}-out">{{ __('Check-out', 'cobbleandcandle') }} <span class="req" aria-hidden="true">*</span></label><input id="{{ $uid }}-out" name="cobble_check_out" type="date" min="{{ wp_date('Y-m-d', strtotime('+1 day')) }}" required data-wp-bind--value="context.checkOut" data-wp-bind--min="context.minOut" data-wp-bind--max="context.maxOut" data-wp-on--change="actions.setCheckOut"></div>
               </div>
               <p class="hint" aria-live="polite" data-wp-text="context.problem"></p>
               <div class="stay-total" hidden data-wp-bind--hidden="!context.total" aria-live="polite"><span data-wp-text="context.nightsLabel"></span><b data-wp-text="context.total"></b></div>
