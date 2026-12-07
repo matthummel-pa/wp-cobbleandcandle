@@ -53,6 +53,40 @@ export function stayTotal( nights, priceNight, priceWeekend ) {
 }
 
 /**
+ * First day after the last month the calendar can show from `today` (the exclusive end of the availability fetch).
+ *
+ * @param {string} today ISO date.
+ * @return {string} ISO date.
+ */
+function calendarEnd( today ) {
+	const base = new Date( `${ today }T12:00` );
+	return isoDate(
+		new Date(
+			base.getFullYear(),
+			base.getMonth() + MONTHS_AHEAD + 2,
+			1,
+			12
+		)
+	);
+}
+
+/**
+ * Booked nights for a range from the room's REST route, or null when the request fails.
+ *
+ * @param {string} rest REST URL.
+ * @param {string} from First night (ISO).
+ * @param {string} to   Exclusive end (ISO).
+ * @return {Promise<Object|null>} Response body.
+ */
+async function fetchAvailability( rest, from, to ) {
+	const url = new URL( rest );
+	url.searchParams.set( 'from', from );
+	url.searchParams.set( 'to', to );
+	const res = await window.fetch( url, { credentials: 'same-origin' } );
+	return res.ok ? res.json() : null;
+}
+
+/**
  * The two months shown, with each day's state.
  *
  * @param {Object} context The form's context.
@@ -274,29 +308,32 @@ store( 'cobbleandcandle/room-details', {
 				} ).format( new Date( 2024, 0, 1 + i ) ), // 1 Jan 2024 was a Monday.
 			} ) );
 			update( context );
-			// Through the last night of the last month the calendar can show (exclusive end: the 1st after it).
-			const base = new Date( `${ context.today }T12:00` );
-			const to = isoDate(
-				new Date(
-					base.getFullYear(),
-					base.getMonth() + MONTHS_AHEAD + 2,
-					1,
-					12
-				)
-			);
 			try {
-				const url = new URL( context.rest );
-				url.searchParams.set( 'from', context.today );
-				url.searchParams.set( 'to', to );
-				const res = yield window.fetch( url, {
-					credentials: 'same-origin',
-				} );
-				if ( ! res.ok ) {
-					return;
+				let from = context.today;
+				let to = calendarEnd( from );
+				const full = new Set();
+				// A page rendered before midnight on a month's last day (or served from cache) can carry an older
+				// "today" than the server's: fetch again for any month that shifts into view, so every shown night is
+				// covered before the calendar appears.
+				for ( let tries = 0; tries < 2; tries++ ) {
+					const data = yield fetchAvailability(
+						context.rest,
+						from,
+						to
+					);
+					if ( ! data ) {
+						return;
+					}
+					( data.full || [] ).forEach( ( n ) => full.add( n ) );
+					context.today = data.today || context.today;
+					const end = calendarEnd( context.today );
+					if ( end <= to ) {
+						break;
+					}
+					from = to;
+					to = end;
 				}
-				const data = yield res.json();
-				booked.set( context.rest, new Set( data.full || [] ) );
-				context.today = data.today || context.today;
+				booked.set( context.rest, full );
 				context.ready = true;
 				update( context );
 			} catch {
