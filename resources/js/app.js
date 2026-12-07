@@ -3,12 +3,11 @@ import Alpine from 'alpinejs'
 const root = document.documentElement
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])'
 
-/* Locations and open-now settings from the Core plugin (printed by the Site Header as JSON). */
+/* Locations from the Core plugin (printed by the Site Header as JSON). */
 function readJson(id, fallback) {
   try { return JSON.parse(document.getElementById(id)?.textContent || '') } catch { return fallback }
 }
 const LOCATIONS = readJson('cobble-locations', [])
-const STATUS = readJson('cobble-status', {})
 
 /* The visitor's location: ?loc= (what the server rendered), then their saved choice, then the first.
    The saved cookie is applied here rather than on the server so cached pages stay shareable. */
@@ -20,134 +19,39 @@ function initialLocation() {
   const wanted = new URLSearchParams(location.search).get('loc') || saved || root.dataset.loc || ''
   return Math.max(0, LOCATIONS.findIndex((l) => l.slug === wanted))
 }
-const initial = initialLocation()
-
-/* Open-now status, recomputed in the browser in the restaurant's timezone (mirrors cobble_location_status). */
 const pad = (n) => String(n).padStart(2, '0')
-function siteNow() {
-  const tz = STATUS.tz || ''
-  let y, mo, d, h, mi
-  if (tz.includes('/')) {
-    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map((p) => [p.type, p.value]))
-    ;({ year: y, month: mo, day: d, hour: h, minute: mi } = parts)
-  } else {
-    const m = tz.match(/^([+-])(\d{2}):(\d{2})$/)
-    const offset = m ? (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3])) : 0
-    const t = new Date(Date.now() + offset * 60000)
-    ;[y, mo, d, h, mi] = [t.getUTCFullYear(), pad(t.getUTCMonth() + 1), pad(t.getUTCDate()), t.getUTCHours(), t.getUTCMinutes()]
-  }
-  return { date: new Date(Date.UTC(Number(y), Number(mo) - 1, Number(d))), minutes: Number(h) * 60 + Number(mi) }
-}
-const isoDay = (date) => date.toISOString().slice(0, 10)
-const addDays = (date, n) => new Date(date.getTime() + n * 86400000)
-function windowOn(windows, date) {
-  const iso = isoDay(date)
-  if (windows.holidays && iso in windows.holidays) return windows.holidays[iso]
-  return windows.week[(date.getUTCDay() + 6) % 7]
-}
-function timeLabel(minutes) {
-  const L = STATUS.labels
-  const m = ((minutes % 1440) + 1440) % 1440
-  if (L.clock24) return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`
-  if (m === 0) return L.midnight
-  if (m === 720) return L.noon
-  const h = Math.floor(m / 60), h12 = h % 12 || 12, suffix = h < 12 ? 'am' : 'pm'
-  return m % 60 ? `${h12}:${pad(m % 60)}${suffix}` : `${h12}${suffix}`
-}
-function computeStatus(windows) {
-  const L = STATUS.labels
-  const { date, minutes } = siteNow()
-  const open = (left, close) => ({ state: left <= 60 ? 'warn' : 'open', text: (left <= 60 ? L.soon : L.open).replace('%s', timeLabel(close)) })
-  const yesterday = windowOn(windows, addDays(date, -1))
-  if (yesterday && yesterday[1] > 1440 && minutes < yesterday[1] - 1440) return open(yesterday[1] - 1440 - minutes, yesterday[1])
-  const today = windowOn(windows, date)
-  if (today && minutes >= today[0] && minutes < today[1]) return open(today[1] - minutes, today[1])
-  if (today && minutes < today[0]) return { state: 'off', text: L.opensToday.replace('%s', timeLabel(today[0])) }
-  for (let k = 1; k <= 7; k++) {
-    const day = addDays(date, k)
-    const w = windowOn(windows, day)
-    if (w) {
-      const when = k === 1 ? L.tomorrow : new Intl.DateTimeFormat(root.lang || undefined, { weekday: 'short', timeZone: 'UTC' }).format(day)
-      return { state: 'off', text: L.opensLater.replace('%1$s', when).replace('%2$s', timeLabel(w[0])) }
-    }
-  }
-  return { state: 'off', text: L.closed }
-}
 
-/* Site-wide state: the current location (§8). */
+/* Site-wide state: the current location (§8), for the blocks still on Alpine (mobile bar, locations explorer,
+   reservations). The source of truth is the Core plugin's "cobbleandcandle/site" Interactivity API store, which owns
+   the location switcher and the open-now clock. This store mirrors it through document events:
+   - cobble:location { index } and cobble:status { statuses } come from the Interactivity store;
+   - setLocation() asks it with cobble:choose-location { slug }. If nothing answers (an older Core plugin, or a page
+     without the store), it sets the location itself so the page keeps working. */
 Alpine.store('site', {
   locations: LOCATIONS,
-  current: initial,
+  current: initialLocation(),
   get loc() {
     return this.locations[this.current] || { name: '', phone: '', tel: '', map_url: '', order_url: '', order_links: [], status: { state: 'off', text: '' } }
   },
   setLocation(index) {
-    if (!this.locations[index]) return
+    const loc = this.locations[index]
+    if (!loc) return
+    const asked = new CustomEvent('cobble:choose-location', { detail: { slug: loc.slug }, cancelable: true })
+    if (!document.dispatchEvent(asked)) return // Handled: cobble:location follows.
     this.current = index
-    root.dataset.loc = this.locations[index].slug
-    document.cookie = `cobble_loc=${encodeURIComponent(this.locations[index].slug)};path=/;max-age=31536000;samesite=lax`
+    root.dataset.loc = loc.slug
+    document.cookie = `cobble_loc=${encodeURIComponent(loc.slug)};path=/;max-age=31536000;samesite=lax`
     document.cookie = 'cc_loc=;path=/;max-age=0;samesite=lax' // The pre-1.0 cookie, so it can no longer win.
   },
-  /* Recompute every location's status; badges bound to the store update reactively, the rest by slug. */
-  refreshStatus() {
-    if (!STATUS.labels) return
-    this.locations.forEach((loc) => {
-      if (!loc.windows) return
-      loc.status = computeStatus(loc.windows)
-      document.querySelectorAll(`[data-status-of="${CSS.escape(loc.slug)}"]`).forEach((el) => {
-        el.dataset.state = loc.status.state
-        const text = el.querySelector('.status-t')
-        if (text) text.textContent = loc.status.text
-      })
+  init() {
+    document.addEventListener('cobble:location', (e) => {
+      if (this.locations[e.detail?.index]) this.current = e.detail.index
+    })
+    document.addEventListener('cobble:status', (e) => {
+      ;(e.detail?.statuses || []).forEach((status, i) => { if (this.locations[i] && status) this.locations[i].status = status })
     })
   },
-  init() {
-    root.dataset.loc = this.loc.slug || root.dataset.loc
-    this.refreshStatus()
-    setInterval(() => this.refreshStatus(), 60000)
-  },
 })
-
-/* Location switcher: button + listbox with roving focus (HANDOFF §8). */
-Alpine.data('locationSwitcher', () => ({
-  open: false,
-  options() {
-    return [...this.$refs.list.querySelectorAll('[role="option"]')]
-  },
-  show() {
-    this.open = true
-    this.$nextTick(() => this.options()[Alpine.store('site').current]?.focus())
-  },
-  close(returnFocus = false) {
-    if (!this.open) return
-    this.open = false
-    if (returnFocus) this.$refs.button.focus()
-  },
-  toggle() {
-    this.open ? this.close() : this.show()
-  },
-  /* "Change location" buttons elsewhere dispatch cobble-open-locations; only a visible switcher answers. */
-  openFromPage() {
-    if (!this.$el.offsetParent) return
-    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
-    this.show()
-  },
-  choose(index) {
-    Alpine.store('site').setLocation(index)
-    this.close(true)
-  },
-  keys(event) {
-    const items = this.options()
-    const at = items.indexOf(document.activeElement)
-    const go = (i) => { event.preventDefault(); items[(i + items.length) % items.length]?.focus() }
-    if (event.key === 'ArrowDown') go(at + 1)
-    else if (event.key === 'ArrowUp') go(at - 1)
-    else if (event.key === 'Home') go(0)
-    else if (event.key === 'End') go(items.length - 1)
-    else if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (at > -1) this.choose(at) }
-    else if (event.key === 'Tab') this.close()
-  },
-}))
 
 /* ARIA tabs (menu teaser, menu page): arrows / Home / End, roving tabindex (HANDOFF §8). */
 Alpine.data('tabs', () => ({
@@ -167,82 +71,6 @@ Alpine.data('tabs', () => ({
     else if (event.key === 'ArrowLeft') go(this.active - step)
     else if (event.key === 'Home') go(0)
     else if (event.key === 'End') go(count - 1)
-  },
-}))
-
-/* Full menu: dietary filters (AND logic) and per-location availability, with a live count (HANDOFF §3, §8). */
-Alpine.data('menuFilter', () => ({
-  diets: [],
-  avoid: [],
-  query: '',
-  view: 'list',
-  summary: '',
-  init() {
-    this.view = this.$root.dataset.view || 'list'
-    // A visitor's own choice of layout is remembered on this device.
-    try { const saved = localStorage.getItem('cobble-menu-view'); if (saved === 'list' || saved === 'photos') this.view = saved } catch {}
-    Alpine.effect(() => this.apply())
-  },
-  setView(view) {
-    this.view = view
-    try { localStorage.setItem('cobble-menu-view', view) } catch {}
-  },
-  clear() {
-    this.diets = []
-    this.avoid = []
-    this.query = ''
-  },
-  /* Print the menu being looked at ('current') or every menu ('all'). The print styles read data-printing on the page. */
-  print(scope) {
-    // The other menus are hidden with the hidden attribute, which no print style can override: show them for the print and put them back after.
-    const others = scope === 'all' ? [...this.$root.querySelectorAll('.menu-panel[hidden]')] : []
-    const done = () => {
-      delete root.dataset.printing
-      others.forEach((el) => { el.hidden = true })
-      window.removeEventListener('afterprint', done)
-    }
-    others.forEach((el) => { el.hidden = false })
-    root.dataset.printing = scope
-    window.addEventListener('afterprint', done)
-    window.print()
-  },
-  apply() {
-    const slug = Alpine.store('site').loc.slug || ''
-    const diets = [...this.diets]
-    const avoid = [...this.avoid]
-    const query = this.query.trim().toLowerCase()
-    const filtering = diets.length > 0 || avoid.length > 0 || query !== ''
-    let hidden = 0
-    this.$root.querySelectorAll('.mrow, .dish').forEach((el) => {
-      const diet = (el.dataset.diet || '').split(' ')
-      const allergens = (el.dataset.allergens || '').split(' ').filter(Boolean)
-      const locs = (el.dataset.locs || '').split(' ').filter(Boolean)
-      const here = !slug || !locs.length || locs.includes(slug)
-      const match = diets.every((d) => diet.includes(d)) && !avoid.some((a) => allergens.includes(a)) && (!query || (el.dataset.search || '').includes(query))
-      el.hidden = !(here && match)
-      if (here && !match) hidden++
-    })
-    // A section emptied by filters says so; one with nothing served at this location disappears.
-    this.$root.querySelectorAll('.mcat').forEach((section) => {
-      const empty = !section.querySelector('.mrow:not([hidden]), .dish:not([hidden])')
-      const note = section.querySelector('.mcat-empty')
-      section.hidden = empty && (!filtering || !note)
-      if (note) note.hidden = !empty
-    })
-    const { hiddenOne, hiddenMany } = this.$root.dataset
-    this.summary = !filtering ? '' : hidden === 1 ? hiddenOne : hiddenMany.replace('%d', hidden)
-  },
-}))
-
-/* Menu section links: aria-current follows the section in view (IntersectionObserver scrollspy). */
-Alpine.data('catbar', () => ({
-  current: '',
-  init() {
-    const links = [...this.$el.querySelectorAll('a[href^="#"]')]
-    this.current = links[0]?.hash.slice(1) || ''
-    if (!('IntersectionObserver' in window)) return
-    const spy = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) this.current = e.target.id }), { rootMargin: '-30% 0px -60% 0px' })
-    links.forEach((a) => { const section = document.getElementById(a.hash.slice(1)); if (section) spy.observe(section) })
   },
 }))
 

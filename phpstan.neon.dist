@@ -16,6 +16,10 @@ parameters:
         - app
         - functions.php
         - plugins/cobbleandcandle-core
+    # The Core plugin's path constants come from plugin_dir_path()/plugin_dir_url(), which PHPStan
+    # cannot follow; the bootstrap declares them with their types.
+    bootstrapFiles:
+        - .github/phpstan/bootstrap.php
     # WP-CLI is not in the WordPress stubs; the Core plugin registers WP-CLI commands.
     scanFiles:
         - vendor/php-stubs/wp-cli-stubs/wp-cli-stubs.php

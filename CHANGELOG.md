@@ -2,6 +2,29 @@
 
 All notable changes to the Cobble & Candle theme and the Cobble & Candle Core plugin. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.8.0] — 2026-12-07
+
+Block editor and front end move to WordPress's own APIs for four blocks: Hours Strip, Full Menu, CTA Band and Location Details. Theme and Cobble & Candle Core now need **WordPress 6.9**. Core is now 1.8.0.
+
+### Added
+
+- **Real editor controls** for the four pilot blocks, built with `@wordpress/scripts` in `plugins/cobbleandcandle-core` (`npm ci && npm run build`, output in `build/`). Each has its own `edit.js` with block toolbar and sidebar controls; the server still renders the block through Blade, so saved pages are unchanged.
+- **Full Menu variations:** Full menu, Photo menu, Simple list and Takeaway menu, in the inserter.
+- **Location Details: choose a location** in the sidebar (or leave it on Automatic), and a "Location Details (own booking page)" variation.
+- **Block bindings source `cobbleandcandle/location`.** Paragraphs, headings, buttons and images can show a location's name, address, phone, today's hours, map, booking or order link, parking, transit or accessibility notes. Location Details binds its own reserve link and label (WordPress 6.9 `block_bindings_supported_attributes`).
+- **CTA Band anchor:** the band can take an HTML anchor. Bands saved before 1.8.0 are upgraded by a block deprecation the next time the page is opened, with no "This block contains unexpected content" warning.
+
+### Changed
+
+- **Open-now hours, the location switcher and the menu filters now use the WordPress Interactivity API** instead of Alpine. A shared store (`cobbleandcandle/site`, script module `@cobbleandcandle/site`) owns the current location and its open/closed status; the header, hours strip, switcher and menu read from it. The status is still worked out in PHP first, so the first paint is correct without JavaScript.
+- Alpine's `site` store stays for the blocks not converted yet, kept in step with the new store through the `cobble:location`, `cobble:status` and `cobble:choose-location` events.
+- The theme zip build and CI build the Core plugin's blocks before packing; `node_modules` and the lockfile stay out of the zip.
+- `.wp-env.json` loads the Core plugin.
+
+### Removed
+
+- The inline `cobble-status` JSON in the header (the Interactivity state replaces it).
+
 ## [1.7.0] — 2026-12-03
 
 Optional AI helpers, a guest chat, more llms files and three more assistant tools, in Cobble & Candle Core. Core is now 1.7.0. Everything that calls an AI model needs WordPress 7.0 and a provider (Settings → Connectors); the guest chat and requests from AI assistants also need a switch turned on. New owner guide: [AI helpers, guest chat and assistant requests](docs/guide/ai.md).

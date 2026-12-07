@@ -2,14 +2,14 @@
 Theme Name:         Cobble & Candle
 Theme URI:          https://matthummel.com/themes/cobbleandcandle/
 Description:        A WordPress block theme for restaurants, taverns, cafés and inns: live open-now hours, diet-filtered menus, table and room bookings with iCal sync, events, a journal and a guided setup. Built on Sage 11.
-Version:            1.7.0
+Version:            1.8.0
 Author:             Matt Hummel
 Author URI:         https://matthummel.com/
 Text Domain:        cobbleandcandle
 License:            GPL-2.0-or-later
 License URI:        https://www.gnu.org/licenses/gpl-2.0.html
 Requires PHP:       8.3
-Requires at least:  6.6
+Requires at least:  6.9
 Tested up to:       7.1
 Domain Path:        /resources/lang
 Tags:               full-site-editing, rtl-language-support, block-patterns, block-styles, style-variations, custom-logo, translation-ready, accessibility-ready, one-column, wide-blocks, food-and-drink

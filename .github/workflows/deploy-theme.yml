@@ -35,11 +35,22 @@ jobs:
         with:
           node-version: '22'
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            plugins/cobbleandcandle-core/package-lock.json
 
       - name: Composer (production)
         run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
 
       - name: Build assets
+        run: |
+          npm ci
+          npm run build
+
+      # The Core plugin's block editors and Interactivity API modules (@wordpress/scripts, out to build/).
+      # pack-theme.sh refuses to pack a plugin without them.
+      - name: Build the Core plugin's blocks
+        working-directory: plugins/cobbleandcandle-core
         run: |
           npm ci
           npm run build
@@ -58,7 +69,7 @@ jobs:
 
       - name: Pack companion plugin zip
         run: |
-          (cd plugins && zip -rq "$GITHUB_WORKSPACE/cobbleandcandle-core.zip" cobbleandcandle-core -x '*.DS_Store')
+          (cd plugins && zip -rq "$GITHUB_WORKSPACE/cobbleandcandle-core.zip" cobbleandcandle-core -x '*.DS_Store' 'cobbleandcandle-core/node_modules/*' 'cobbleandcandle-core/package-lock.json')
 
       - name: Publish release theme-latest
         uses: softprops/action-gh-release@v2

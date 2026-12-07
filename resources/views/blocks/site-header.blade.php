@@ -17,21 +17,22 @@
 @endphp
 <div {!! $wrapper !!} x-data="siteHeader">
   @if ($locations)
+    {{-- For the theme's Alpine store, which mirrors the Core plugin's Interactivity store (resources/js/app.js). --}}
     <script type="application/json" id="cobble-locations">{!! \App\locations_json() !!}</script>
-    <script type="application/json" id="cobble-status">{!! \App\status_json() !!}</script>
   @endif
   @if ($showUtility)
-    <div class="util" role="region" aria-label="{{ __('Contact', 'cobbleandcandle') }}">
+    {{-- Location switcher, tonight's status and phone: the Core plugin's "cobbleandcandle/site" Interactivity store. --}}
+    <div class="util" role="region" aria-label="{{ __('Contact', 'cobbleandcandle') }}" data-wp-interactive="cobbleandcandle/site" data-wp-init="callbacks.boot">
       <div class="container util-in">
         <div class="util-l">
           @if (count($locations) > 1)
             @include('partials.location-switcher', ['locations' => $locations, 'current' => $current])
           @endif
           @if ($current)
-            <span class="util-status"><x-status :status="$current['status']" bind="$store.site.loc.status" /></span>
+            <span class="util-status"><x-status :status="$current['status']" wp="state.loc.status" /></span>
           @endif
           @if ($phone !== '')
-            <a class="util-phone" href="{!! esc_url('tel:'.preg_replace('/[^0-9+]/', '', $phone)) !!}" @if ($current) :href="$store.site.loc.tel" @endif><x-icon name="phone" /><span @if ($current) x-text="$store.site.loc.phone" @endif>{{ $phone }}</span></a>
+            <a class="util-phone" href="{!! esc_url('tel:'.preg_replace('/[^0-9+]/', '', $phone)) !!}" @if ($current) data-wp-bind--href="state.loc.tel" @endif><x-icon name="phone" /><span @if ($current) data-wp-text="state.loc.phone" @endif>{{ $phone }}</span></a>
           @endif
         </div>
       </div>

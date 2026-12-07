@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- WordPress **6.6+** and PHP **8.3+** (ask your host; most offer 8.3).
+- WordPress **6.9+** and PHP **8.3+** (ask your host; most offer 8.3).
 - “Post name” permalinks and a city timezone (Settings → General). The setup wizard reminds you.
 - An email setup that works. Install [WP Mail SMTP](https://wordpress.org/plugins/wp-mail-smtp/) if your host’s mail is unreliable.
 

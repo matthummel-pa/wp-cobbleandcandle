@@ -1,28 +1,145 @@
 {
-  "$schema": "https://schemas.wp.org/trunk/block.json",
-  "apiVersion": 3,
-  "name": "cobbleandcandle/full-menu",
-  "title": "Full Menu",
-  "category": "cobbleandcandle",
-  "description": "Every menu as tabs, with section links, search, dietary and allergen filters, a list or photo layout, print, chef's picks, the allergen key and an order card.",
-  "keywords": ["menu", "dishes", "food", "allergens", "filter"],
-  "textdomain": "cobbleandcandle-core",
-  "attributes": {
-    "picks": { "type": "number", "default": 3 },
-    "pdfUrl": { "type": "string", "default": "" },
-    "allergenNote": { "type": "string", "default": "Please tell your server about any allergies before ordering. Our kitchens handle nuts, gluten and shellfish; we cannot guarantee any dish is allergen-free." },
-    "orderTitle": { "type": "string", "default": "Order online" },
-    "orderText": { "type": "string", "default": "Collect from any of our houses from 5pm." },
-    "orderUrl": { "type": "string", "default": "" },
-    "defaultView": { "type": "string", "default": "list", "enum": ["list", "photos"] },
-    "columns": { "type": "number", "default": 2 },
-    "showSearch": { "type": "boolean", "default": true },
-    "showAllergenFilter": { "type": "boolean", "default": true },
-    "showViewToggle": { "type": "boolean", "default": true },
-    "showPrint": { "type": "boolean", "default": true },
-    "showOrderTop": { "type": "boolean", "default": true },
-    "showCalories": { "type": "boolean", "default": false },
-    "showUpdated": { "type": "boolean", "default": true }
-  },
-  "supports": { "html": false, "align": ["full"] }
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "cobbleandcandle/full-menu",
+	"title": "Full Menu",
+	"category": "cobbleandcandle",
+	"description": "Every menu as tabs, with section links, search, dietary and allergen filters, a list or photo layout, print, chef's picks, the allergen key and an order card.",
+	"keywords": [ "menu", "dishes", "food", "allergens", "filter" ],
+	"textdomain": "cobbleandcandle-core",
+	"attributes": {
+		"picks": {
+			"type": "number",
+			"default": 3
+		},
+		"pdfUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"allergenNote": {
+			"type": "string",
+			"default": "Please tell your server about any allergies before ordering. Our kitchens handle nuts, gluten and shellfish; we cannot guarantee any dish is allergen-free."
+		},
+		"orderTitle": {
+			"type": "string",
+			"default": "Order online"
+		},
+		"orderText": {
+			"type": "string",
+			"default": "Collect from any of our houses from 5pm."
+		},
+		"orderUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"defaultView": {
+			"type": "string",
+			"default": "list",
+			"enum": [ "list", "photos" ]
+		},
+		"columns": {
+			"type": "number",
+			"default": 2
+		},
+		"showSearch": {
+			"type": "boolean",
+			"default": true
+		},
+		"showAllergenFilter": {
+			"type": "boolean",
+			"default": true
+		},
+		"showViewToggle": {
+			"type": "boolean",
+			"default": true
+		},
+		"showPrint": {
+			"type": "boolean",
+			"default": true
+		},
+		"showOrderTop": {
+			"type": "boolean",
+			"default": true
+		},
+		"showCalories": {
+			"type": "boolean",
+			"default": false
+		},
+		"showUpdated": {
+			"type": "boolean",
+			"default": true
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [ "full" ],
+		"interactivity": true
+	},
+	"icon": "food",
+	"editorScript": "file:./index.js",
+	"viewScriptModule": [ "file:./view.js", "@cobbleandcandle/site" ],
+	"variations": [
+		{
+			"name": "full",
+			"title": "Full Menu",
+			"description": "Every tool: search, dietary and allergen filters, list or photo layout, print and the order card.",
+			"icon": "food",
+			"isDefault": true,
+			"scope": [ "inserter", "transform" ],
+			"attributes": {
+				"defaultView": "list",
+				"showSearch": true,
+				"showAllergenFilter": true,
+				"showViewToggle": true,
+				"showPrint": true
+			}
+		},
+		{
+			"name": "photo",
+			"title": "Photo Menu",
+			"description": "Opens on dish photos, with chef's picks hidden so the photos lead.",
+			"icon": "format-gallery",
+			"scope": [ "inserter", "transform" ],
+			"attributes": {
+				"defaultView": "photos",
+				"picks": 0
+			},
+			"isActive": [ "defaultView" ]
+		},
+		{
+			"name": "simple",
+			"title": "Simple Menu",
+			"description": "Just the menus and the dietary filter: no search, allergen filter, layout switch, print or order button.",
+			"icon": "list-view",
+			"scope": [ "inserter", "transform" ],
+			"attributes": {
+				"showSearch": false,
+				"showAllergenFilter": false,
+				"showViewToggle": false,
+				"showPrint": false,
+				"showOrderTop": false,
+				"picks": 0
+			},
+			"isActive": [
+				"showSearch",
+				"showAllergenFilter",
+				"showViewToggle",
+				"showPrint"
+			]
+		},
+		{
+			"name": "takeaway",
+			"title": "Takeaway Menu",
+			"description": "Leads with the Order online button and the order card; no print buttons.",
+			"icon": "cart",
+			"scope": [ "inserter", "transform" ],
+			"attributes": {
+				"showOrderTop": true,
+				"orderTitle": "Order online",
+				"showPrint": false,
+				"picks": 0
+			},
+			"isActive": [ "showOrderTop", "showPrint", "picks" ]
+		}
+	]
 }
