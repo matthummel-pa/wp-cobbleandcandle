@@ -82,7 +82,7 @@ reviews:
 
       Blockers:
       - Who can call it: every REST route, admin-post and AJAX handler, and ability names who may run it. Logged-in actions check current_user_can() with the narrowest capability that fits; a nonce alone is not a permission check.
-      - Which records: when a handler takes a post, booking, location, ticket, room or user ID from the request, a protected operation must confirm the object exists and is the expected post type, and check the capability for that object, for example current_user_can( 'edit_post', $id ), not only a general capability such as edit_posts. A capability check alone does not establish the post type. Intentional public reads (for example room availability and prices) need no capability, but must still confirm the object exists, is the expected post type and is publicly visible before returning anything.
+      - Which records: when a handler takes a post, booking, location, ticket, room or user ID from the request, a protected operation must confirm the object exists and check the capability for that object, not only a general capability such as edit_posts. For a post ID that means the expected post type plus, for example, current_user_can( 'edit_post', $id ): a capability check alone does not establish the post type. For a user ID that means get_userdata() plus, for example, current_user_can( 'edit_user', $id ); post-type checks apply to post objects only. Intentional public reads (for example room availability and prices) need no capability, but must still confirm the object exists, is the expected post type and is publicly visible before returning anything.
       - permission_callback set to __return_true is allowed only for truly public reads, and the same line must carry a comment saying why it is public and what data it returns. Flag any new one without that comment, and any public route that returns guest names, emails, phone numbers, notes or booking details.
       - Public guest forms cannot require a capability: they need a nonce, a rate limit or honeypot, strict validation against an allow-list, and must never echo request data back unescaped. Every status the handler redirects back with must be one the receiving template handles (for example sent, invalid, expired, error, busy, and closed or full for event sign-ups); flag a status with no matching message.
       - Webhooks and calendar or third-party callbacks verify the signature or secret with hash_equals() before doing any work, and never log the secret or the full payload.
@@ -190,6 +190,16 @@ reviews:
     instructions: GitHub Actions workflows, release, deploy, or packaging scripts.
   - label: documentation
     instructions: Only docs, changelog, readme, or AI rule files changed.
+  pre_merge_checks:
+    custom_checks:
+    - name: Access rules documented and tested
+      mode: warning
+      instructions: |-
+        Applies only when the PR adds or changes who can do something: a REST permission_callback, a current_user_can() check, a nonce check, an admin-post or AJAX handler, an ability's permission, or a webhook signature check. Pass with "not applicable" for any other PR.
+        When it applies, pass only if both are true:
+        1. The PR description says who can perform the action, which records they can reach, and what a denied request returns.
+        2. The PR adds or updates a test or a documented manual check for a denied request (for example a smoke-test step, a WP-CLI or curl command with the expected 401, 403 or 404, or an automated test).
+        Otherwise fail and say which of the two is missing.
   finishing_touches:
     unit_tests:
       enabled: false
