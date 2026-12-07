@@ -1,7 +1,7 @@
 <?php
 /**
  * PHPStan only: constants the Core plugin defines at runtime (cobbleandcandle-core.php).
- * Not loaded by WordPress and left out of the theme zip.
+ * Not loaded by WordPress; .github is left out of the theme zip.
  *
  * @package cobbleandcandle
  */
