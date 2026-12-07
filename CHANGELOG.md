@@ -8,6 +8,7 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 - **README:** features list matched to the code at 1.8.0 (block, template and pattern counts, WordPress 6.9, the AI features from 1.6 and 1.7), a new "Custom Gutenberg blocks" section on the four React editors, the Interactivity API store, the CTA Band deprecation and block bindings, the PHPStan and zip smoke test workflows, and corrected descriptions of the sibling themes.
 - **Screenshots retaken from a running 1.8.0 install:** the theme's `screenshot.png` (it still showed the illustrated hero from before the photo hero), the home, menu filter, room and phone shots, and four new block editor shots (`e-*.jpg`).
+- **Theme zip:** the packed `screenshot.jpg` is now saved at quality 74 (was 84), so the new photo screenshot keeps the zip under its 9 MB budget.
 
 ## [1.8.0] — 2026-12-07
 
