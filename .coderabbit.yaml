@@ -1,0 +1,245 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit review settings for Cobble & Candle (pilot repo for the WordPress rollout).
+# This file replaces the settings saved in the CodeRabbit dashboard for this repository.
+# Reproducible checks (wp-review, Pint, zip smoke test) stay the merge requirements;
+# CodeRabbit adds review comments on top and does not block merges.
+language: en-US
+tone_instructions: Plain and direct, no filler or praise padding. Lead with the problem, then the fix. Tag every
+  finding [Blocker], [Should fix] or [Nit]. Link developer.wordpress.org or roots.io docs when citing a rule.
+early_access: false
+reviews:
+  profile: assertive
+  high_level_summary: true
+  high_level_summary_instructions: 'Write for a theme changelog reader. 1) One sentence on what changed and why.
+    2) Bullets grouped as Added / Changed / Fixed, visitor-facing or site-owner-facing changes first. 3) ''Check
+    on the site'': the pages, blocks, or wp-admin screens to click through after install. 4) Call out anything that
+    needs a Blade cache clear, a new build, a database or option change, or a version bump. No marketing language.'
+  poem: false
+  in_progress_fortune: false
+  sequence_diagrams: false
+  collapse_walkthrough: true
+  changed_files_summary: true
+  review_details: true
+  suggested_reviewers: false
+  suggested_labels: true
+  auto_apply_labels: false
+  auto_review:
+    enabled: true
+    drafts: false
+    auto_incremental_review: true
+    auto_pause_after_reviewed_commits: 5
+    ignore_title_keywords:
+    - wip
+    - do not review
+    - '[skip review]'
+  merge_risk_instructions: 'Cobble & Candle is a commercial WordPress theme with a bundled Core plugin. Merging
+    to main publishes the theme-latest zip, and tags release to GitHub and Freemius. High risk: form, AJAX, admin-post
+    and REST handlers; anything reading request input; capability or nonce logic; SQL; theme updater, licensing
+    (Freemius) and deploy/release workflows; custom post type, taxonomy, meta key or option name changes; WooCommerce
+    template overrides; changes under plugins/. Moderate: Blade templates, block render callbacks, block.json attributes
+    (renames break saved content), theme.json, vite.config.js base path. Low: docs, CHANGELOG, copy, CSS token tweaks,
+    AI rule files under .cursor/ and .claude/.'
+  path_filters:
+  - '!public/build/**'
+  - '!vendor/**'
+  - '!node_modules/**'
+  - '!**/*.min.js'
+  - '!**/*.min.css'
+  - '!**/*.map'
+  - '!**/*.mo'
+  - '!**/*.pot'
+  - '!resources/lang/.views/**'
+  - '!docs/mockups/**/*.html'
+  - '!docs/mockups/src/**'
+  path_instructions:
+  - path: '**/*.php'
+    instructions: |-
+      WordPress theme PHP on Sage 11 / Acorn, PHP 8.3. Laravel Pint owns formatting: do not comment on whitespace, brace style, naming style or PSR vs WordPress formatting.
+
+      Blockers:
+      - Output: every dynamic value is escaped at the point of output with esc_html(), esc_attr(), esc_url(), esc_js() or wp_kses_post(). Translated strings use esc_html__() / esc_attr__().
+      - Input: $_GET, $_POST, $_REQUEST, $_COOKIE and $_SERVER go through wp_unslash() and then the right sanitize_*() / absint() before use. Check isset() and validate against an allow-list where one exists.
+      - State changes (forms, admin-post, AJAX, option saves) verify a nonce AND check current_user_can(). A nonce is not a permission check.
+      - register_rest_route() has a real permission_callback (__return_true only for truly public reads) and args with sanitize_callback / validate_callback.
+      - $wpdb queries with variables use $wpdb->prepare(). Prefer WP_Query / get_posts over raw SQL.
+      - Redirects built from request data use wp_safe_redirect() followed by exit.
+      - No secrets, tokens, credentials or client data in code.
+
+      Should fix:
+      - No query_posts(). No posts_per_page => -1 on the front end. Set no_found_rows => true when not paginating, fields => 'ids' when only IDs are needed. No new WP_Query inside a loop.
+      - Remote calls use wp_remote_get() / wp_safe_remote_get(), check is_wp_error(), are cached in a transient with a sane TTL, and fail soft.
+      - Assets are enqueued (Vite via Sage), never hard-coded script or link tags.
+      - Visitor-facing strings are translatable with the theme's own text domain (see style.css Text Domain; bundled plugins keep theirs). Placeholders use sprintf with a translators comment.
+      - No deprecated WordPress functions for the 'Requires at least' in style.css. Verify hook names, parameters and return types against developer.wordpress.org/reference before flagging or suggesting.
+      - Custom post types, taxonomies, shortcodes and data that must survive a theme switch belong in the companion plugin under plugins/, not in app/.
+      - Typed parameters and return types, guard clauses first, no dead or commented-out code.
+      - A phpcs:ignore needs a comment saying why.
+
+      For every finding give: the file and line, one sentence on why it matters with a developer.wordpress.org or roots.io link, and the concrete fix as code. Leave formatting to Pint and anything wp-review or PHPCS already reports on the same line: do not repeat it.
+  - path: plugins/cobbleandcandle-core/**/*.php
+    instructions: |-
+      Cobble & Candle Core: the plugin that owns post types, form handlers (admin-post.php actions cobble_inquiry, cobble_reservation, cobble_contact), REST routes (namespace cobble-candle/v1), the signed webhook, calendar sync, backups, menu import, AI helpers and MCP abilities. Authorization is the priority here.
+
+      Blockers:
+      - Who can call it: every REST route, admin-post and AJAX handler, and ability names who may run it. Logged-in actions check current_user_can() with the narrowest capability that fits; a nonce alone is not a permission check.
+      - Which records: when a handler takes a post, booking, location, ticket, room or user ID from the request, a protected operation must confirm the object exists and is the expected post type, and check the capability for that object, for example current_user_can( 'edit_post', $id ), not only a general capability such as edit_posts. A capability check alone does not establish the post type. Intentional public reads (for example room availability and prices) need no capability, but must still confirm the object exists, is the expected post type and is publicly visible before returning anything.
+      - permission_callback set to __return_true is allowed only for truly public reads, and the same line must carry a comment saying why it is public and what data it returns. Flag any new one without that comment, and any public route that returns guest names, emails, phone numbers, notes or booking details.
+      - Public guest forms cannot require a capability: they need a nonce, a rate limit or honeypot, strict validation against an allow-list, and must never echo request data back unescaped. Every status the handler redirects back with must be one the receiving template handles (for example sent, invalid, expired, error, busy, and closed or full for event sign-ups); flag a status with no matching message.
+      - Webhooks and calendar or third-party callbacks verify the signature or secret with hash_equals() before doing any work, and never log the secret or the full payload.
+      - Denied REST requests return a WP_Error with the right status (401 not logged in, 403 not allowed, 404 for an object the caller may not know exists) and change nothing.
+      - Denied admin-post and AJAX requests send that status explicitly, with wp_die( $message, '', array( 'response' => 403 ) ) or wp_send_json_error( $data, 403 ), and change nothing. A returned WP_Error is not an HTTP response for these handlers.
+      - All request input goes through wp_unslash() and a sanitize or validate step; REST args declare sanitize_callback and validate_callback. $wpdb queries with variables use $wpdb->prepare().
+      - API keys and webhook secrets live in options, are masked in the UI, and never appear in files, logs, REST responses or JavaScript.
+      - AI and MCP code: model output is untrusted input. It is validated against a schema or allow-list before use, never rendered as HTML unescaped, and can never choose a URL, capability, post ID or SQL fragment directly. Write abilities require a capability, not just a token.
+
+      Should fix:
+      - Settings go through register_setting() with a sanitize_callback.
+      - Options, cron events and rewrite rules the plugin adds are cleaned up on deactivation or uninstall.
+      - Guest data is kept no longer than the stated retention and is covered by the personal-data exporter and eraser.
+      - When a PR changes who can do something, the PR description should say who can perform the action, which records they can reach, and what a denied request returns. Ask for it if missing.
+
+      For every finding give: the file and line, one sentence on why it matters with a developer.wordpress.org or roots.io link, and the concrete fix as code. Leave formatting to Pint and anything wp-review or PHPCS already reports on the same line: do not repeat it.
+  - path: app/**/*.php
+    instructions: 'Theme PHP: presentation, View Composers, block registration and wp-admin screens for the theme.
+      Domain logic (post types, form handlers, webhooks, calendar sync, booking or ticket logic) belongs in plugins/cobbleandcandle-core,
+      not here: flag it. functions.php only boots Acorn and the preflight check. Admin screens and actions in app/admin.php
+      need a nonce and a capability check; anything that installs or updates the bundled plugin must require a click
+      from an administrator.'
+  - path: plugins/cobbleandcandle-demo-bar/**
+    instructions: 'Demo-site-only plugin. It must stay self-contained: the theme and the Core plugin may never reference
+      it, and it never ships in the theme zip or on Freemius. Same escaping, nonce and capability rules as the Core
+      plugin.'
+  - path: resources/views/**/*.blade.php
+    instructions: |-
+      Blade templates. {{ }} escapes; {!! !!} does not. Treat every {!! !!} as a Blocker unless the value is provably safe markup (wp_kses_post() output, a core function that returns escaped HTML, or a helper listed in .wp-review-allow) or the line carries a wp-review-ignore comment.
+      - Blade stays presentational: no queries, no business logic, no global $post juggling. Data comes from View Composers in app/View/Composers.
+      - No hard-coded visitor-facing copy that should be editable: copy lives in block attributes, fields or options. UI chrome strings are translatable.
+      - Accessibility, WCAG 2.2 AA: one h1 per page and sequential headings; button for actions and a for navigation; visible labels on form fields with autocomplete where it applies; errors and live results announced (aria-live); meaningful alt, or alt="" for decorative images; no aria-label on plain div/span or on links that already have visible text; visible focus never removed; no hover-only information.
+      - Performance: images have width and height (or an aspect ratio) to prevent CLS, loading="lazy" below the fold, fetchpriority="high" on the LCP image only. No third-party embeds or iframes on page load.
+      - Alpine directives need an x-data ancestor inside the same block or component.
+      - Helpers listed in .wp-review-allow already return escaped or kses-filtered markup. Only review {!! !!} on lines this PR adds or changes; existing raw output elsewhere in the file is out of scope.
+
+      For every finding give: the file and line, one sentence on why it matters with a developer.wordpress.org or roots.io link, and the concrete fix as code. Leave formatting to Pint and anything wp-review or PHPCS already reports on the same line: do not repeat it.
+  - path: resources/css/**
+    instructions: 'Tailwind CSS v4 with design tokens as CSS custom properties. Flag hard-coded colors, spacing
+      or font sizes where a token or theme.json preset exists. Flag outline: none without a replacement focus style,
+      text contrast under 4.5:1 (3:1 for large text and UI) when both colors are visible in the diff, touch targets
+      under 44x44px, and animation or transition without a prefers-reduced-motion fallback. Prefer logical properties
+      (margin-inline, padding-block) so layouts work in RTL. Rules that must beat WordPress global styles are intentionally
+      unlayered; do not suggest moving them into a layer. Do not suggest deleting lock or override stylesheets that
+      are imported last on purpose.'
+  - path: resources/js/**
+    instructions: 'ES modules built by Vite. Flag: innerHTML or insertAdjacentHTML with non-constant data; missing
+      error handling on fetch; REST or AJAX calls without a nonce where they change state; listeners added without
+      cleanup on re-render; layout thrash in scroll or resize handlers; large dependencies where a few lines of
+      native code would do (JS budget is small). Block editor code uses @wordpress/* packages and wp.i18n (__, _n)
+      for strings, and useBlockProps / InnerBlocks rather than hand-rolled wrappers. Interactive widgets (menus,
+      tabs, modals, accordions) follow ARIA APG keyboard patterns.'
+  - path: '**/block.json'
+    instructions: 'Block metadata. Expect apiVersion 3, a namespaced name, title, category, textdomain matching
+      the theme or plugin, and supports set deliberately. Renaming or removing an attribute, or changing its type
+      or default, breaks saved content: require a deprecation or migration and call it out as a Blocker. Scripts
+      and styles are declared here (editorScript, viewScript, style) instead of enqueued globally.'
+  - path: theme.json
+    instructions: 'Keep $schema https://schemas.wp.org/trunk/theme.json and version 3. Only keys from the theme.json
+      living reference at developer.wordpress.org/block-editor/reference-guides/theme-json-reference/theme-json-living/
+      are valid: flag invented settings. Palette, font size and spacing presets must stay in step with the CSS tokens
+      in resources/css. Removing or renaming a preset slug breaks saved content that references it.'
+  - path: '{patterns,templates,parts}/**'
+    instructions: 'Block patterns, templates and template parts. Block markup must be valid (matching comment delimiters,
+      attributes as valid JSON). Pattern files have the required header (Title, Slug, Categories). Strings in PHP
+      pattern files use esc_html__() / esc_attr__() with the theme text domain. No hard-coded site URLs, upload
+      paths or post IDs: use helpers. No Custom HTML blocks for sections that should be real blocks.'
+  - path: '{style.css,readme.txt,CHANGELOG.md}'
+    instructions: Release metadata. When Version changes in style.css, the same version must appear in readme.txt
+      (Stable tag and changelog) and CHANGELOG.md, and anywhere else the repo records it. 'Requires at least', 'Requires
+      PHP' and 'Tested up to' must agree between style.css and readme.txt. Changelog entries describe what the site
+      owner will notice, in plain words. Do not invent metrics, testimonials or client names in any copy.
+  - path: .github/workflows/**
+    instructions: 'Release and deploy pipelines for live themes. Flag: secrets echoed or passed on the command line;
+      pull_request_target with a checkout of PR code; missing or over-broad permissions (default to contents: read
+      and widen per job); third-party actions not pinned to a version; a deploy or release job that can run from
+      a fork or without the build and wp-review checks passing; missing concurrency guard on deploy jobs; changes
+      that would publish dev files (docs/, .claude/, .cursor/, tests) inside the theme zip.'
+  - path: '{composer.json,package.json,vite.config.js}'
+    instructions: 'Dependencies and build. New runtime dependencies need a reason: check size, maintenance and license
+      (themes ship GPL-compatible code only). composer require vs require-dev matters because production zips install
+      with --no-dev. The Vite base path must match the real theme folder name or every asset 404s. Do not suggest
+      committing public/build.'
+  - path: '**/*.md'
+    instructions: 'Docs and AI rule files. Check that commands, file paths and version numbers match the code in
+      this PR. Plain conversational wording; flag marketing filler. Never accept invented metrics, testimonials,
+      awards or client names. Skip style nitpicks on .cursor/ and .claude/ rule files: only flag instructions that
+      contradict the code or each other.'
+  labeling_instructions:
+  - label: security
+    instructions: Escaping, sanitizing, nonces, capabilities, REST permissions, SQL, secrets, or workflow permissions.
+  - label: accessibility
+    instructions: Semantics, keyboard, focus, contrast, ARIA, labels, reduced motion.
+  - label: performance
+    instructions: Queries, caching, asset size or loading, images, Core Web Vitals.
+  - label: blocks
+    instructions: Gutenberg blocks, block.json, patterns, templates, theme.json.
+  - label: woocommerce
+    instructions: WooCommerce templates, hooks, or product/checkout behavior.
+  - label: i18n
+    instructions: Translatable strings, text domains, .po files, RTL.
+  - label: dependencies
+    instructions: composer.json, package.json, or lockfile changes.
+  - label: ci
+    instructions: GitHub Actions workflows, release, deploy, or packaging scripts.
+  - label: documentation
+    instructions: Only docs, changelog, readme, or AI rule files changed.
+  finishing_touches:
+    unit_tests:
+      enabled: false
+    simplify:
+      enabled: true
+    autofix:
+      enabled: true
+  tools:
+    phpcs:
+      enabled: true
+    phpstan:
+      enabled: true
+      level: default
+    phpmd:
+      enabled: false
+    languagetool:
+      enabled: false
+    gitleaks:
+      enabled: true
+    trufflehog:
+      enabled: true
+    actionlint:
+      enabled: true
+    zizmor:
+      enabled: true
+    osvScanner:
+      enabled: true
+    semgrep:
+      enabled: true
+    opengrep:
+      enabled: true
+    shellcheck:
+      enabled: true
+    markdownlint:
+      enabled: true
+    yamllint:
+      enabled: true
+chat:
+  art: false
+  auto_reply: true
+knowledge_base:
+  web_search:
+    enabled: true
+  code_guidelines:
+    enabled: true
+    filePatterns:
+    - .github/review-checklist.md
+    - CONTRIBUTING.md
+    - SECURITY.md
+    - BRAND.md
+    - docs/mockups/HANDOFF.md
+  learnings:
+    scope: global
