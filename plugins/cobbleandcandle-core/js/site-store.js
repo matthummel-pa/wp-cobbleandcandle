@@ -339,6 +339,11 @@ const { state, actions } = store( 'cobbleandcandle/site', {
 			actions.close( true );
 		},
 
+		/* For location cards in other blocks (Reservations): make the card's location current. Context: { index }. */
+		pick() {
+			actions.setLocation( getContext().index );
+		},
+
 		/* The button opens the list with ArrowDown too. */
 		buttonKeys: withSyncEvent( ( event ) => {
 			if ( event.key === 'ArrowDown' ) {

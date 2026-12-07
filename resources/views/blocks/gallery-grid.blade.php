@@ -38,22 +38,25 @@
   }
 @endphp
 <div {!! $wrapper !!}>
-  <section class="section" x-data="gallery">
+  {{-- Interactivity API store "cobbleandcandle/gallery" (Core plugin, js/gallery.js): the filter state lives in this
+       gallery's context; the chips and tiles are plain elements the store toggles, so they work as links without JS. --}}
+  <section class="section" data-wp-interactive="cobbleandcandle/gallery" {!! wp_interactivity_data_wp_context(['filter' => 'all', 'index' => 0, 'caption' => '', 'count' => '']) !!}
+           @if (count($cats) > 1) data-wp-watch="callbacks.applyFilter" @endif>
     <div class="container">
       @if (count($cats) > 1)
         <div class="fchips gal-chips" role="group" aria-label="{{ __('Filter gallery', 'cobbleandcandle') }}">
-          <button type="button" class="fchip-b" aria-pressed="true" :aria-pressed="(filter === 'all').toString()" @click="filter = 'all'">{{ __('All', 'cobbleandcandle') }}</button>
+          <button type="button" class="fchip-b" aria-pressed="true" data-cat="all" data-wp-on--click="actions.filter">{{ __('All', 'cobbleandcandle') }}</button>
           @foreach ($cats as $slug => $name)
-            <button type="button" class="fchip-b" aria-pressed="false" :aria-pressed="(filter === @js($slug)).toString()" @click="filter = @js($slug)">{{ $name }}</button>
+            <button type="button" class="fchip-b" aria-pressed="false" data-cat="{{ $slug }}" data-wp-on--click="actions.filter">{{ $name }}</button>
           @endforeach
         </div>
       @endif
       <ul class="ggrid">
         @foreach ($items as $item)
-          <li class="gitem {{ $item['shape'] }}" :hidden="filter !== 'all' && filter !== @js($item['cat'])">
+          <li class="gitem {{ $item['shape'] }}" data-cat="{{ $item['cat'] }}">
             {{-- Photos are real links to the full image (crawlable, and they work without JS); the lightbox takes over on click. --}}
             @php($tag = $item['full'] !== '' ? 'a' : 'button')
-            <{{ $tag }} @if ($tag === 'a') href="{!! esc_url($item['full']) !!}" @else type="button" @endif class="gbtn" data-full="{{ $item['full'] }}" @click.prevent="open($el)"
+            <{{ $tag }} @if ($tag === 'a') href="{!! esc_url($item['full']) !!}" @else type="button" @endif class="gbtn" data-full="{!! esc_url($item['full']) !!}" data-wp-on--click="actions.open"
                     aria-label="{{ $item['caption'] !== '' ? sprintf(__('Open image: %s', 'cobbleandcandle'), $item['caption']) : __('Open image', 'cobbleandcandle') }}">
               <x-media :image-id="$item['id']" :kind="$item['art'] ?: 'room'" ratio="r-fill" size="medium_large" />
               @if ($item['caption'] !== '')
@@ -65,16 +68,6 @@
         @endforeach
       </ul>
     </div>
-    <dialog class="lb" x-ref="dialog" aria-label="{{ __('Image viewer', 'cobbleandcandle') }}" @close="closed()" @keydown.arrow-left="show(index + (document.dir === 'rtl' ? 1 : -1))" @keydown.arrow-right="show(index + (document.dir === 'rtl' ? -1 : 1))">
-      <div class="lb-in">
-        <figure class="lb-fig">
-          <div class="lb-media" x-ref="media"></div>
-          <figcaption><span class="lb-cap" x-text="caption"></span><span class="lb-count" x-text="count"></span></figcaption>
-        </figure>
-        <button type="button" class="icon-btn lb-close" @click="$refs.dialog.close()"><x-icon name="close" /><span class="sr">{{ __('Close', 'cobbleandcandle') }}</span></button>
-        <button type="button" class="icon-btn lb-prev" @click="show(index - 1)"><x-icon name="chev-left" /><span class="sr">{{ __('Previous image', 'cobbleandcandle') }}</span></button>
-        <button type="button" class="icon-btn lb-next" @click="show(index + 1)"><x-icon name="chev-right" /><span class="sr">{{ __('Next image', 'cobbleandcandle') }}</span></button>
-      </div>
-    </dialog>
+    @include('partials.lightbox', ['label' => __('Image viewer', 'cobbleandcandle'), 'prev' => __('Previous image', 'cobbleandcandle'), 'next' => __('Next image', 'cobbleandcandle')])
   </section>
 </div>
