@@ -3,7 +3,7 @@ Contributors: matthummel
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.8.0
+Stable tag: 1.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,6 +32,11 @@ Settings → Theme Settings → Support shows guides from the public documentati
 Settings → Theme Settings → Create a ticket sends the ticket by email through your site's mailer to the support address, only when an administrator presses Send ticket. It contains what is typed into the form, the site address, the theme and plugin versions, and (if ticked) the system report.
 
 == Changelog ==
+
+= 1.9.0 =
+* Reservations, Room Details and Gallery Grid get real editor controls, built with @wordpress/scripts.
+* Their front ends use the WordPress Interactivity API: the table request form, the room stay picker and the photo filter and lightbox.
+* New shared Interactivity store `cobbleandcandle/gallery` (script module `@cobbleandcandle/gallery`).
 
 = 1.8.0 =
 * Needs WordPress 6.9.

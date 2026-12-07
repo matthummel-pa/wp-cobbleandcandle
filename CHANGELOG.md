@@ -4,10 +4,24 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+## [1.9.0] — 2026-12-07
+
+First batch after the pilot: Reservations, Room Details and Gallery Grid move off Alpine onto the WordPress Interactivity API and get their own React editors. Core is now 1.9.0, and the theme asks for it.
+
+### Added
+
+- **Editor controls** for Reservations (notes, phone-hours line, an empty state with "Add a location" when there are none), Room Details (notes, number of other rooms) and Gallery Grid (a photo picker in the sidebar and the toolbar, with thumbnails, and a note while it shows sample tiles). All three still render through Blade, so saved pages are unchanged.
+- **Shared store `cobbleandcandle/gallery`** (script module `@cobbleandcandle/gallery`, `js/gallery.js`): category chips and the `<dialog>` lightbox, used by Gallery Grid and the Room Details photo strip. The lightbox markup is one partial, `partials/lightbox.blade.php`.
+- `js/booking.js`: the seating-slot helper shared by the table form and the room's dinner option.
+
 ### Changed
 
+- **Reservations:** the house cards and panels follow the shared `cobbleandcandle/site` store (new `actions.pick`), so the chosen house matches the header switcher. The table form's dates, times and submit label come from the block's own store, filled by the server first. The booking provider iframe now has no `src` at all until the guest presses "Check availability".
+- **Room Details:** the availability calendar, check-in/out picking, minimum stay, weekend pricing and dinner time are an Interactivity API store whose state the server renders, so the form reads correctly before JavaScript loads and still posts without it.
+- Alpine's `bookingForm`, `stayPicker` and `gallery` components are gone from `resources/js/app.js`.
 - **README:** features list matched to the code at 1.8.0 (block, template and pattern counts, WordPress 6.9, the AI features from 1.6 and 1.7), a new "Custom Gutenberg blocks" section on the four React editors, the Interactivity API store, the CTA Band deprecation and block bindings, the PHPStan and zip smoke test workflows, and corrected descriptions of the sibling themes.
 - **Screenshots retaken from a running 1.8.0 install:** the theme's `screenshot.png` (it still showed the illustrated hero from before the photo hero), the home, menu filter, room and phone shots, and four new block editor shots (`e-*.jpg`).
+- **Theme zip about 0.2 MB smaller:** the pack step drops the source `.woff2` files in `resources/fonts` (the site serves Vite's identical copies from `public/build`; the licences stay) and zips the bundled Core plugin at maximum compression. That leaves room under the 9 MB budget for the remaining block conversions.
 - **Theme zip:** the packed `screenshot.jpg` is now saved at quality 74 (was 84), so the new photo screenshot keeps the zip under its 9 MB budget.
 
 ## [1.8.0] — 2026-12-07

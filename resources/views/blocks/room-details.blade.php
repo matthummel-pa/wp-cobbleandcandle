@@ -1,5 +1,7 @@
 {{-- Room Details: breadcrumbs, head, photo, story + amenities + house notes, and a booking card with a
-     live availability calendar (free nights only, live total) that sends a booking request. --}}
+     live availability calendar (free nights only, live total) that sends a booking request.
+     Interactivity API: the photo strip uses the Core plugin's shared "cobbleandcandle/gallery" store; the stay picker is
+     this block's "cobbleandcandle/room-details" store (view.js), its state in the form's context below. --}}
 @php
   $post = \App\context_post();
   $room = $post && $post->post_type === 'cobble_room' && function_exists('cobble_room') ? cobble_room($post) : [];
@@ -24,13 +26,46 @@
       'error' => __('We couldn’t send your request. Please call us instead.', 'cobbleandcandle'),
   ];
   $uid = wp_unique_id('stay-');
+  $tomorrow = wp_date('Y-m-d', strtotime('+1 day'));
+  // Everything the stay picker's directives read, so the first paint is right before (and without) JavaScript.
   $picker = $room ? [
-      'rest' => rest_url('cobbleandcandle/v1/rooms/'.$room['id'].'/availability'),
+      'rest' => esc_url_raw(rest_url('cobbleandcandle/v1/rooms/'.$room['id'].'/availability')),
       'currency' => (string) apply_filters('cobble_currency', 'USD'),
       'minNights' => $room['min_nights'],
       'priceNight' => $room['price_night'],
       'priceWeekend' => $room['price_weekend'],
       'windows' => $place && function_exists('cobble_booking_windows') ? cobble_booking_windows($place['id']) : null,
+      'today' => wp_date('Y-m-d'),
+      'tomorrow' => $tomorrow,
+      'ready' => false,
+      'offset' => 0,
+      'checkIn' => '',
+      'checkOut' => '',
+      'dinner' => false,
+      'dinnerTime' => '',
+      'dinnerSlots' => [],
+      'noDinnerSlots' => false,
+      'needDates' => true,
+      'minOut' => $tomorrow,
+      'months' => [],
+      'weekdays' => [],
+      'atStart' => true,
+      'atEnd' => false,
+      'problem' => '',
+      'total' => '',
+      'nightsLabel' => '',
+      'valid' => false,
+      'labels' => [
+          /* translators: %d: minimum number of nights */
+          'min' => sprintf(_n('Minimum stay %d night.', 'Minimum stay %d nights.', $room['min_nights'], 'cobbleandcandle'), $room['min_nights']),
+          'taken' => __('Some of those nights are taken. Please choose other dates.', 'cobbleandcandle'),
+          /* translators: %d: number of nights (1) */
+          'nights' => __('%d night', 'cobbleandcandle'),
+          /* translators: %d: number of nights (2 or more) */
+          'nightsPlural' => __('%d nights', 'cobbleandcandle'),
+          'free' => __('available', 'cobbleandcandle'),
+          'full' => __('booked', 'cobbleandcandle'),
+      ],
   ] : [];
 @endphp
 @if ($room)
@@ -86,12 +121,12 @@
           }
         @endphp
         @if (count($shots) > 1)
-          <div class="rgal" x-data="gallery">
+          <div class="rgal" data-wp-interactive="cobbleandcandle/gallery" {!! wp_interactivity_data_wp_context(['filter' => 'all', 'index' => 0, 'caption' => '', 'count' => '']) !!}>
             <ul class="rgal-g rgal-g--{{ min(count($shots), 5) }}">
               @foreach ($shots as $n => $shot)
                 <li class="gitem rgal-i{{ $n === 0 ? ' rgal-i--main' : '' }}">
                   @php($full = (string) wp_get_attachment_image_url($shot['id'], 'full'))
-                  <a href="{!! esc_url($full) !!}" class="gbtn" data-full="{{ $full }}" @click.prevent="open($el)"
+                  <a href="{!! esc_url($full) !!}" class="gbtn" data-full="{{ $full }}" data-wp-on--click="actions.open"
                      aria-label="{{ $shot['caption'] !== '' ? sprintf(__('Open photo: %s', 'cobbleandcandle'), $shot['caption']) : __('Open photo', 'cobbleandcandle') }}">
                     <x-media :image-id="$shot['id']" kind="room" ratio="r-fill" size="{{ $n === 0 ? 'large' : 'medium_large' }}" :eager="$n === 0" />
                     @if ($shot['caption'] !== '')
@@ -104,17 +139,7 @@
                 </li>
               @endforeach
             </ul>
-            <dialog class="lb" x-ref="dialog" aria-label="{{ __('Photo viewer', 'cobbleandcandle') }}" @close="closed()" @keydown.arrow-left="show(index + (document.dir === 'rtl' ? 1 : -1))" @keydown.arrow-right="show(index + (document.dir === 'rtl' ? -1 : 1))">
-              <div class="lb-in">
-                <figure class="lb-fig">
-                  <div class="lb-media" x-ref="media"></div>
-                  <figcaption><span class="lb-cap" x-text="caption"></span><span class="lb-count" x-text="count"></span></figcaption>
-                </figure>
-                <button type="button" class="icon-btn lb-close" @click="$refs.dialog.close()"><x-icon name="close" /><span class="sr">{{ __('Close', 'cobbleandcandle') }}</span></button>
-                <button type="button" class="icon-btn lb-prev" @click="show(index - 1)"><x-icon name="chev-left" /><span class="sr">{{ __('Previous photo', 'cobbleandcandle') }}</span></button>
-                <button type="button" class="icon-btn lb-next" @click="show(index + 1)"><x-icon name="chev-right" /><span class="sr">{{ __('Next photo', 'cobbleandcandle') }}</span></button>
-              </div>
-            </dialog>
+            @include('partials.lightbox', ['label' => __('Photo viewer', 'cobbleandcandle'), 'prev' => __('Previous photo', 'cobbleandcandle'), 'next' => __('Next photo', 'cobbleandcandle')])
           </div>
         @else
           <x-media :image-id="$room['image_id']" kind="room" ratio="r-16x9" class="ev-hero" size="full" eager />
@@ -220,31 +245,27 @@
               <p class="{{ $status === 'sent' ? 'form-ok' : 'form-error' }}" role="{{ $status === 'sent' ? 'status' : 'alert' }}"><x-icon :name="$status === 'sent' ? 'check' : 'info'" /> {{ $messages[$status] }}</p>
             @endif
 
-            <form class="stay-form" method="post" action="{!! esc_url(admin_url('admin-post.php')) !!}" x-data="stayPicker({{ wp_json_encode($picker) }})"
-                  {{-- translators: %d: minimum number of nights --}}
-                  data-min="{{ sprintf(_n('Minimum stay %d night.', 'Minimum stay %d nights.', $room['min_nights'], 'cobbleandcandle'), $room['min_nights']) }}"
-                  data-taken="{{ __('Some of those nights are taken. Please choose other dates.', 'cobbleandcandle') }}"
-                  {{-- translators: %d: number of nights --}}
-                  data-nights="{{ __('%d night', 'cobbleandcandle') }}" data-nights-plural="{{ __('%d nights', 'cobbleandcandle') }}"
-                  data-free="{{ __('available', 'cobbleandcandle') }}" data-full="{{ __('booked', 'cobbleandcandle') }}">
+            <form class="stay-form" method="post" action="{!! esc_url(admin_url('admin-post.php')) !!}"
+                  data-wp-interactive="cobbleandcandle/room-details" {!! wp_interactivity_data_wp_context($picker) !!} data-wp-init="callbacks.initPicker">
               <input type="hidden" name="action" value="cobble_room_booking">
               <input type="hidden" name="cobble_room" value="{{ $room['id'] }}">
               {!! wp_nonce_field('cobble_room_booking', 'cobble_room_booking_nonce', true, false) !!}
               <div class="sr" aria-hidden="true"><label for="{{ $uid }}-web">{{ __('Leave this empty', 'cobbleandcandle') }}</label><input id="{{ $uid }}-web" type="text" name="cobble_website" tabindex="-1" autocomplete="off"></div>
 
-              <div class="cal" x-cloak x-show="ready" role="group" aria-label="{{ __('Availability calendar', 'cobbleandcandle') }}">
+              <div class="cal" hidden data-wp-bind--hidden="!context.ready" role="group" aria-label="{{ __('Availability calendar', 'cobbleandcandle') }}">
                 <div class="cal-nav">
-                  <button type="button" class="cal-btn" @click="shift(-1)" :disabled="offset === 0" aria-label="{{ __('Previous month', 'cobbleandcandle') }}"><x-icon name="chev-left" /></button>
-                  <button type="button" class="cal-btn" @click="shift(1)" :disabled="atEnd" aria-label="{{ __('Next month', 'cobbleandcandle') }}"><x-icon name="chev-right" /></button>
+                  <button type="button" class="cal-btn" data-wp-on--click="actions.prevMonth" data-wp-bind--disabled="context.atStart" aria-label="{{ __('Previous month', 'cobbleandcandle') }}"><x-icon name="chev-left" /></button>
+                  <button type="button" class="cal-btn" data-wp-on--click="actions.nextMonth" data-wp-bind--disabled="context.atEnd" aria-label="{{ __('Next month', 'cobbleandcandle') }}"><x-icon name="chev-right" /></button>
                 </div>
-                <template x-for="month in months" :key="month.key">
+                <template data-wp-each--month="context.months" data-wp-each-key="context.month.key">
                   <div class="cal-m">
-                    <p class="cal-t" x-text="month.label"></p>
+                    <p class="cal-t" data-wp-text="context.month.label"></p>
                     <div class="cal-g">
-                      <template x-for="(w, i) in weekdays" :key="i"><span class="cal-w" aria-hidden="true" x-text="w"></span></template>
-                      <template x-for="n in month.blank" :key="'b' + n"><span></span></template>
-                      <template x-for="day in month.days" :key="day.iso">
-                        <button type="button" class="cal-d" :class="day.cls" :disabled="day.disabled" :aria-pressed="day.selected.toString()" :aria-label="day.label" @click="pick(day.iso)" x-text="day.n"></button>
+                      <template data-wp-each--weekday="context.weekdays" data-wp-each-key="context.weekday.key"><span class="cal-w" aria-hidden="true" data-wp-text="context.weekday.label"></span></template>
+                      <template data-wp-each--blank="context.month.blanks" data-wp-each-key="context.blank"><span></span></template>
+                      <template data-wp-each--day="context.month.days" data-wp-each-key="context.day.iso">
+                        <button type="button" class="cal-d" data-wp-class--is-full="context.day.full" data-wp-class--is-past="context.day.past" data-wp-class--is-in="context.day.inStay" data-wp-class--is-end="context.day.end"
+                                data-wp-bind--disabled="context.day.disabled" data-wp-bind--aria-pressed="context.day.selected" data-wp-bind--aria-label="context.day.label" data-wp-on--click="actions.pick" data-wp-text="context.day.n"></button>
                       </template>
                     </div>
                   </div>
@@ -253,11 +274,11 @@
               </div>
 
               <div class="form-grid">
-                <div class="field"><label for="{{ $uid }}-in">{{ __('Check-in', 'cobbleandcandle') }} <span class="req" aria-hidden="true">*</span></label><input id="{{ $uid }}-in" name="cobble_check_in" type="date" min="{{ wp_date('Y-m-d') }}" required x-model="checkIn" @change="clearOut()"></div>
-                <div class="field"><label for="{{ $uid }}-out">{{ __('Check-out', 'cobbleandcandle') }} <span class="req" aria-hidden="true">*</span></label><input id="{{ $uid }}-out" name="cobble_check_out" type="date" min="{{ wp_date('Y-m-d', strtotime('+1 day')) }}" required x-model="checkOut" :min="minOut"></div>
+                <div class="field"><label for="{{ $uid }}-in">{{ __('Check-in', 'cobbleandcandle') }} <span class="req" aria-hidden="true">*</span></label><input id="{{ $uid }}-in" name="cobble_check_in" type="date" min="{{ wp_date('Y-m-d') }}" required data-wp-bind--value="context.checkIn" data-wp-on--change="actions.setCheckIn"></div>
+                <div class="field"><label for="{{ $uid }}-out">{{ __('Check-out', 'cobbleandcandle') }} <span class="req" aria-hidden="true">*</span></label><input id="{{ $uid }}-out" name="cobble_check_out" type="date" min="{{ wp_date('Y-m-d', strtotime('+1 day')) }}" required data-wp-bind--value="context.checkOut" data-wp-bind--min="context.minOut" data-wp-on--change="actions.setCheckOut"></div>
               </div>
-              <p class="hint" aria-live="polite" x-text="problem"></p>
-              <div class="stay-total" x-show="total" x-cloak aria-live="polite"><span x-text="nightsLabel"></span><b x-text="total"></b></div>
+              <p class="hint" aria-live="polite" data-wp-text="context.problem"></p>
+              <div class="stay-total" hidden data-wp-bind--hidden="!context.total" aria-live="polite"><span data-wp-text="context.nightsLabel"></span><b data-wp-text="context.total"></b></div>
 
               <div class="field"><label for="{{ $uid }}-guests">{{ __('Guests', 'cobbleandcandle') }}</label><div class="select"><select id="{{ $uid }}-guests" name="cobble_guests">@for ($n = 1; $n <= $room['max_guests']; $n++)<option value="{{ $n }}" @selected($n === min(2, $room['max_guests']))>{{ sprintf(_n('%d guest', '%d guests', $n, 'cobbleandcandle'), $n) }}</option>@endfor</select><x-icon name="chev-down" /></div></div>
               <div class="field"><label for="{{ $uid }}-name">{{ __('Full name', 'cobbleandcandle') }} <span class="req" aria-hidden="true">*</span></label><input id="{{ $uid }}-name" name="cobble_name" type="text" autocomplete="name" required></div>
@@ -266,21 +287,21 @@
               @if ($place && function_exists('cobble_booking_windows'))
                 <fieldset class="dine">
                   <legend class="sr">{{ __('Dinner on arrival', 'cobbleandcandle') }}</legend>
-                  <label class="check"><input type="checkbox" name="cobble_dinner" value="1" x-model="dinner"><span>{{ sprintf(__('Add dinner at %s on your first night', 'cobbleandcandle'), $place['name']) }}</span></label>
-                  <div class="field" x-show="dinner" x-cloak>
+                  <label class="check"><input type="checkbox" name="cobble_dinner" value="1" data-wp-on--change="actions.toggleDinner"><span>{{ sprintf(__('Add dinner at %s on your first night', 'cobbleandcandle'), $place['name']) }}</span></label>
+                  <div class="field" hidden data-wp-bind--hidden="!context.dinner">
                     <label for="{{ $uid }}-dine">{{ __('Table time', 'cobbleandcandle') }}</label>
-                    <div class="select"><select id="{{ $uid }}-dine" name="cobble_dinner_time" x-model="dinnerTime" :disabled="!dinner" :required="dinner">
+                    <div class="select"><select id="{{ $uid }}-dine" name="cobble_dinner_time" data-wp-bind--disabled="!context.dinner" data-wp-bind--required="context.dinner" data-wp-on--change="actions.setDinnerTime">
                       <option value="">{{ __('Choose a time', 'cobbleandcandle') }}</option>
-                      <template x-for="slot in dinnerSlots" :key="slot.value"><option :value="slot.value" x-text="slot.label"></option></template>
+                      <template data-wp-each--slot="context.dinnerSlots" data-wp-each-key="context.slot.value"><option data-wp-bind--value="context.slot.value" data-wp-text="context.slot.label"></option></template>
                     </select><x-icon name="chev-down" /></div>
-                    <p class="hint" x-show="checkIn && !dinnerSlots.length">{{ __('The kitchen is closed that night. Ask us about a late supper tray.', 'cobbleandcandle') }}</p>
-                    <p class="hint" x-show="!checkIn">{{ __('Pick your dates first.', 'cobbleandcandle') }}</p>
+                    <p class="hint" hidden data-wp-bind--hidden="!context.noDinnerSlots">{{ __('The kitchen is closed that night. Ask us about a late supper tray.', 'cobbleandcandle') }}</p>
+                    <p class="hint" data-wp-bind--hidden="!context.needDates">{{ __('Pick your dates first.', 'cobbleandcandle') }}</p>
                   </div>
                   <noscript><div class="field"><label for="{{ $uid }}-dine-ns">{{ __('Table time (HH:MM)', 'cobbleandcandle') }}</label><input id="{{ $uid }}-dine-ns" name="cobble_dinner_time" type="time" step="1800"></div></noscript>
                 </fieldset>
               @endif
               <div class="field"><label for="{{ $uid }}-msg">{{ __('Arrival time or requests', 'cobbleandcandle') }} <span class="opt">{{ __('(optional)', 'cobbleandcandle') }}</span></label><textarea id="{{ $uid }}-msg" name="cobble_message" rows="3"></textarea></div>
-              <button class="btn btn--primary btn--block" type="submit" :disabled="!valid"><x-icon name="calendar" /><span>{{ __('Request this stay', 'cobbleandcandle') }}</span></button>
+              <button class="btn btn--primary btn--block" type="submit" data-wp-bind--disabled="state.cannotSubmit"><x-icon name="calendar" /><span>{{ __('Request this stay', 'cobbleandcandle') }}</span></button>
               <p class="hint">{{ __('This is a request: we confirm every stay personally. No card needed.', 'cobbleandcandle') }}</p>
             </form>
           </aside>

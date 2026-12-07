@@ -3,7 +3,7 @@ Contributors: matthummel
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.8.0
+Stable tag: 1.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,6 +43,11 @@ Yes. Each location can use the built-in request form, an OpenTable or Resy widge
 Yes. Translation templates are in resources/lang/ (theme) and the plugin's languages/ folder. A wpml-config.xml is included for WPML and Polylang.
 
 == Changelog ==
+
+= 1.9.0 =
+* Needs Cobble & Candle Core 1.9.0 (WordPress offers a one-click install from the copy bundled in the theme).
+* Reservations, Room Details and Gallery Grid run on the WordPress Interactivity API instead of Alpine: the table request form, the room availability calendar and stay picker, and the photo filter and viewer.
+* Those three blocks get real editor controls, including a photo picker with thumbnails for Gallery Grid.
 
 = 1.8.0 =
 * Needs WordPress 6.9 and Cobble & Candle Core 1.8.0 (WordPress offers a one-click install from the copy bundled in the theme).

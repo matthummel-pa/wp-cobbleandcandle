@@ -1,9 +1,11 @@
 <?php
 /**
- * Interactivity API: the shared "cobbleandcandle/site" store (current location and open-now status).
+ * Interactivity API: the shared stores. "cobbleandcandle/site" holds the current location and open-now status;
+ * "cobbleandcandle/gallery" runs photo filters and the lightbox.
  *
- * build/site-store.js (source: js/site-store.js) is registered as the script module "@cobbleandcandle/site". Blocks
- * that bind to it list that id in their block.json viewScriptModule, so WordPress loads it only on pages that need it.
+ * build/site-store.js (source: js/site-store.js) is registered as the script module "@cobbleandcandle/site", and
+ * build/gallery.js (js/gallery.js) as "@cobbleandcandle/gallery". Blocks that bind to one list its id in their
+ * block.json viewScriptModule, so WordPress loads it only on pages that need it.
  * Their markup carries data-wp-* directives; WordPress renders those on the server with the state set here, so the first
  * paint is complete without JavaScript.
  *
@@ -15,20 +17,37 @@ defined( 'ABSPATH' ) || exit;
 const COBBLE_SITE_STORE = 'cobbleandcandle/site';
 
 /**
- * Register the shared store module. Runs before the blocks register (init, 10) so their block.json can name it.
+ * Shared Interactivity API store modules: module id => built file (no extension) in build/.
+ *
+ * @return array<string, string>
+ */
+function cobble_shared_store_modules() {
+	return array(
+		'@cobbleandcandle/site'    => 'site-store', // Current location and open-now status.
+		'@cobbleandcandle/gallery' => 'gallery',    // Photo filter chips and the lightbox.
+	);
+}
+
+/**
+ * Register the shared store modules. Runs before the blocks register (init, 10) so their block.json can name them.
  */
 function cobble_register_site_store() {
-	$asset_file = COBBLE_CORE_DIR . 'build/site-store.asset.php';
-	if ( ! function_exists( 'wp_register_script_module' ) || ! is_readable( $asset_file ) ) {
-		return; // No build (a source checkout before `npm run build`): the server-rendered markup still shows.
+	if ( ! function_exists( 'wp_register_script_module' ) ) {
+		return;
 	}
-	$asset = require $asset_file;
-	wp_register_script_module(
-		'@cobbleandcandle/site',
-		COBBLE_CORE_URL . 'build/site-store.js',
-		$asset['dependencies'] ?? array( '@wordpress/interactivity' ),
-		$asset['version'] ?? COBBLE_CORE_VERSION
-	);
+	foreach ( cobble_shared_store_modules() as $id => $file ) {
+		$asset_file = COBBLE_CORE_DIR . 'build/' . $file . '.asset.php';
+		if ( ! is_readable( $asset_file ) ) {
+			continue; // No build (a source checkout before `npm run build`): the server-rendered markup still shows.
+		}
+		$asset = require $asset_file;
+		wp_register_script_module(
+			$id,
+			COBBLE_CORE_URL . 'build/' . $file . '.js',
+			$asset['dependencies'] ?? array( '@wordpress/interactivity' ),
+			$asset['version'] ?? COBBLE_CORE_VERSION
+		);
+	}
 }
 add_action( 'init', 'cobble_register_site_store', 5 );
 

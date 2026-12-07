@@ -50,7 +50,7 @@ core_has="$(sed -n "s/^define( 'COBBLE_CORE_VERSION', '\([0-9][0-9.]*\)' );.*/\1
 # The companion plugin ships inside the theme; the admin notice installs it from here (app/admin.php).
 # Its JS sources (blocks/, js/, package.json) ship too, so the compiled files stay reviewable (GPL); node_modules and the lockfile never do.
 mkdir -p "$stage/$slug/plugins"
-(cd "$root/plugins" && zip -rq "$stage/$slug/plugins/cobbleandcandle-core.zip" cobbleandcandle-core -x '*.DS_Store' 'cobbleandcandle-core/node_modules/*' 'cobbleandcandle-core/package-lock.json')
+(cd "$root/plugins" && zip -rqX9 "$stage/$slug/plugins/cobbleandcandle-core.zip" cobbleandcandle-core -x '*.DS_Store' 'cobbleandcandle-core/node_modules/*' 'cobbleandcandle-core/package-lock.json')
 
 rm -f "$stage/$slug/public/hot"
 
@@ -69,6 +69,16 @@ find "$stage/$slug" -type f \( -name '.gitkeep' -o -name '.DS_Store' -o -name '.
 rm -rf "$stage/$slug/vendor/bin" "$stage/$slug/vendor/nesbot/carbon/bin"
 find "$stage/$slug/vendor/symfony" -type d -path '*/Resources/bin' -prune -exec rm -rf {} +
 find "$stage/$slug/vendor" -type f \( -name '*.exe' -o -name '*.phar' -o -name '*.bat' -o -name '*.sh' \) -delete
+# The theme's web fonts are served from Vite's copies in public/build/assets (fonts.css and the preload in
+# app/theme.php both go through the manifest), so the source .woff2 files in resources/fonts are byte-for-byte
+# duplicates at runtime (about 0.23 MB zipped). Ship only the licences there; refuse to pack if a built copy is missing.
+for font in "$stage/$slug"/resources/fonts/*.woff2; do
+  [[ -e "$font" ]] || continue
+  name="$(basename "$font" .woff2)"
+  compgen -G "$stage/$slug/public/build/assets/$name-*.woff2" >/dev/null \
+    || { echo "Built copy of resources/fonts/$name.woff2 missing from public/build: run npm run build first" >&2; exit 1; }
+  rm -f "$font"
+done
 # Carbon ships ~820 locale files (about 2 MB, 0.5 MB zipped). It falls back to English when a locale is missing.
 find "$stage/$slug/vendor/nesbot/carbon/src/Carbon/Lang" -type f ! -name 'en.php' ! -name 'en_*.php' -delete
 # The 1200x900 theme screenshot is a PNG of up to ~1 MB; WordPress accepts screenshot.jpg too (~0.1 MB at quality 74,
