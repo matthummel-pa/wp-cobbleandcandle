@@ -23,7 +23,7 @@ tar -C "$root" \
   --exclude='.env' --exclude='.env.*' --exclude='*.log' --exclude='*fatal*.txt' \
   --exclude='*.zip' --exclude='*.zip.sha256' --exclude='.mcp.json' --exclude='.wp-env.json' --exclude='.pa11yci.json' \
   --exclude='.wp-review-allow' --exclude='.gitignore' --exclude='.editorconfig' --exclude='.coderabbit.yaml' \
-  --exclude='CLAUDE.md' --exclude='AGENTS.md' --exclude='phpcs.xml.dist' --exclude='phpstan*.neon*' \
+  --exclude='CLAUDE.md' --exclude='AGENTS.md' --exclude='phpcs.xml.dist' --exclude='phpstan*.neon*' --exclude='phpstan-bootstrap.php' \
   --exclude='lighthouse-report*' --exclude='plugins' --exclude='resources/lang/.views' \
   -cf - . | tar -C "$stage/$slug" -xf -
 

@@ -55,12 +55,6 @@ parameters:
 			path: functions.php
 
 		-
-			message: '#^Constant COBBLE_CORE_URL not found\.$#'
-			identifier: constant.notFound
-			count: 1
-			path: plugins/cobbleandcandle-core/includes/admin-ui.php
-
-		-
 			message: '#^Offset ''search'' on array\{search\: array\<int, string\>, training\: array\<int, string\>\} on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
 			count: 1
@@ -91,24 +85,6 @@ parameters:
 			path: plugins/cobbleandcandle-core/includes/backup.php
 
 		-
-			message: '#^Constant COBBLE_CORE_DIR not found\.$#'
-			identifier: constant.notFound
-			count: 2
-			path: plugins/cobbleandcandle-core/includes/blocks.php
-
-		-
-			message: '#^Constant COBBLE_CORE_URL not found\.$#'
-			identifier: constant.notFound
-			count: 1
-			path: plugins/cobbleandcandle-core/includes/blocks.php
-
-		-
-			message: '#^Constant COBBLE_CORE_URL not found\.$#'
-			identifier: constant.notFound
-			count: 2
-			path: plugins/cobbleandcandle-core/includes/classic-form.php
-
-		-
 			message: '#^Negated boolean expression is always false\.$#'
 			identifier: booleanNot.alwaysFalse
 			count: 1
@@ -133,12 +109,6 @@ parameters:
 			path: plugins/cobbleandcandle-core/includes/colors.php
 
 		-
-			message: '#^Constant COBBLE_CORE_URL not found\.$#'
-			identifier: constant.notFound
-			count: 1
-			path: plugins/cobbleandcandle-core/includes/colors.php
-
-		-
 			message: '#^Offset ''label'' on array\{label\: string, title\: string, sw\: array\{string, string\}\} on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
 			count: 1
@@ -151,12 +121,6 @@ parameters:
 			path: plugins/cobbleandcandle-core/includes/connections.php
 
 		-
-			message: '#^Constant COBBLE_CORE_URL not found\.$#'
-			identifier: constant.notFound
-			count: 1
-			path: plugins/cobbleandcandle-core/includes/fields.php
-
-		-
 			message: '#^Function cobble_status_windows\(\) should return array\{week\: array\<int, array\{int, int\}\|null\>, holidays\: array\<string, array\{int, int\}\|null\>\} but returns array\{week\: non\-empty\-list\<array\{int, int\}\|null\>, holidays\: stdClass\}\.$#'
 			identifier: return.type
 			count: 1
@@ -167,12 +131,6 @@ parameters:
 			identifier: return.void
 			count: 1
 			path: plugins/cobbleandcandle-core/includes/ical.php
-
-		-
-			message: '#^Constant COBBLE_CORE_URL not found\.$#'
-			identifier: constant.notFound
-			count: 1
-			path: plugins/cobbleandcandle-core/includes/newsletter.php
 
 		-
 			message: '#^Function cobble_reservation_choices\(\) should return array\{party\: array\<int, string\>, seating\: array\<int, string\>, occasions\: array\<int, string\>\} but returns array\{party\: array\{''1'', ''2'', ''3'', ''4'', ''5'', ''6'', ''7'', ''8''\}, seating\: array\{any\: string, dining\: string, bar\: string, outdoors\: string\}, occasions\: array\{none\: string, birthday\: string, anniversary\: string, business\: string, other\: string\}\}\.$#'
@@ -193,24 +151,6 @@ parameters:
 			path: plugins/cobbleandcandle-core/includes/seed-images.php
 
 		-
-			message: '#^Constant COBBLE_CORE_DIR not found\.$#'
-			identifier: constant.notFound
-			count: 1
-			path: plugins/cobbleandcandle-core/includes/seed-images.php
-
-		-
-			message: '#^Constant COBBLE_CORE_DIR not found\.$#'
-			identifier: constant.notFound
-			count: 1
-			path: plugins/cobbleandcandle-core/includes/seed.php
-
-		-
-			message: '#^Constant COBBLE_CORE_URL not found\.$#'
-			identifier: constant.notFound
-			count: 2
-			path: plugins/cobbleandcandle-core/includes/settings.php
-
-		-
 			message: '#^Call to function is_wp_error\(\) with WP_Error will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
@@ -227,12 +167,6 @@ parameters:
 			identifier: notIdentical.alwaysTrue
 			count: 1
 			path: plugins/cobbleandcandle-core/includes/support-docs.php
-
-		-
-			message: '#^Constant COBBLE_CORE_URL not found\.$#'
-			identifier: constant.notFound
-			count: 1
-			path: plugins/cobbleandcandle-core/includes/support.php
 
 		-
 			message: '#^Negated boolean expression is always false\.$#'
@@ -257,21 +191,3 @@ parameters:
 			identifier: function.alreadyNarrowedType
 			count: 3
 			path: plugins/cobbleandcandle-core/includes/webhooks.php
-
-		-
-			message: '#^Constant COBBLE_CORE_URL not found\.$#'
-			identifier: constant.notFound
-			count: 1
-			path: plugins/cobbleandcandle-core/src/AI/AdminWorkflows.php
-
-		-
-			message: '#^Constant COBBLE_CORE_DIR not found\.$#'
-			identifier: constant.notFound
-			count: 1
-			path: plugins/cobbleandcandle-core/src/Blocks/Concierge/Concierge.php
-
-		-
-			message: '#^Constant COBBLE_CORE_URL not found\.$#'
-			identifier: constant.notFound
-			count: 1
-			path: plugins/cobbleandcandle-core/src/Blocks/Concierge/Concierge.php
