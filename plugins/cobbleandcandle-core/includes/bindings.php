@@ -70,6 +70,18 @@ function cobble_location_details_bindable( $attributes ) {
 add_filter( 'block_bindings_supported_attributes_cobbleandcandle/location-details', 'cobble_location_details_bindable' );
 
 /**
+ * Whether a post ID is a location anyone may see: published (cobble_is_public_location()) and not password-protected.
+ * Bindings and the Location Details picker use it so a chosen ID never reveals a draft, private or protected location.
+ *
+ * @param int $id Post ID.
+ * @return bool
+ */
+function cobble_is_visible_location( $id ) {
+	$id = (int) $id;
+	return $id > 0 && cobble_is_public_location( $id ) && ! post_password_required( $id );
+}
+
+/**
  * The location a binding reads from, as a published cobble_location post ID (0 when there is none).
  *
  * @param array<string, mixed> $source_args    Binding args.
@@ -85,8 +97,7 @@ function cobble_binding_location_id( array $source_args, $block_instance ) {
 		$candidates[] = (int) ( $block_instance->context['postId'] ?? 0 );
 	}
 	foreach ( $candidates as $id ) {
-		// Only published, public locations: a binding must never reveal a draft or a password-protected location.
-		if ( $id > 0 && 'cobble_location' === get_post_type( $id ) && 'publish' === get_post_status( $id ) && ! post_password_required( $id ) ) {
+		if ( cobble_is_visible_location( $id ) ) {
 			return $id;
 		}
 	}
@@ -125,6 +136,10 @@ function cobble_location_binding_value( array $source_args, $block_instance, $at
 	if ( 'url' === $fields[ $key ][1] ) {
 		return esc_url_raw( $value, array( 'http', 'https', 'tel', 'mailto' ) );
 	}
+	// Plain text only goes into text attributes, never into a link or image source.
+	if ( ! in_array( $attribute_name, array( 'content', 'text', 'alt', 'title', 'caption', 'reserveLabel' ), true ) ) {
+		return null;
+	}
 	// Rich-text attributes (a Paragraph's content) are HTML: escape plain text before it goes in.
-	return in_array( $attribute_name, array( 'content', 'text' ), true ) ? esc_html( $value ) : $value;
+	return in_array( $attribute_name, array( 'content', 'text', 'caption' ), true ) ? esc_html( $value ) : $value;
 }

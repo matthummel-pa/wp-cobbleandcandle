@@ -4,7 +4,7 @@
   $chosen = (int) ($attributes['locationId'] ?? 0);
   $post = \App\context_post();
   $l = [];
-  if ($chosen > 0 && function_exists('cobble_location')) {
+  if (function_exists('cobble_is_visible_location') && cobble_is_visible_location($chosen)) {
       $l = cobble_location($chosen);
   }
   if (! $l) {
