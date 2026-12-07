@@ -77,6 +77,19 @@ function localize_attributes(array $attributes, \WP_Block_Type $type): array
 }
 
 /**
+ * The inner blocks' HTML from a content block whose save() wraps them in its own element (useBlockProps.save()).
+ * The theme draws its own wrapper, so the saved one is taken off. Markup saved before the block had a wrapper is
+ * returned unchanged.
+ */
+function unwrap_saved_block(string $content, string $name): string
+{
+    $class = 'wp-block-'.str_replace('/', '-', $name);
+    $pattern = '#^\s*<div\b[^>]*\bclass="[^"]*\b'.preg_quote($class, '#').'\b[^"]*"[^>]*>(.*)</div>\s*$#s';
+
+    return preg_match($pattern, $content, $match) ? $match[1] : $content;
+}
+
+/**
  * Render the Cobble & Candle blocks. The Core plugin registers them (block registration is plugin
  * territory) and asks the theme for their markup: each block has a Blade view in
  * resources/views/blocks/<name>.blade.php.

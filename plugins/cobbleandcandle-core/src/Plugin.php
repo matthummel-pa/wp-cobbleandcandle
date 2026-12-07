@@ -3,7 +3,7 @@
  * Starts the classes in src/: the AI helpers, the search and request abilities and the concierge. The llms.txt
  * feeds and the read-only abilities live in includes/ai.php, which these build on.
  *
- * Everything here is safe on any WordPress version the plugin supports (6.6 and newer): the parts that need
+ * Everything here is safe on any WordPress version the plugin supports (6.9 and newer): the parts that need
  * WordPress 6.9 (Abilities API) or 7.0 (AI Client) check for their functions and otherwise do nothing.
  *
  * @package CobbleAndCandleCore

@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/matthummel-pa/wp-cobbleandcandle/releases/tag/theme-latest"><img alt="Version 1.0.0" src="https://img.shields.io/badge/version-1.0.0-C79A55?style=flat-square"></a>
-  <img alt="WordPress 6.6+" src="https://img.shields.io/badge/WordPress-6.6%2B-21759B?style=flat-square&logo=wordpress&logoColor=white">
+  <img alt="WordPress 6.9+" src="https://img.shields.io/badge/WordPress-6.9%2B-21759B?style=flat-square&logo=wordpress&logoColor=white">
   <img alt="PHP 8.3+" src="https://img.shields.io/badge/PHP-8.3%2B-777BB4?style=flat-square&logo=php&logoColor=white">
   <img alt="Sage 11" src="https://img.shields.io/badge/Sage-11-525DDC?style=flat-square">
   <img alt="Tailwind CSS v4" src="https://img.shields.io/badge/Tailwind-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white">
@@ -191,7 +191,10 @@ cd wp-cobbleandcandle
 composer install
 npm install
 npm run build
+(cd plugins/cobbleandcandle-core && npm install && npm run build)
 ```
+
+The Core plugin's editor and Interactivity scripts are built with `@wordpress/scripts` into `plugins/cobbleandcandle-core/build/` (gitignored). WordPress 6.9 or newer is required.
 
 Link the repo into `wp-content/themes/cobbleandcandle` (the folder name must match the Vite `base`) and link or copy `plugins/cobbleandcandle-core` into `wp-content/plugins/`. Then:
 
@@ -209,6 +212,7 @@ Useful commands:
 | --- | --- |
 | Hot reload | `npm run dev` |
 | Production build | `npm run build` |
+| Core plugin blocks | `npm run build` (or `npm run start`) in `plugins/cobbleandcandle-core` |
 | PHP style | `vendor/bin/pint` |
 | WordPress review on changed lines | `wp-review` (from [wp-dev-kit](https://github.com/matthummel-pa/wp-dev-kit)) |
 | Static analysis | `phpstan analyse` |

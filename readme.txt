@@ -1,9 +1,9 @@
 === Cobble & Candle ===
 Contributors: matthummel
-Requires at least: 6.6
+Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.7.0
+Stable tag: 1.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,6 +43,11 @@ Yes. Each location can use the built-in request form, an OpenTable or Resy widge
 Yes. Translation templates are in resources/lang/ (theme) and the plugin's languages/ folder. A wpml-config.xml is included for WPML and Polylang.
 
 == Changelog ==
+
+= 1.8.0 =
+* Needs WordPress 6.9 and Cobble & Candle Core 1.8.0 (WordPress offers a one-click install from the copy bundled in the theme).
+* Open-now hours, the location switcher and the menu filters run on the WordPress Interactivity API instead of Alpine.
+* Hours Strip, Full Menu, CTA Band and Location Details get real editor controls, menu variations and location bindings.
 
 = 1.7.0 =
 * In Cobble & Candle Core: optional AI helpers for staff, an opt-in guest chat, one-subject llms files for menus, rooms and events, and three more tools for AI assistants (search, and table and room requests you can allow). Password-protected content is no longer included in the llms files or tools.

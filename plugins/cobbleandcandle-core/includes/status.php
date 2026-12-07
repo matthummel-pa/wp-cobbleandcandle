@@ -102,7 +102,7 @@ function cobble_status_checks() {
 	global $wp_version;
 	$checks   = array();
 	$checks[] = array( __( 'PHP version', 'cobbleandcandle-core' ), version_compare( PHP_VERSION, '8.3', '>=' ) ? 'ok' : 'fail', PHP_VERSION . ' ' . __( '(8.3 or newer required)', 'cobbleandcandle-core' ) );
-	$checks[] = array( __( 'WordPress version', 'cobbleandcandle-core' ), version_compare( $wp_version, '6.6', '>=' ) ? 'ok' : 'fail', $wp_version . ' ' . __( '(6.6 or newer required)', 'cobbleandcandle-core' ) );
+	$checks[] = array( __( 'WordPress version', 'cobbleandcandle-core' ), version_compare( $wp_version, '6.9', '>=' ) ? 'ok' : 'fail', $wp_version . ' ' . __( '(6.9 or newer required)', 'cobbleandcandle-core' ) );
 
 	$theme    = wp_get_theme( get_template() );
 	$active   = 'Cobble & Candle' === wp_specialchars_decode( $theme->get( 'Name' ), ENT_QUOTES ) || 'cobbleandcandle' === $theme->get( 'TextDomain' ); // Works in a renamed folder too.

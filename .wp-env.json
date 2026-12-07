@@ -1,7 +1,9 @@
 {
   "core": null,
   "phpVersion": "8.3",
-  "plugins": [],
+  "plugins": [
+    "./plugins/cobbleandcandle-core"
+  ],
   "mappings": {
     "wp-content/themes/cobbleandcandle": "."
   },

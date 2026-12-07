@@ -1,9 +1,9 @@
 === Cobble & Candle Core ===
 Contributors: matthummel
-Requires at least: 6.6
+Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.7.0
+Stable tag: 1.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,6 +32,14 @@ Settings → Theme Settings → Support shows guides from the public documentati
 Settings → Theme Settings → Create a ticket sends the ticket by email through your site's mailer to the support address, only when an administrator presses Send ticket. It contains what is typed into the form, the site address, the theme and plugin versions, and (if ticked) the system report.
 
 == Changelog ==
+
+= 1.8.0 =
+* Needs WordPress 6.9.
+* Hours Strip, Full Menu, CTA Band and Location Details get real editor controls, built with @wordpress/scripts.
+* Open-now hours, the location switcher and the menu filters use the WordPress Interactivity API.
+* Full Menu variations (full, photo, simple, takeaway) and a location picker on Location Details.
+* New block bindings source for location fields (name, address, phone, hours, links and notes).
+* CTA Band can take an HTML anchor; older bands upgrade without a validation warning.
 
 = 1.7.0 =
 * Optional AI helpers (WordPress 7.0+ with a connected provider): menu import suggestions you review first, holiday hours from a sentence, and draft replies to guests.

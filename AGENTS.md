@@ -8,6 +8,7 @@ The build spec is `docs/mockups/HANDOFF.md` (static mockups in `docs/mockups/`).
 
 - WordPress Studio site: `~/Studio/cobbleandcandle` (theme symlinked as `cobbleandcandle`). Use `studio wp … --path ~/Studio/cobbleandcandle`.
 - `composer install`, then `npm install` and `npm run build` (required: no Vite manifest = white screen). `npm run dev` for HMR.
+- Core plugin blocks: `cd plugins/cobbleandcandle-core && npm install && npm run build` (`@wordpress/scripts`, output `build/`, gitignored). Without it the pilot blocks fall back to the generic editor and the Interactivity store is missing. `pack-theme.sh` refuses to pack without it.
 - Vite `base` is `/wp-content/themes/cobbleandcandle/public/build/`; keep it in sync with the folder name.
 - After Blade edits: `studio wp acorn view:clear --path ~/Studio/cobbleandcandle`.
 - Mockups: `cd docs/mockups && python3 -m http.server 8765`.
@@ -25,6 +26,8 @@ Merging to `main` runs `.github/workflows/deploy-theme.yml`: Composer (no dev) +
 The demo bar (business-type and style switchers, "Get this theme", the creator strip) is the separate plugin `plugins/cobbleandcandle-demo-bar`, zipped by `.github/scripts/pack-demo-bar.sh` into `cobbleandcandle-demo-bar.zip` (on the Release and `theme-latest`, never in the theme zip, never on Freemius). Install it on the demo site only. The theme must not contain any demo bar code.
 
 ## Gotchas
+
+- Requires WordPress 6.9 (block bindings on custom block attributes). Open-now status, the location switcher and the Full Menu filters use the Interactivity API: shared store `cobbleandcandle/site` in `plugins/cobbleandcandle-core/js/site-store.js` (module `@cobbleandcandle/site`). Never give it client-side state defaults; they overwrite the server state. Alpine's `site` store is a mirror kept in sync by `cobble:*` document events.
 
 - WordPress caches the theme's `patterns/` file list. After adding or renaming a pattern file locally:
   `studio wp eval 'wp_get_theme()->delete_pattern_cache();' --path ~/Studio/cobbleandcandle`

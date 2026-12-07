@@ -3,8 +3,8 @@
  * Plugin Name:       Cobble & Candle Core
  * Plugin URI:        https://github.com/matthummel-pa/wp-cobbleandcandle
  * Description:       Locations, menus and events for the Cobble & Candle restaurant theme. Your content stays when you switch themes.
- * Version:           1.7.0
- * Requires at least: 6.6
+ * Version:           1.8.0
+ * Requires at least: 6.9
  * Requires PHP:      8.3
  * Author:            Matt Hummel
  * Author URI:        https://matthummel.com/
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'COBBLE_CORE_VERSION', '1.7.0' );
+define( 'COBBLE_CORE_VERSION', '1.8.0' );
 define( 'COBBLE_CORE_FILE', __FILE__ );
 define( 'COBBLE_CORE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'COBBLE_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -33,7 +33,9 @@ add_action( 'init', 'cobble_load_textdomain', 0 );
 
 require_once COBBLE_CORE_DIR . 'includes/migrate.php';
 require_once COBBLE_CORE_DIR . 'includes/post-types.php';
+require_once COBBLE_CORE_DIR . 'includes/interactivity.php';
 require_once COBBLE_CORE_DIR . 'includes/blocks.php';
+require_once COBBLE_CORE_DIR . 'includes/bindings.php';
 require_once COBBLE_CORE_DIR . 'includes/block-picker.php';
 require_once COBBLE_CORE_DIR . 'includes/fonts.php';
 require_once COBBLE_CORE_DIR . 'includes/providers.php';

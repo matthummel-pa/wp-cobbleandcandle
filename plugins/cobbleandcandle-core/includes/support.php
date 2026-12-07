@@ -126,7 +126,7 @@ function cobble_support_overview_html() {
 
 	<h3><?php esc_html_e( 'Install and update', 'cobbleandcandle-core' ); ?></h3>
 	<ol class="cobble-docs-list">
-		<li><?php esc_html_e( 'Requirements: WordPress 6.6 or newer and PHP 8.3 or newer. Ask your host if you are not sure of the PHP version.', 'cobbleandcandle-core' ); ?></li>
+		<li><?php esc_html_e( 'Requirements: WordPress 6.9 or newer and PHP 8.3 or newer. Ask your host if you are not sure of the PHP version.', 'cobbleandcandle-core' ); ?></li>
 		<li><?php esc_html_e( 'Install: Appearance → Themes → Add New → Upload Theme, choose cobbleandcandle.zip, then Install and Activate.', 'cobbleandcandle-core' ); ?></li>
 		<li><?php esc_html_e( 'Cobble & Candle Core installs itself the first time you open the dashboard after activating. If your host does not allow that, a notice offers an Install & activate button.', 'cobbleandcandle-core' ); ?></li>
 		<li><?php esc_html_e( 'If the upload says 413 Request Entity Too Large, the host’s web server refuses big uploads. Put cobbleandcandle.zip in wp-content/themes with your host’s File Manager or SFTP, extract it there, delete the zip, then activate the theme under Appearance → Themes.', 'cobbleandcandle-core' ); ?></li>

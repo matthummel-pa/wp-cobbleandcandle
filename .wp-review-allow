@@ -11,8 +11,10 @@
 ^\s*\$content\s*$
 ^\s*wp_nonce_field\s*\(
 ^\s*get_the_password_form\s*\(
-# JSON for Alpine, encoded with JSON_HEX_TAG (app/locations.php).
-^\s*\\?App\\status_json\s*\(
+# Interactivity API context attribute: core encodes and escapes it (wp_interactivity_data_wp_context()).
+^\s*wp_interactivity_data_wp_context\s*\(
+# CTA Band: the saved InnerBlocks content ($content) with the block's own saved wrapper removed (App\unwrap_saved_block).
+^\s*\$inner\s*$
 # Site Footer only: core Social Links rendered from block arrays (core escapes the URLs).
 ^\s*\$footerSocialLinks\s*$
 # Shared placeholder art: a <svg><use> whose attributes are esc_attr'd (app/art.php).

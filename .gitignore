@@ -12,3 +12,5 @@ npm-debug.log
 lighthouse-report*
 resources/lang/.views/
 plugins/cobbleandcandle-core.zip
+/plugins/cobbleandcandle-core/node_modules
+/plugins/cobbleandcandle-core/build

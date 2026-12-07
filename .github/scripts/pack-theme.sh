@@ -42,9 +42,15 @@ core_has="$(sed -n "s/^define( 'COBBLE_CORE_VERSION', '\([0-9][0-9.]*\)' );.*/\1
 [[ "$(printf '%s\n%s\n' "$core_min" "$core_has" | sort -V | head -n1)" == "$core_min" ]] \
   || { echo "The bundled Core plugin is $core_has but the theme expects at least $core_min (app/admin.php CORE_MIN_VERSION): bump the plugin version" >&2; exit 1; }
 
+# The plugin's React block editors and Interactivity API modules are compiled by @wordpress/scripts
+# (cd plugins/cobbleandcandle-core && npm ci && npm run build). Without them those blocks lose their editor UI.
+[[ -f "$root/plugins/cobbleandcandle-core/build/site-store.js" && -f "$root/plugins/cobbleandcandle-core/build/full-menu/index.js" ]] \
+  || { echo "Core plugin build missing: run npm ci && npm run build in plugins/cobbleandcandle-core first" >&2; exit 1; }
+
 # The companion plugin ships inside the theme; the admin notice installs it from here (app/admin.php).
+# Its JS sources (blocks/, js/, package.json) ship too, so the compiled files stay reviewable (GPL); node_modules and the lockfile never do.
 mkdir -p "$stage/$slug/plugins"
-(cd "$root/plugins" && zip -rq "$stage/$slug/plugins/cobbleandcandle-core.zip" cobbleandcandle-core -x '*.DS_Store')
+(cd "$root/plugins" && zip -rq "$stage/$slug/plugins/cobbleandcandle-core.zip" cobbleandcandle-core -x '*.DS_Store' 'cobbleandcandle-core/node_modules/*' 'cobbleandcandle-core/package-lock.json')
 
 rm -f "$stage/$slug/public/hot"
 

@@ -1,15 +1,52 @@
 {
-  "$schema": "https://schemas.wp.org/trunk/block.json",
-  "apiVersion": 3,
-  "name": "cobbleandcandle/location-details",
-  "title": "Location Details",
-  "category": "cobbleandcandle",
-  "description": "The map, address, hours and getting-there notes for one location. On a location page it shows that location.",
-  "keywords": ["location", "map", "hours", "address"],
-  "textdomain": "cobbleandcandle-core",
-  "attributes": {
-    "reserveUrl": { "type": "string", "default": "/reservations/" },
-    "reserveLabel": { "type": "string", "default": "Reserve a table" }
-  },
-  "supports": { "html": false, "align": ["full"] }
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "cobbleandcandle/location-details",
+	"title": "Location Details",
+	"category": "cobbleandcandle",
+	"description": "The map, address, hours and getting-there notes for one location. On a location page it shows that location.",
+	"keywords": [ "location", "map", "hours", "address" ],
+	"textdomain": "cobbleandcandle-core",
+	"attributes": {
+		"locationId": {
+			"type": "integer",
+			"default": 0
+		},
+		"reserveUrl": {
+			"type": "string",
+			"default": "/reservations/"
+		},
+		"reserveLabel": {
+			"type": "string",
+			"default": "Reserve a table"
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [ "full" ]
+	},
+	"icon": "location",
+	"editorScript": "file:./index.js",
+	"usesContext": [ "postId", "postType" ],
+	"variations": [
+		{
+			"name": "own-booking-page",
+			"title": "Location Details (booking page)",
+			"description": "The reserve button goes to the location’s own booking page (OpenTable, Resy…) when it has one, through a block binding.",
+			"icon": "location",
+			"scope": [ "inserter" ],
+			"attributes": {
+				"metadata": {
+					"bindings": {
+						"reserveUrl": {
+							"source": "cobbleandcandle/location",
+							"args": {
+								"key": "booking_url"
+							}
+						}
+					}
+				}
+			}
+		}
+	]
 }

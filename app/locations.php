@@ -32,7 +32,8 @@ function current_location(): array
 }
 
 /**
- * Locations as JSON for the Alpine store (only the fields the header, footer, and mobile bar swap).
+ * Locations as JSON for the Alpine store (only the fields the header, footer, and mobile bar swap). The open-now clock
+ * and the location switcher live in the Core plugin's Interactivity store, which keeps this one in step.
  */
 function locations_json(): string
 {
@@ -47,18 +48,6 @@ function locations_json(): string
         'status' => $l['status'],
         'windows' => function_exists('cobble_status_windows') ? cobble_status_windows($l['id']) : null,
     ], locations()), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE);
-}
-
-/**
- * Open-now settings for the browser: site timezone and the status phrases (Core plugin).
- */
-function status_json(): string
-{
-    if (! function_exists('cobble_status_labels')) {
-        return '{}';
-    }
-
-    return (string) wp_json_encode(['tz' => wp_timezone_string(), 'labels' => cobble_status_labels()], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE);
 }
 
 /**
