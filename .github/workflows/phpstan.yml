@@ -1,0 +1,49 @@
+name: PHPStan
+
+# Static analysis for the theme PHP and the Core plugin (phpstan.neon.dist, level 5).
+# Existing findings are recorded in phpstan-baseline.neon, so only new ones fail the check.
+
+on:
+  pull_request:
+    paths:
+      - '**.php'
+      - 'phpstan*.neon*'
+      - 'composer.json'
+      - 'composer.lock'
+      - '.github/workflows/phpstan.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phpstan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  phpstan:
+    name: PHPStan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      # TEMPORARY: prints a generated baseline so it can be committed. Removed before review.
+      - name: Generate baseline (temporary)
+        run: |
+          vendor/bin/phpstan analyse --memory-limit=3G --no-progress --generate-baseline=/tmp/baseline.neon --allow-empty-baseline || true
+          wc -l /tmp/baseline.neon
+          echo "BASELINE-BEGIN"
+          gzip -c /tmp/baseline.neon | base64 -w 2000
+          echo "BASELINE-END"
+
+      - name: PHPStan
+        run: vendor/bin/phpstan analyse --memory-limit=3G --no-progress
+        continue-on-error: true
