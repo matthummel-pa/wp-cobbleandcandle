@@ -71,7 +71,8 @@ find "$stage/$slug/vendor/symfony" -type d -path '*/Resources/bin' -prune -exec 
 find "$stage/$slug/vendor" -type f \( -name '*.exe' -o -name '*.phar' -o -name '*.bat' -o -name '*.sh' \) -delete
 # Carbon ships ~820 locale files (about 2 MB, 0.5 MB zipped). It falls back to English when a locale is missing.
 find "$stage/$slug/vendor/nesbot/carbon/src/Carbon/Lang" -type f ! -name 'en.php' ! -name 'en_*.php' -delete
-# The 1200x900 theme screenshot is a ~1 MB PNG; WordPress accepts screenshot.jpg too (~0.15 MB).
+# The 1200x900 theme screenshot is a PNG of up to ~1 MB; WordPress accepts screenshot.jpg too (~0.1 MB at quality 74,
+# which keeps the zip under its 9 MB budget with the photo hero screenshot from 1.8.0).
 # Best effort: needs ImageMagick (`magick` or `convert`); if it is missing or fails, the PNG ships unchanged.
 shot="$stage/$slug/screenshot.png"
 if [[ -f "$shot" ]]; then
@@ -80,7 +81,7 @@ if [[ -f "$shot" ]]; then
   elif command -v convert >/dev/null 2>&1 && convert -version 2>/dev/null | grep -q ImageMagick; then im="convert"; fi
   if [[ -z "$im" ]]; then
     echo "note: screenshot.png left as PNG (ImageMagick not found: no 'magick', and no ImageMagick 'convert')" >&2
-  elif err="$($im "$shot" -strip -quality 84 -sampling-factor 4:2:0 "$stage/$slug/screenshot.jpg" 2>&1)" \
+  elif err="$($im "$shot" -strip -quality 74 -sampling-factor 4:2:0 "$stage/$slug/screenshot.jpg" 2>&1)" \
      && [[ -s "$stage/$slug/screenshot.jpg" ]] \
      && (( $(wc -c < "$stage/$slug/screenshot.jpg") < $(wc -c < "$shot") )); then
     rm -f "$shot"
