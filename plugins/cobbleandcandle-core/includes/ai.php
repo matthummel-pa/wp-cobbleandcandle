@@ -949,7 +949,7 @@ function cobble_ai_abilities() {
 				),
 			),
 			'execute_callback'    => 'cobble_ai_ability_venue',
-			'permission_callback' => '__return_true',
+			'permission_callback' => '__return_true', // Public on purpose, read-only: address, phone, email, hours and booking links already shown on the location pages.
 			'meta'                => $meta,
 		),
 		'cobbleandcandle/get-menu'                => array(
@@ -985,7 +985,7 @@ function cobble_ai_abilities() {
 				),
 			),
 			'execute_callback'    => 'cobble_ai_ability_menu',
-			'permission_callback' => '__return_true',
+			'permission_callback' => '__return_true', // Public on purpose, read-only: the published menus, prices, diet tags and allergens.
 			'meta'                => $meta,
 		),
 		'cobbleandcandle/get-events'              => array(
@@ -1011,7 +1011,7 @@ function cobble_ai_abilities() {
 				'properties' => array( 'events' => array( 'type' => 'array' ) ),
 			),
 			'execute_callback'    => 'cobble_ai_ability_events',
-			'permission_callback' => '__return_true',
+			'permission_callback' => '__return_true', // Public on purpose, read-only: published upcoming events with date, place, price and link.
 			'meta'                => $meta,
 		),
 		'cobbleandcandle/get-rooms'               => array(
@@ -1028,7 +1028,7 @@ function cobble_ai_abilities() {
 				'properties' => array( 'rooms' => array( 'type' => 'array' ) ),
 			),
 			'execute_callback'    => 'cobble_ai_ability_rooms',
-			'permission_callback' => '__return_true',
+			'permission_callback' => '__return_true', // Public on purpose, read-only: published rooms with prices, capacity, amenities and policies.
 			'meta'                => $meta,
 		),
 		'cobbleandcandle/check-room-availability' => array(
@@ -1070,7 +1070,7 @@ function cobble_ai_abilities() {
 				),
 			),
 			'execute_callback'    => 'cobble_ai_ability_availability',
-			'permission_callback' => '__return_true',
+			'permission_callback' => '__return_true', // Public on purpose, read-only: free or full nights and the price for a published room; books nothing and returns no guest data.
 			'meta'                => $meta,
 		),
 	);
