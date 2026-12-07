@@ -2,6 +2,13 @@
 
 All notable changes to the Cobble & Candle theme and the Cobble & Candle Core plugin. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- **README:** features list matched to the code at 1.8.0 (block, template and pattern counts, WordPress 6.9, the AI features from 1.6 and 1.7), a new "Custom Gutenberg blocks" section on the four React editors, the Interactivity API store, the CTA Band deprecation and block bindings, the PHPStan and zip smoke test workflows, and corrected descriptions of the sibling themes.
+- **Screenshots retaken from a running 1.8.0 install:** the theme's `screenshot.png` (it still showed the illustrated hero from before the photo hero), the home, menu filter, room and phone shots, and four new block editor shots (`e-*.jpg`).
+
 ## [1.8.0] — 2026-12-07
 
 Block editor and front end move to WordPress's own APIs for four blocks: Hours Strip, Full Menu, CTA Band and Location Details. Theme and Cobble & Candle Core now need **WordPress 6.9**. Core is now 1.8.0.
