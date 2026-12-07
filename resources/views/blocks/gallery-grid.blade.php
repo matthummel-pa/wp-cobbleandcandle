@@ -56,7 +56,7 @@
           <li class="gitem {{ $item['shape'] }}" data-cat="{{ $item['cat'] }}">
             {{-- Photos are real links to the full image (crawlable, and they work without JS); the lightbox takes over on click. --}}
             @php($tag = $item['full'] !== '' ? 'a' : 'button')
-            <{{ $tag }} @if ($tag === 'a') href="{!! esc_url($item['full']) !!}" @else type="button" @endif class="gbtn" data-full="{{ $item['full'] }}" data-wp-on--click="actions.open"
+            <{{ $tag }} @if ($tag === 'a') href="{!! esc_url($item['full']) !!}" @else type="button" @endif class="gbtn" data-full="{!! esc_url($item['full']) !!}" data-wp-on--click="actions.open"
                     aria-label="{{ $item['caption'] !== '' ? sprintf(__('Open image: %s', 'cobbleandcandle'), $item['caption']) : __('Open image', 'cobbleandcandle') }}">
               <x-media :image-id="$item['id']" :kind="$item['art'] ?: 'room'" ratio="r-fill" size="medium_large" />
               @if ($item['caption'] !== '')

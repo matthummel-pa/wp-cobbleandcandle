@@ -126,7 +126,7 @@
               @foreach ($shots as $n => $shot)
                 <li class="gitem rgal-i{{ $n === 0 ? ' rgal-i--main' : '' }}">
                   @php($full = (string) wp_get_attachment_image_url($shot['id'], 'full'))
-                  <a href="{!! esc_url($full) !!}" class="gbtn" data-full="{{ $full }}" data-wp-on--click="actions.open"
+                  <a href="{!! esc_url($full) !!}" class="gbtn" data-full="{!! esc_url($full) !!}" data-wp-on--click="actions.open"
                      aria-label="{{ $shot['caption'] !== '' ? sprintf(__('Open photo: %s', 'cobbleandcandle'), $shot['caption']) : __('Open photo', 'cobbleandcandle') }}">
                     <x-media :image-id="$shot['id']" kind="room" ratio="r-fill" size="{{ $n === 0 ? 'large' : 'medium_large' }}" :eager="$n === 0" />
                     @if ($shot['caption'] !== '')
