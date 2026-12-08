@@ -16,16 +16,22 @@ const withSyncEvent = interactivity.withSyncEvent ?? ( ( action ) => action );
 const ROOT = '[data-wp-interactive="cobbleandcandle/journal"]';
 const REGIONS = [ 'head', 'feature', 'grid', 'extras' ];
 const FADE_MS = 200;
-const pages = new Map(); // href => parsed document, for this page view.
+const caches = new WeakMap(); // Journal root => Map( href => parsed document ), for this page view.
 const busy = new WeakSet(); // Journal roots mid-swap.
+const leaving = new WeakSet(); // Journal roots whose pending swap was replaced by a full page load.
 
 /**
- * A fetched journal page, parsed (cached for the page view).
+ * A fetched journal page, parsed (cached per Journal block for the page view).
  *
- * @param {string} href Address.
+ * @param {Element} root The journal block root.
+ * @param {string}  href Address.
  * @return {Promise<Document>} The page.
  */
-async function fetchDoc( href ) {
+async function fetchDoc( root, href ) {
+	if ( ! caches.has( root ) ) {
+		caches.set( root, new Map() );
+	}
+	const pages = caches.get( root );
 	if ( ! pages.has( href ) ) {
 		const res = await window.fetch( href, {
 			headers: { 'X-Requested-With': 'fetch' },
@@ -61,6 +67,29 @@ function swap( live, fresh ) {
 }
 
 /**
+ * Which persistent controls a journal root has (they stay outside the swapped parts).
+ *
+ * @param {Element} el A journal root.
+ * @return {string} A signature to compare.
+ */
+function controls( el ) {
+	return [ '[data-j="chips"]', '[data-j="sort"]', '.jsearch' ]
+		.map( ( sel ) => ( el.querySelector( sel ) ? '1' : '0' ) )
+		.join( '' );
+}
+
+/**
+ * Leave the swap for a full page load.
+ *
+ * @param {Element} root The journal block root.
+ * @param {string}  href Address.
+ */
+function leave( root, href ) {
+	leaving.add( root );
+	window.location.href = href;
+}
+
+/**
  * Show another journal page in place.
  *
  * @param {Element}      root    The journal block root.
@@ -74,6 +103,9 @@ async function go( root, context, href, push, from = null ) {
 		return;
 	}
 	busy.add( root );
+	leaving.delete( root );
+	const box = root.querySelector( '.jsearch input[type="search"]' );
+	const typed = box ? box.value : '';
 	const reduce = window.matchMedia(
 		'(prefers-reduced-motion: reduce)'
 	).matches;
@@ -81,14 +113,22 @@ async function go( root, context, href, push, from = null ) {
 	fading.forEach( ( el ) => el.classList.add( 'is-fading' ) );
 	try {
 		const [ doc ] = await Promise.all( [
-			fetchDoc( href ),
+			fetchDoc( root, href ),
 			new Promise( ( r ) =>
 				window.setTimeout( r, reduce ? 0 : FADE_MS )
 			),
 		] );
-		const next = doc.querySelector( ROOT );
-		if ( ! next ) {
-			throw new Error( 'not a journal page' );
+		if ( ! root.isConnected || leaving.has( root ) ) {
+			return; // Removed from the page, or a full page load replaced this swap.
+		}
+		// The matching block on the fetched page: the same position among Journal blocks, else the first one.
+		const position = [ ...document.querySelectorAll( ROOT ) ].indexOf(
+			root
+		);
+		const all = doc.querySelectorAll( ROOT );
+		const next = all[ position ] || all[ 0 ];
+		if ( ! next || controls( next ) !== controls( root ) ) {
+			throw new Error( 'not the same journal' );
 		}
 		REGIONS.forEach( ( key ) =>
 			swap(
@@ -124,9 +164,9 @@ async function go( root, context, href, push, from = null ) {
 			sort.querySelectorAll( 'a' )[ index ]?.focus();
 		}
 
-		const box = root.querySelector( '.jsearch input[type="search"]' );
 		const freshBox = next.querySelector( '.jsearch input[type="search"]' );
-		if ( box && freshBox ) {
+		if ( box && freshBox && box.value === typed ) {
+			// Only when the visitor has not typed in the box while the page loaded.
 			box.value = freshBox.value;
 		}
 		document.title = doc.title;
@@ -153,7 +193,9 @@ async function go( root, context, href, push, from = null ) {
 			} );
 		}
 	} catch {
-		window.location.href = href;
+		if ( root.isConnected && ! leaving.has( root ) ) {
+			leave( root, href );
+		}
 	} finally {
 		window.requestAnimationFrame( () =>
 			fading.forEach( ( el ) => el.classList.remove( 'is-fading' ) )
@@ -188,7 +230,7 @@ store( 'cobbleandcandle/journal', {
 			event.preventDefault();
 			const root = getElement().ref;
 			if ( busy.has( root ) ) {
-				window.location.href = url.href; // A click during a swap just opens the page.
+				leave( root, url.href ); // A click during a swap just opens the page.
 				return;
 			}
 			go( root, getContext(), url.href, true, a );
@@ -200,13 +242,18 @@ store( 'cobbleandcandle/journal', {
 			if ( ! form ) {
 				return;
 			}
+			const root = getElement().ref;
+			if ( busy.has( root ) ) {
+				leaving.add( root ); // A search during a swap: the form's own GET goes ahead and retires the swap.
+				return;
+			}
 			event.preventDefault();
 			const url = new URL( form.action, window.location.href );
 			url.search = '';
 			new window.FormData( form ).forEach( ( v, k ) =>
 				url.searchParams.set( k, v )
 			);
-			go( getElement().ref, getContext(), url.href, true );
+			go( root, getContext(), url.href, true );
 		} ),
 	},
 	callbacks: {

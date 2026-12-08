@@ -242,6 +242,18 @@ const optionsOf = ( switcher ) => [
 // No client-side defaults for state: the server provides all of it (includes/interactivity.php), and a value defined
 // here would overwrite the server's when the store merges.
 const { state, actions } = store( 'cobbleandcandle/site', {
+	state: {
+		/**
+		 * The Call link for the current location, or the brand number from the element's context when the location has
+		 * none (the Mobile Action Bar). Getters are not defaults: the server copy is a wp_interactivity_state() closure
+		 * in resources/views/blocks/mobile-bar.blade.php.
+		 *
+		 * @return {string} A tel: link, or ''.
+		 */
+		get callTel() {
+			return state.loc?.tel || getContext()?.fallbackTel || '';
+		},
+	},
 	actions: {
 		/**
 		 * Make a location current, remember it on this device and tell other scripts (cobble:location).

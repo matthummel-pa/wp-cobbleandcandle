@@ -47,7 +47,7 @@ Yes. Translation templates are in resources/lang/ (theme) and the plugin's langu
 = 1.10.0 =
 * Needs Cobble & Candle Core 1.10.0 (WordPress offers a one-click install from the copy bundled in the theme).
 * Alpine.js is gone: the mobile menu, menu tabs, event filters, locations explorer, mobile action bar, journal filters, reading progress bar, share buttons and newsletter form all run on the WordPress Interactivity API. The theme's own script is now under 1 KB.
-* Site Header, Menu Teaser, Events Archive, Locations Explorer, Mobile Action Bar, Journal, Post Article and Newsletter get real editor controls.
+* Site Header, Menu Teaser, Events Archive, Locations Explorer, Mobile Action Bar, Journal, Journal Post and Newsletter Sign-up get real editor controls.
 * Fix: the mobile action bar's Call button now follows the visitor's chosen location.
 
 = 1.9.0 =

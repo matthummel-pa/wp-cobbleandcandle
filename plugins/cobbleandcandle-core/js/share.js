@@ -47,10 +47,16 @@ store( 'cobbleandcandle/share', {
 			}
 		},
 		*native() {
-			const { url, title, text } = getContext();
+			const context = getContext();
+			const { url, title, text } = context;
 			try {
 				yield window.navigator.share( { title, text, url } );
-			} catch {} // Cancelling the sheet is not an error.
+			} catch ( error ) {
+				// Cancelling the sheet is not an error. Anything else: show the link so it can be copied by hand.
+				if ( error?.name !== 'AbortError' ) {
+					say( context, url );
+				}
+			}
 		},
 	},
 } );

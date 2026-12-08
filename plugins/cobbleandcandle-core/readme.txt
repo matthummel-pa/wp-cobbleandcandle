@@ -34,7 +34,7 @@ Settings → Theme Settings → Create a ticket sends the ticket by email throug
 == Changelog ==
 
 = 1.10.0 =
-* Site Header, Menu Teaser, Events Archive, Locations Explorer, Mobile Action Bar, Journal, Post Article and Newsletter get real editor controls, built with @wordpress/scripts.
+* Site Header, Menu Teaser, Events Archive, Locations Explorer, Mobile Action Bar, Journal, Journal Post and Newsletter Sign-up get real editor controls, built with @wordpress/scripts.
 * Their front ends use the WordPress Interactivity API: the mobile drawer, menu tabs, event type filter, journal filters, reading progress bar, share row and newsletter form.
 * New shared Interactivity stores `cobbleandcandle/share` and `cobbleandcandle/newsletter` (script modules `@cobbleandcandle/share` and `@cobbleandcandle/newsletter`).
 

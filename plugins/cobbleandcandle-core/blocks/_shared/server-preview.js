@@ -23,7 +23,8 @@ export function useEditedPostId() {
 /**
  * Published locations (cobble_location), for pickers and empty states.
  *
- * @return {{locations: Array<Object>, isResolving: boolean}} Locations and whether they are still loading.
+ * @return {{locations: Array<Object>, hasLocationsResult: boolean, isResolving: boolean}} Locations, whether the
+ *         request answered, and whether it is still loading.
  */
 export function useLocations() {
 	return useSelect( ( select ) => {
@@ -35,10 +36,15 @@ export function useLocations() {
 			_fields: 'id,title,slug',
 		};
 		const core = select( coreStore );
+		const records = core.getEntityRecords(
+			'postType',
+			'cobble_location',
+			query
+		);
 		return {
-			locations:
-				core.getEntityRecords( 'postType', 'cobble_location', query ) ||
-				[],
+			locations: records || [],
+			// False while loading and when the request failed, so a failed query is not mistaken for a site with none.
+			hasLocationsResult: Array.isArray( records ),
 			isResolving: core.isResolving( 'getEntityRecords', [
 				'postType',
 				'cobble_location',

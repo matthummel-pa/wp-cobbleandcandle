@@ -42,7 +42,7 @@ Cobble & Candle is the third product theme in my Sage series, after [Acreline](h
 | **Who it is for** | Independent restaurants, taverns and B&Bs with one to several locations |
 | **Stack** | WordPress 6.9+ block theme · Sage 11 · Acorn 6 · Blade · Tailwind CSS v4 · Vite 8 · PHP 8.3 · `@wordpress/scripts` (React block editors) · Interactivity API |
 | **Size** | 33 server-rendered blocks plus the AI concierge block · 15 templates · 13 patterns · 4 style variations · 78 Blade views |
-| **Custom Gutenberg** | 4 blocks with React editors (Hours Strip, Full Menu, CTA Band, Location Details) · 5 block variations · 1 block deprecation · a `cobbleandcandle/location` block bindings source · a shared Interactivity API store |
+| **Custom Gutenberg** | 15 blocks with React editors (see [the block list](#custom-gutenberg-blocks)) · 5 block variations · 1 block deprecation · a `cobbleandcandle/location` block bindings source · a shared Interactivity API store |
 | **Content model** | 7 post types in the plugin (location, dish, event, room, booking, message, ticket) and 3 taxonomies (menu, menu section, gallery); survives a theme switch |
 | **Quality gates** | `wp-review` on changed lines · PHPStan level 5 in CI · a zip smoke test that installs the release zip on PHP 8.3–8.5 with WordPress 6.9 and the latest release · Laravel Pint · CodeRabbit review on PRs · Lighthouse SEO and accessibility 100 and zero axe-core violations in four styles (measured at 1.0.0) |
 | **Ship** | Merge to `main` → GitHub Actions builds the theme and the Core plugin's blocks and publishes `cobbleandcandle.zip` on the `theme-latest` release |
@@ -316,6 +316,7 @@ Project conventions for people and AI agents live in [AGENTS.md](AGENTS.md); the
 1. Merge a reviewed PR into `main`.
 2. [`deploy-theme.yml`](.github/workflows/deploy-theme.yml) runs Composer (no dev), `npm run build`, packs `cobbleandcandle.zip` (with the Core plugin bundled inside) and `cobbleandcandle-core.zip`, and updates the [`theme-latest`](https://github.com/matthummel-pa/wp-cobbleandcandle/releases/tag/theme-latest) release.
 3. On the site: **Appearance → Themes → Add New → Upload Theme**, choose the zip, **Replace current with uploaded**, then purge the page cache. Content lives in the plugin and database, so updates never touch it.
+4. When the release raises the Core version the theme needs (1.10.0 does), the dashboard shows **Update Cobble & Candle Core**. Press it: until then the newer interactive features stay off (the mobile drawer keeps a small fallback).
 
 For a first install the theme installs and activates Cobble & Candle Core by itself the first time an administrator opens the dashboard, then opens the setup wizard. If the host does not allow that, a notice offers **Install & activate Cobble & Candle Core** as a button. Full walkthrough: [docs/guide/getting-started.md](docs/guide/getting-started.md).
 

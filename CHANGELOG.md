@@ -12,6 +12,8 @@ Second batch: every block that still used Alpine moves to the WordPress Interact
 
 - **Editor controls** for Site Header (buttons, utility bar), Menu Teaser (heading, dishes per menu, links, specials board), Events Archive (featured event, empty message, regulars, specials board), Locations Explorer (reserve button, an empty state with "Add a location"), Mobile Action Bar (links, with a note that it only shows on phones), Journal (heading, which parts show), Post Article (which parts show, closing call to action) and Newsletter (a link to its settings). A shared `blocks/_shared/settings.js` renders their sidebar fields. All still render through Blade, so saved pages are unchanged.
 - **Shared stores `cobbleandcandle/share` and `cobbleandcandle/newsletter`** (script modules `@cobbleandcandle/share`, `js/share.js`, and `@cobbleandcandle/newsletter`, `js/newsletter.js`). The share row and the newsletter form are partials used by several blocks, so each partial enqueues its module only when it renders.
+- **Drawer fallback while Core is outdated:** after a theme update, until an administrator presses "Update Cobble & Candle Core", a small inline script opens and closes the mobile drawer (button, close button, Esc), so phones keep their menu. It is printed only while Core is older than the theme expects.
+- **Mobile Action Bar:** Call falls back to the brand number when the chosen location has none (`state.callTel`, with a server closure), and Call and Directions hide when there is nothing to link to instead of pointing at the current page. A bound Call or Directions is rendered even when the first location lacks it.
 - **Server-side derived state** for Menu Teaser and Events Archive: `wp_interactivity_state()` closures give the server the same `isSelected`, `tabIndex`, `isChosen` and `isFilteredOut` values as the store's getters, so the first tab and the "All" filter render right before any script runs.
 
 ### Changed
@@ -27,6 +29,9 @@ Second batch: every block that still used Alpine moves to the WordPress Interact
 ### Fixed
 
 - **Mobile Action Bar:** the Call button now follows the visitor's chosen location. It bound to a key that never matched, so it always called the location the page was rendered for. A phone number or directions link set on the block is no longer replaced by the location's.
+- **Journal:** each Journal block keeps its own page cache and picks its own block on the fetched page; a swap that lands on a journal with different controls (search, chips, sort) loads the page instead; a swap that was replaced by a full load or whose block left the page changes nothing; a search submitted during a swap goes ahead as a normal search; text typed in the search box while a page loads is kept.
+- **Share row:** if the share sheet fails (not a cancel), the link shows so it can be copied by hand.
+- **Editors:** Locations Explorer, Hours Strip and Reservations show "Add a location" only when the locations request answered with none, not when it failed.
 
 ## [1.9.0] — 2026-12-07
 

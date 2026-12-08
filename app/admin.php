@@ -255,3 +255,33 @@ add_action('admin_post_cobbleandcandle_install_core', function () {
     wp_safe_redirect(admin_url('options-general.php?page=cobble-setup')); // Straight into the setup wizard.
     exit;
 });
+
+/**
+ * Keep the mobile drawer working on a site that updated the theme but not Core yet. Since 1.10.0 the drawer's script
+ * ships with Core (blocks/site-header/view.js), so an older Core leaves the menu button dead on phones until an
+ * administrator presses "Update Cobble & Candle Core". Until then this small fallback opens and closes the drawer
+ * (button, close button, Esc) on the same markup. It is only printed while Core is outdated.
+ */
+add_action('wp_enqueue_scripts', function () {
+    if (! core_plugin_is_outdated()) {
+        return;
+    }
+    wp_register_script('cobbleandcandle-drawer-fallback', false, [], wp_get_theme()->get('Version'), ['in_footer' => true]);
+    wp_enqueue_script('cobbleandcandle-drawer-fallback');
+    wp_add_inline_script('cobbleandcandle-drawer-fallback', <<<'JS'
+(() => {
+  const drawer = document.getElementById('drawer')
+  const burger = document.querySelector('.hdr-burger[aria-controls="drawer"]')
+  if (!drawer || !burger) return
+  const toggle = (open) => {
+    drawer.hidden = !open
+    burger.setAttribute('aria-expanded', String(open))
+    document.body.style.overflow = open ? 'hidden' : ''
+    ;(open ? drawer.querySelector('a[href],button') : burger)?.focus()
+  }
+  burger.addEventListener('click', () => toggle(true))
+  drawer.querySelector('.drawer-top button')?.addEventListener('click', () => toggle(false))
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !drawer.hidden) toggle(false) })
+})()
+JS);
+});

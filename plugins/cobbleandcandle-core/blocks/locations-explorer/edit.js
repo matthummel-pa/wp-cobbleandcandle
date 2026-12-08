@@ -31,7 +31,7 @@ const PANELS = [
 
 export default function Edit( { attributes, setAttributes, name } ) {
 	const blockProps = useBlockProps();
-	const { locations, isResolving } = useLocations();
+	const { locations, hasLocationsResult, isResolving } = useLocations();
 	const label = __( 'Locations Explorer', 'cobbleandcandle-core' );
 
 	let canvas = <ServerPreview block={ name } attributes={ attributes } />;
@@ -41,7 +41,7 @@ export default function Edit( { attributes, setAttributes, name } ) {
 				<Spinner />
 			</Placeholder>
 		);
-	} else if ( ! locations.length ) {
+	} else if ( hasLocationsResult && ! locations.length ) {
 		canvas = (
 			<Placeholder
 				icon="location"
