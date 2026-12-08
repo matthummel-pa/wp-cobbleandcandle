@@ -35,4 +35,8 @@ use function App\block_attr;
 <!-- /wp:buttons -->
 <!-- /wp:cobbleandcandle/story -->
 
-<!-- wp:cobbleandcandle/values {"align": "full", "eyebrow": "<?php echo block_attr(__('Out the door', 'cobbleandcandle')); ?>", "title": "<?php echo block_attr(__('Near, nearer, nearest', 'cobbleandcandle')); ?>", "items": "<?php echo block_attr(__("users | On foot | Harbour, market, cathedral and three good pubs, all inside ten minutes.\nleaf | By bike | Loan bikes in the yard; the coast path runs flat for twelve miles.\nglass | By car | Vineyards and the lighthouse within the hour, back for supper.", 'cobbleandcandle')); ?>"} /-->
+<!-- wp:cobbleandcandle/values {"align": "full", "eyebrow": "<?php echo block_attr(__('Out the door', 'cobbleandcandle')); ?>", "title": "<?php echo block_attr(__('Near, nearer, nearest', 'cobbleandcandle')); ?>", "items": ""} -->
+<!-- wp:cobbleandcandle/value {"icon": "users", "title": "<?php echo block_attr(__('On foot', 'cobbleandcandle')); ?>", "text": "<?php echo block_attr(__('Harbour, market, cathedral and three good pubs, all inside ten minutes.', 'cobbleandcandle')); ?>"} /-->
+<!-- wp:cobbleandcandle/value {"icon": "leaf", "title": "<?php echo block_attr(__('By bike', 'cobbleandcandle')); ?>", "text": "<?php echo block_attr(__('Loan bikes in the yard; the coast path runs flat for twelve miles.', 'cobbleandcandle')); ?>"} /-->
+<!-- wp:cobbleandcandle/value {"icon": "glass", "title": "<?php echo block_attr(__('By car', 'cobbleandcandle')); ?>", "text": "<?php echo block_attr(__('Vineyards and the lighthouse within the hour, back for supper.', 'cobbleandcandle')); ?>"} /-->
+<!-- /wp:cobbleandcandle/values -->

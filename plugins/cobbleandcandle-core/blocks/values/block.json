@@ -4,7 +4,7 @@
   "name": "cobbleandcandle/values",
   "title": "Values",
   "category": "cobbleandcandle",
-  "description": "Three short promises with icons. One per line: icon | Title | Text (icons: flame, leaf, clock, star, glass, users).",
+  "description": "Short promises with icons. Each promise is a Value block on the canvas.",
   "keywords": ["values", "about", "promises", "features"],
   "textdomain": "cobbleandcandle-core",
   "attributes": {
@@ -12,6 +12,7 @@
     "title": { "type": "string", "default": "House rules" },
     "items": { "type": "string", "default": "flame | Lit by hand | Every candle and lamp is lit at dusk by the front-of-house team.\nleaf | Coast & garden | Fish from boats we know by name; vegetables from two walled gardens.\nclock | Nothing rushed | Two seatings a night, so your table is yours for the evening." }
   },
+  "allowedBlocks": ["cobbleandcandle/value"],
   "supports": { "html": false, "align": ["full"] },
-	"editorScript": "file:./index.js"
+  "editorScript": "file:./index.js"
 }

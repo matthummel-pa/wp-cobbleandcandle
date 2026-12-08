@@ -29,3 +29,5 @@
 ^wp_nonce_field\(.cobble_newsletter.
 # Brand icons from the plugin: our own inline SVG built from a fixed list.
 ^cobble_social_icon_svg\(\$key, 18\)$
+# Child blocks that add their own class: core escapes every attribute get_block_wrapper_attributes() returns.
+^\s*get_block_wrapper_attributes\s*\(\s*(\[[^\]]*\])?\s*\)\s*$

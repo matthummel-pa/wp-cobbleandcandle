@@ -4,6 +4,28 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+## [1.12.0] — 2026-12-08
+
+First batch of "every element is a block": list items that were typed into a sidebar textarea, one per line, are now child blocks on the canvas. Core is now 1.12.0, and the theme asks for it (the theme's patterns use the new child blocks).
+
+### Added
+
+- **Value** (`cobbleandcandle/value`), **Milestone** (`cobbleandcandle/milestone`) and **Contact Method** (`cobbleandcandle/contact-method`) blocks. Each one is a single promise, year or direct contact, typed on the canvas and only allowed inside its parent (Values, Timeline, Contact Form). They are dynamic: the theme draws them from `resources/views/blocks/{value,milestone,contact-method}.blade.php`.
+- **A real deprecation that migrates content.** Values, Timeline and Contact Form used to save nothing and keep their items in one attribute (`icon | Title | Text`, `Year | Title | Text`, `Label: value`). They now save their child blocks. When an old block is opened in the editor, its deprecation (`blocks/_shared/lines.js`, with `isEligible` because the old markup is still valid) turns each line into a child block and empties the old attribute. Blocks that kept the old default lines get the translated starting blocks. Pages that are never opened keep rendering from the old lines on the front end.
+- **Section header on the canvas** for Values, Timeline and Contact Form: the eyebrow, heading and intro are typed in place (no formatting) instead of in the sidebar. The theme reads them with the new `App\plain_text()`.
+- **Theme icons in the editor:** the theme passes its icon paths to the editor as `window.cobbleIcons` (`enqueue_block_editor_assets`), so Value and Contact Method show the same icon on the canvas as on the site.
+- **Contact form with direct contacts** pattern (`cobbleandcandle/section-contact`), used by the Locations archive template and by the setup wizard's Contact page.
+
+### Changed
+
+- **Patterns** About page, Around the house and What comes with the key build their promises and milestones from Value and Milestone blocks, so a new page starts with blocks rather than textarea lines.
+- **Block picker** (Settings → Theme Settings → Blocks) no longer lists child blocks; they follow their parent.
+
+### Upgrade notes
+
+- Update Cobble & Candle Core to 1.12.0 together with the theme. With an older Core the new patterns' child blocks are not registered and those sections render empty.
+- Translation templates need regenerating: the patterns' promise and milestone strings were split into one string per item, and the new editor strings are in `blocks/*/index.js` and `template.js`.
+
 ## [1.11.0] — 2026-12-08
 
 Third and last batch: the remaining 18 blocks get their own React editors, and the generic no-build editor is retired. Every block in the plugin is now a standard `@wordpress/scripts` block. Core is now 1.11.0, and the theme asks for it.

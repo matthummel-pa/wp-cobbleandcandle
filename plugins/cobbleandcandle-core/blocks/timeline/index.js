@@ -1,39 +1,57 @@
 /**
- * Timeline: milestones in your history.
- * Editor: sidebar settings and a live preview from the theme's Blade view; the block saves nothing (dynamic).
+ * Timeline: a section header and an ordered list of milestones. Since 1.12.0 each milestone is a Milestone block on
+ * the canvas (cobbleandcandle/milestone) instead of a "Year | Title | Text" line in the sidebar. The block saves its
+ * child blocks only; the theme draws the section and the list around them.
+ *
+ * Blocks saved before 1.12.0 are upgraded the first time the page is opened (deprecation below). Until then the
+ * front end keeps drawing them from the old lines.
  */
-import { __ } from '@wordpress/i18n';
+import { registerBlockType } from '@wordpress/blocks';
+import { useBlockProps, useInnerBlocksProps } from '@wordpress/block-editor';
 import metadata from './block.json';
-import { registerServerBlock } from '../_shared/blocks';
+import { TEMPLATE } from './template';
+import { SectionHead } from '../_shared/section-head';
+import { linesDeprecation, pipeCells, saveChildren } from '../_shared/lines';
 
-registerServerBlock( metadata, {
-	panels: [
+function Edit( { attributes, setAttributes } ) {
+	const blockProps = useBlockProps();
+	const innerBlocksProps = useInnerBlocksProps(
+		{ className: 'timeline' },
 		{
-			title: __( 'Heading', 'cobbleandcandle-core' ),
-			fields: [
-				{
-					key: 'eyebrow',
-					label: __( 'Eyebrow', 'cobbleandcandle-core' ),
-				},
-				{
-					key: 'title',
-					label: __( 'Heading', 'cobbleandcandle-core' ),
-				},
-			],
-		},
-		{
-			title: __( 'Milestones', 'cobbleandcandle-core' ),
-			fields: [
-				{
-					key: 'items',
-					type: 'textarea',
-					label: __( 'Milestones', 'cobbleandcandle-core' ),
-					help: __(
-						'One per line: Year | Title | Short text.',
-						'cobbleandcandle-core'
-					),
-				},
-			],
-		},
+			allowedBlocks: metadata.allowedBlocks,
+			template: TEMPLATE,
+			orientation: 'horizontal',
+		}
+	);
+	return (
+		<section { ...blockProps }>
+			<div className="section section--alt texture">
+				<div className="container">
+					<SectionHead
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						center
+					/>
+					<ol { ...innerBlocksProps } />
+				</div>
+			</div>
+		</section>
+	);
+}
+
+registerBlockType( metadata.name, {
+	edit: Edit,
+	save: saveChildren,
+	deprecated: [
+		linesDeprecation( {
+			metadata,
+			attribute: 'items',
+			template: TEMPLATE,
+			child: 'cobbleandcandle/milestone',
+			toAttributes( line ) {
+				const [ year, title, text ] = pipeCells( line, 3 );
+				return { year, title, text };
+			},
+		} ),
 	],
 } );

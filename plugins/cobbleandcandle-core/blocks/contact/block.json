@@ -4,7 +4,7 @@
   "name": "cobbleandcandle/contact",
   "title": "Contact Form",
   "category": "cobbleandcandle",
-  "description": "A contact form that emails the chosen house, with a short intro and direct contacts.",
+  "description": "A contact form that emails the chosen house, with a short intro and direct contacts (Contact Method blocks).",
   "keywords": ["contact", "form", "email", "message"],
   "textdomain": "cobbleandcandle-core",
   "attributes": {
@@ -13,6 +13,7 @@
     "intro": { "type": "string", "default": "For bookings within 48 hours please call the house directly. Everything else, drop us a line and we’ll reply within one working day." },
     "contacts": { "type": "string", "default": "Press: press@example.com\nCareers: jobs@example.com\nGift cards & lost property: Ask any house, or use the form." }
   },
+  "allowedBlocks": ["cobbleandcandle/contact-method"],
   "supports": { "html": false, "align": ["full"] },
-	"editorScript": "file:./index.js"
+  "editorScript": "file:./index.js"
 }
