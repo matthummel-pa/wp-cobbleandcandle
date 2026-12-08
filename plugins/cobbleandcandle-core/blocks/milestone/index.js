@@ -12,6 +12,9 @@ function Edit( { attributes: { year, title, text }, setAttributes } ) {
 	return (
 		<li { ...blockProps }>
 			<RichText
+				tagName="span"
+				allowedFormats={ [] }
+				withoutInteractiveFormatting
 				className="tl-y"
 				value={ year }
 				onChange={ ( value ) => setAttributes( { year: value } ) }
@@ -19,6 +22,9 @@ function Edit( { attributes: { year, title, text }, setAttributes } ) {
 				aria-label={ __( 'Year', 'cobbleandcandle-core' ) }
 			/>
 			<RichText
+				tagName="h3"
+				allowedFormats={ [] }
+				withoutInteractiveFormatting
 				className="h4"
 				value={ title }
 				onChange={ ( value ) => setAttributes( { title: value } ) }
@@ -26,6 +32,9 @@ function Edit( { attributes: { year, title, text }, setAttributes } ) {
 				aria-label={ __( 'Title', 'cobbleandcandle-core' ) }
 			/>
 			<RichText
+				tagName="p"
+				allowedFormats={ [] }
+				withoutInteractiveFormatting
 				value={ text }
 				onChange={ ( value ) => setAttributes( { text: value } ) }
 				placeholder={ __( 'A line about it', 'cobbleandcandle-core' ) }

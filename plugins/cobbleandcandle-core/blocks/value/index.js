@@ -34,6 +34,9 @@ function Edit( { attributes: { icon, title, text }, setAttributes } ) {
 			<div { ...blockProps }>
 				<ThemeIcon name={ icon } className="i i--lg i--accent" />
 				<RichText
+					tagName="h3"
+					allowedFormats={ [] }
+					withoutInteractiveFormatting
 					className="h4"
 					value={ title }
 					onChange={ ( value ) => setAttributes( { title: value } ) }
@@ -41,6 +44,9 @@ function Edit( { attributes: { icon, title, text }, setAttributes } ) {
 					aria-label={ __( 'Title', 'cobbleandcandle-core' ) }
 				/>
 				<RichText
+					tagName="p"
+					allowedFormats={ [] }
+					withoutInteractiveFormatting
 					value={ text }
 					onChange={ ( value ) => setAttributes( { text: value } ) }
 					placeholder={ __(

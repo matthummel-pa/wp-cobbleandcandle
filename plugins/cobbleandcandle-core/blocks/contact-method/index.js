@@ -17,6 +17,9 @@ function Edit( { attributes: { label, value }, setAttributes } ) {
 			<ThemeIcon name={ EMAIL.test( value.trim() ) ? 'mail' : 'info' } />
 			<div>
 				<RichText
+					tagName="b"
+					allowedFormats={ [] }
+					withoutInteractiveFormatting
 					className="b"
 					value={ label }
 					onChange={ ( next ) => setAttributes( { label: next } ) }
@@ -24,6 +27,9 @@ function Edit( { attributes: { label, value }, setAttributes } ) {
 					aria-label={ __( 'Label', 'cobbleandcandle-core' ) }
 				/>
 				<RichText
+					tagName="p"
+					allowedFormats={ [] }
+					withoutInteractiveFormatting
 					value={ value }
 					onChange={ ( next ) => setAttributes( { value: next } ) }
 					placeholder={ __(

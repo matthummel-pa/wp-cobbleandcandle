@@ -24,6 +24,9 @@ export function SectionHead( {
 		<header className={ center ? 'sh sh--center' : 'sh' }>
 			<div className="sh-text">
 				<RichText
+					tagName="p"
+					allowedFormats={ [] }
+					withoutInteractiveFormatting
 					className="eyebrow"
 					value={ attributes.eyebrow }
 					onChange={ ( eyebrow ) => setAttributes( { eyebrow } ) }
@@ -31,6 +34,9 @@ export function SectionHead( {
 					aria-label={ __( 'Eyebrow', 'cobbleandcandle-core' ) }
 				/>
 				<RichText
+					tagName="h2"
+					allowedFormats={ [] }
+					withoutInteractiveFormatting
 					className="h2"
 					value={ attributes.title }
 					onChange={ ( title ) => setAttributes( { title } ) }
@@ -39,6 +45,9 @@ export function SectionHead( {
 				/>
 				{ intro && (
 					<RichText
+						tagName="p"
+						allowedFormats={ [] }
+						withoutInteractiveFormatting
 						className="sh-intro"
 						value={ attributes.intro }
 						onChange={ ( value ) =>

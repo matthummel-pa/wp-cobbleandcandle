@@ -11,7 +11,18 @@ import { useBlockProps, useInnerBlocksProps } from '@wordpress/block-editor';
 import metadata from './block.json';
 import { TEMPLATE } from './template';
 import { SectionHead } from '../_shared/section-head';
-import { linesDeprecation, pipeCells, saveChildren } from '../_shared/lines';
+import {
+	linesDeprecation,
+	newBlockSettings,
+	pipeCells,
+	saveChildren,
+} from '../_shared/lines';
+
+const { variations, templateFor } = newBlockSettings(
+	metadata,
+	'items',
+	TEMPLATE
+);
 
 function Edit( { attributes, setAttributes } ) {
 	const blockProps = useBlockProps();
@@ -19,7 +30,7 @@ function Edit( { attributes, setAttributes } ) {
 		{ className: 'timeline' },
 		{
 			allowedBlocks: metadata.allowedBlocks,
-			template: TEMPLATE,
+			template: templateFor( attributes ),
 			orientation: 'horizontal',
 		}
 	);
@@ -42,6 +53,7 @@ function Edit( { attributes, setAttributes } ) {
 registerBlockType( metadata.name, {
 	edit: Edit,
 	save: saveChildren,
+	variations,
 	deprecated: [
 		linesDeprecation( {
 			metadata,

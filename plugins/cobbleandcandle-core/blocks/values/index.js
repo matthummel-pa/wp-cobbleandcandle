@@ -11,8 +11,18 @@ import { useBlockProps, useInnerBlocksProps } from '@wordpress/block-editor';
 import metadata from './block.json';
 import { TEMPLATE } from './template';
 import { SectionHead } from '../_shared/section-head';
-import { iconNames } from '../_shared/icons';
-import { linesDeprecation, pipeCells, saveChildren } from '../_shared/lines';
+import {
+	linesDeprecation,
+	newBlockSettings,
+	pipeCells,
+	saveChildren,
+} from '../_shared/lines';
+
+const { variations, templateFor } = newBlockSettings(
+	metadata,
+	'items',
+	TEMPLATE
+);
 
 function Edit( { attributes, setAttributes } ) {
 	const blockProps = useBlockProps();
@@ -20,7 +30,7 @@ function Edit( { attributes, setAttributes } ) {
 		{ className: 'grid-3 vals' },
 		{
 			allowedBlocks: metadata.allowedBlocks,
-			template: TEMPLATE,
+			template: templateFor( attributes ),
 			orientation: 'horizontal',
 		}
 	);
@@ -43,6 +53,7 @@ function Edit( { attributes, setAttributes } ) {
 registerBlockType( metadata.name, {
 	edit: Edit,
 	save: saveChildren,
+	variations,
 	deprecated: [
 		linesDeprecation( {
 			metadata,
@@ -51,12 +62,8 @@ registerBlockType( metadata.name, {
 			child: 'cobbleandcandle/value',
 			toAttributes( line ) {
 				const [ icon, title, text ] = pipeCells( line, 3 );
-				// The theme draws an unknown icon as a star, so the block says so too.
-				return {
-					icon: iconNames().includes( icon ) ? icon : 'star',
-					title,
-					text,
-				};
+				// Kept as typed: the theme draws an icon it does not know as a star.
+				return { icon: icon || 'star', title, text };
 			},
 		} ),
 	],

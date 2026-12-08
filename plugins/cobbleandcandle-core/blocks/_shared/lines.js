@@ -14,6 +14,7 @@
  */
 import { createBlock } from '@wordpress/blocks';
 import { InnerBlocks } from '@wordpress/block-editor';
+import { escapeHTML } from '@wordpress/escape-html';
 
 /**
  * Split "a | b | c" into exactly `columns` trimmed strings. Like PHP explode() with a limit, the last column keeps any
@@ -45,6 +46,53 @@ export function textLines( text ) {
 	return String( text || '' )
 		.split( /\r\n|\r|\n/ )
 		.filter( ( line ) => line.trim() !== '' );
+}
+
+/**
+ * Child text fields are RichText, whose values are HTML. The old lines were plain text, so "&" or "<b>" typed there
+ * is encoded to show exactly as it did. Identifiers (such as a Value's icon name) are left alone.
+ *
+ * @param {Object} attrs Child attributes, plain text.
+ * @return {Object} The same attributes with text encoded for RichText.
+ */
+function toRichText( attrs ) {
+	return Object.fromEntries(
+		Object.entries( attrs ).map( ( [ key, value ] ) => [
+			key,
+			key === 'icon' || typeof value !== 'string'
+				? value
+				: escapeHTML( value ),
+		] )
+	);
+}
+
+/**
+ * A parent's settings for new blocks: inserted from the picker, a new block starts with the starting child blocks
+ * and an empty old attribute, so deleting every child later leaves the section empty instead of bringing back the
+ * old default lines. The editor template is only a fallback for blocks that still hold the old default (a block
+ * created in code, say); a block whose old attribute is empty never gets children it did not ask for.
+ *
+ * @param {Object} metadata  The block's block.json.
+ * @param {string} attribute The old textarea attribute.
+ * @param {Array}  template  Starting child blocks, [ name, attributes ] each.
+ * @return {{variations: Array<Object>, templateFor: (attributes: Object) => (Array|undefined)}} Settings.
+ */
+export function newBlockSettings( metadata, attribute, template ) {
+	return {
+		variations: [
+			{
+				name: 'default',
+				title: metadata.title,
+				description: metadata.description,
+				isDefault: true,
+				scope: [ 'inserter', 'transform' ],
+				attributes: { [ attribute ]: '' },
+				innerBlocks: template,
+			},
+		],
+		templateFor: ( attributes ) =>
+			attributes[ attribute ] === '' ? undefined : template,
+	};
 }
 
 /**
@@ -90,9 +138,18 @@ export function linesDeprecation( {
 							child,
 							toAttributes( line ),
 						] );
+			// The section header moves from sidebar text to RichText too.
+			const head = {};
+			for ( const key of [ 'eyebrow', 'title', 'intro' ] ) {
+				if ( typeof attributes[ key ] === 'string' ) {
+					head[ key ] = escapeHTML( attributes[ key ] );
+				}
+			}
 			return [
-				{ ...attributes, [ attribute ]: '' },
-				rows.map( ( [ name, attrs ] ) => createBlock( name, attrs ) ),
+				{ ...attributes, ...head, [ attribute ]: '' },
+				rows.map( ( [ name, attrs ] ) =>
+					createBlock( name, toRichText( attrs ) )
+				),
 			];
 		},
 	};

@@ -2,6 +2,8 @@
      blocks yet and are drawn from their old "Year | Title | Text" lines until the page is opened in the editor. --}}
 @php
   $children = trim($content) !== '';
+  // Canvas text (blocks with child blocks) is RichText HTML; text from before 1.12.0 is shown exactly as stored.
+  $head = fn (string $key): string => $children ? \App\plain_text($attributes[$key]) : $attributes[$key];
   $items = $children ? [] : \App\pipe_lines($attributes['items'], 3);
   $hid = wp_unique_id('tl-');
 @endphp
@@ -9,7 +11,7 @@
   <section {!! $wrapper !!} aria-labelledby="{{ $hid }}">
     <div class="section section--alt texture">
       <div class="container">
-        <x-section-head :eyebrow="\App\plain_text($attributes['eyebrow'])" :title="\App\plain_text($attributes['title'])" center :id="$hid" />
+        <x-section-head :eyebrow="$head('eyebrow')" :title="$head('title')" center :id="$hid" />
         <ol class="timeline">
           @if ($children)
             {!! $content !!}

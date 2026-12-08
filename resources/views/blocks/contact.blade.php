@@ -6,6 +6,8 @@
   $locations = \App\locations();
   $current = \App\current_location();
   $children = trim($content) !== '';
+  // Canvas text (blocks with child blocks) is RichText HTML; text from before 1.12.0 is shown exactly as stored.
+  $head = fn (string $key): string => $children ? \App\plain_text($attributes[$key]) : $attributes[$key];
   $contacts = [];
   foreach ($children ? [] : array_filter(array_map('trim', explode("\n", $attributes['contacts']))) as $line) {
       [$label, $value] = array_pad(array_map('trim', explode(':', $line, 2)), 2, '');
@@ -28,10 +30,10 @@
     <section class="section section--alt" id="contact" aria-labelledby="{{ $fid }}-title">
       <div class="container contact">
         <div>
-          <p class="eyebrow">{{ \App\plain_text($attributes['eyebrow']) }}</p>
-          <h2 class="h2" id="{{ $fid }}-title">{{ \App\plain_text($attributes['title']) }}</h2>
-          @if (\App\plain_text($attributes['intro']) !== '')
-            <p>{{ \App\plain_text($attributes['intro']) }}</p>
+          <p class="eyebrow">{{ $head('eyebrow') }}</p>
+          <h2 class="h2" id="{{ $fid }}-title">{{ $head('title') }}</h2>
+          @if ($head('intro') !== '')
+            <p>{{ $head('intro') }}</p>
           @endif
           @if ($children)
             <ul class="notes">{!! $content !!}</ul>

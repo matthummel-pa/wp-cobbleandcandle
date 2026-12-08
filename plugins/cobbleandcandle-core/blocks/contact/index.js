@@ -18,7 +18,17 @@ import {
 } from '@wordpress/block-editor';
 import metadata from './block.json';
 import { TEMPLATE } from './template';
-import { linesDeprecation, saveChildren } from '../_shared/lines';
+import {
+	linesDeprecation,
+	newBlockSettings,
+	saveChildren,
+} from '../_shared/lines';
+
+const { variations, templateFor } = newBlockSettings(
+	metadata,
+	'contacts',
+	TEMPLATE
+);
 
 function Edit( { attributes, setAttributes } ) {
 	const blockProps = useBlockProps();
@@ -26,7 +36,7 @@ function Edit( { attributes, setAttributes } ) {
 		{ className: 'notes' },
 		{
 			allowedBlocks: metadata.allowedBlocks,
-			template: TEMPLATE,
+			template: templateFor( attributes ),
 		}
 	);
 	const field = ( key, tagName, className, label ) => (
@@ -86,6 +96,7 @@ function Edit( { attributes, setAttributes } ) {
 registerBlockType( metadata.name, {
 	edit: Edit,
 	save: saveChildren,
+	variations,
 	deprecated: [
 		linesDeprecation( {
 			metadata,
