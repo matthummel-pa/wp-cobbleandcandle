@@ -39,6 +39,7 @@ Cobble & Candle is the third product theme in my Sage series, after [Acreline](h
 | | |
 | --- | --- |
 | **What it is** | A GPL block theme plus the **Cobble & Candle Core** plugin, sold as one zip and installed in two clicks |
+| **Product page** | [matthummel.com/wordpress/restaurants/cobble-candle](https://matthummel.com/wordpress/restaurants/cobble-candle/): features, pricing and the live demo |
 | **Who it is for** | Independent restaurants, taverns and B&Bs with one to several locations |
 | **Stack** | WordPress 6.9+ block theme · Sage 11 · Acorn 6 · Blade · Tailwind CSS v4 · Vite 8 · PHP 8.3 · `@wordpress/scripts` (React block editors) · Interactivity API · Alpine.js for the parts not converted yet |
 | **Size** | 33 server-rendered blocks plus the AI concierge block · 15 templates · 13 patterns · 4 style variations · 78 Blade views |
