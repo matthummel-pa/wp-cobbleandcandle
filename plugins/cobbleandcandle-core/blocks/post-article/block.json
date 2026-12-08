@@ -20,5 +20,7 @@
     "ctaTitle": { "type": "string", "default": "Come and taste it" },
     "ctaText": { "type": "string", "default": "Book a table and ask for what you just read about." }
   },
-  "supports": { "html": false, "align": ["full"] }
+  "supports": { "html": false, "align": ["full"], "interactivity": true },
+  "editorScript": "file:./index.js",
+  "viewScriptModule": "file:./view.js"
 }

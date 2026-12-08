@@ -3,7 +3,7 @@ Contributors: matthummel
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.9.0
+Stable tag: 1.10.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,6 +32,11 @@ Settings → Theme Settings → Support shows guides from the public documentati
 Settings → Theme Settings → Create a ticket sends the ticket by email through your site's mailer to the support address, only when an administrator presses Send ticket. It contains what is typed into the form, the site address, the theme and plugin versions, and (if ticked) the system report.
 
 == Changelog ==
+
+= 1.10.0 =
+* Site Header, Menu Teaser, Events Archive, Locations Explorer, Mobile Action Bar, Journal, Post Article and Newsletter get real editor controls, built with @wordpress/scripts.
+* Their front ends use the WordPress Interactivity API: the mobile drawer, menu tabs, event type filter, journal filters, reading progress bar, share row and newsletter form.
+* New shared Interactivity stores `cobbleandcandle/share` and `cobbleandcandle/newsletter` (script modules `@cobbleandcandle/share` and `@cobbleandcandle/newsletter`).
 
 = 1.9.0 =
 * Reservations, Room Details and Gallery Grid get real editor controls, built with @wordpress/scripts.

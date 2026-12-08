@@ -36,5 +36,6 @@
 		"inserter": true,
 		"interactivity": true
 	},
-	"viewScriptModule": "@cobbleandcandle/site"
+	"editorScript": "file:./index.js",
+	"viewScriptModule": [ "file:./view.js", "@cobbleandcandle/site" ]
 }

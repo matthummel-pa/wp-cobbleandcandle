@@ -1,6 +1,6 @@
 # Developers
 
-Theme: Sage 11 (Acorn, Blade, Tailwind v4, Vite, Alpine.js), namespace `App`, text domain `cobbleandcandle`. Plugin: **Cobble & Candle Core**, WordPress Coding Standards, prefix `cc_`, text domain `cobbleandcandle-core`.
+Theme: Sage 11 (Acorn, Blade, Tailwind v4, Vite; front end on the WordPress Interactivity API), namespace `App`, text domain `cobbleandcandle`. Plugin: **Cobble & Candle Core**, WordPress Coding Standards, prefix `cc_`, text domain `cobbleandcandle-core`.
 
 ## Content model
 

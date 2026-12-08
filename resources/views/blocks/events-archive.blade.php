@@ -11,6 +11,19 @@
       }
   }
   $hid = wp_unique_id('ev-');
+  // The type filter: the Core plugin's "cobbleandcandle/events-archive" store (blocks/events-archive/view.js). Server
+  // copies of its derived state, so "All" renders chosen and every row shows before any script runs.
+  wp_interactivity_state('cobbleandcandle/events-archive', [
+      'isChosen' => static function (): bool {
+          $c = wp_interactivity_get_context();
+          return ($c['type'] ?? 'all') === ($c['value'] ?? null);
+      },
+      'isFilteredOut' => static function (): bool {
+          $c = wp_interactivity_get_context();
+          $type = $c['type'] ?? 'all';
+          return $type !== 'all' && $type !== ($c['kind'] ?? '');
+      },
+  ]);
 @endphp
 <div {!! $wrapper !!}>
   <section class="section">
@@ -47,14 +60,14 @@
         </article>
       @endif
 
-      <div x-data="{ type: 'all' }">
+      <div data-wp-interactive="cobbleandcandle/events-archive" {!! wp_interactivity_data_wp_context(['type' => 'all']) !!}>
         <div class="ev-tools">
           <h2 class="h3" id="{{ $hid }}">{{ $attributes['listTitle'] }}</h2>
           @if (count($types) > 1)
             <div class="fchips" role="group" aria-labelledby="{{ $hid }}">
-              <button type="button" class="fchip-b" aria-pressed="true" :aria-pressed="(type === 'all').toString()" @click="type = 'all'">{{ __('All', 'cobbleandcandle') }}</button>
+              <button type="button" class="fchip-b" {!! wp_interactivity_data_wp_context(['value' => 'all']) !!} data-wp-bind--aria-pressed="state.isChosen" data-wp-on--click="actions.choose">{{ __('All', 'cobbleandcandle') }}</button>
               @foreach ($types as $type)
-                <button type="button" class="fchip-b" aria-pressed="false" :aria-pressed="(type === @js($type)).toString()" @click="type = @js($type)">{{ $type }}</button>
+                <button type="button" class="fchip-b" {!! wp_interactivity_data_wp_context(['value' => $type]) !!} data-wp-bind--aria-pressed="state.isChosen" data-wp-on--click="actions.choose">{{ $type }}</button>
               @endforeach
             </div>
           @endif
@@ -62,7 +75,7 @@
         @if ($events)
           <ol class="evlist">
             @foreach ($events as $event)
-              <li class="evrow" :hidden="type !== 'all' && type !== @js($event['type'])">
+              <li class="evrow" {!! wp_interactivity_data_wp_context(['kind' => $event['type']]) !!} data-wp-bind--hidden="state.isFilteredOut">
                 @if ($event['day'] !== '')
                   <div class="datebox" aria-hidden="true"><span class="db-w">{{ $event['weekday'] }}</span><span class="db-d">{{ $event['day'] }}</span><span class="db-m">{{ $event['month'] }}</span></div>
                 @endif

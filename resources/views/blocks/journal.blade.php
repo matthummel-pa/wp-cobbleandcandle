@@ -41,8 +41,10 @@
   $crumbs = \App\crumbs();
 @endphp
 <div {!! $wrapper !!}>
-<div x-data="journalFilter" data-status-one="{{ __('%d post', 'cobbleandcandle') }}" data-status-other="{{ __('%d posts', 'cobbleandcandle') }}" @click="link($event)" @submit="search($event)">
-  <p class="sr" role="status" data-j="status" x-ref="status"></p>
+{{-- Chips, sort, search and page numbers swap the posts in place: the Core plugin's "cobbleandcandle/journal" store
+     (blocks/journal/view.js). --}}
+<div data-wp-interactive="cobbleandcandle/journal" {!! wp_interactivity_data_wp_context(['statusOne' => __('%d post', 'cobbleandcandle'), 'statusOther' => __('%d posts', 'cobbleandcandle')]) !!} data-wp-init="callbacks.init" data-wp-on--click="actions.link" data-wp-on--submit="actions.search">
+  <p class="sr" role="status" data-j="status"></p>
   <section class="section section--first jr-head">
     <div class="container">
       <div class="jfade" data-j="head">
@@ -145,6 +147,7 @@
     @endif
   @endif
   </div>
+</div>{{-- End of the journal store's region: the subscribe band (and any pasted newsletter embed) stays outside it. --}}
 
   @if ($attributes['showSubscribe'])
     @php($nlOn = function_exists('cobble_newsletter_ready') && cobble_newsletter_ready() && cobble_newsletter('show_journal'))
@@ -162,5 +165,4 @@
       </div>
     </section>
   @endif
-</div>
 </div>

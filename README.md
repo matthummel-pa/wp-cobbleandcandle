@@ -20,7 +20,7 @@
 
 **A WordPress block theme for restaurants, taverns and inns, built from scratch on Sage 11.** Menus with diet filters, live "open now" hours per location, native table and room bookings with two-way iCal sync, events, galleries and a full owner dashboard, all editable in the Site Editor. No page builder, no ACF, no jQuery.
 
-Since 1.8.0 the blocks are moving to WordPress's own block APIs: four of them now have React editors built with `@wordpress/scripts` (toolbar and sidebar controls, variations, block bindings and a real deprecation), and the live parts of the front end (open-now hours, the location switcher and the menu filters) run on the **Interactivity API** instead of Alpine. The other 29 blocks are next, in batches. [What changed and how →](#custom-gutenberg-blocks)
+Since 1.8.0 the blocks are moving to WordPress's own block APIs: 15 of them now have React editors built with `@wordpress/scripts` (toolbar and sidebar controls, variations, block bindings and a real deprecation), and since 1.10.0 every interactive part of the front end runs on the **Interactivity API**. Alpine.js is gone. The remaining blocks get their editors next, in batches. [What changed and how →](#custom-gutenberg-blocks)
 
 Cobble & Candle is the third product theme in my Sage series, after [Acreline](https://github.com/matthummel-pa/wp-acreline) and [Walkridge](https://github.com/matthummel-pa/wp-walkridge), and the first one built as a **block theme** with a companion content plugin. This README is written for two readers: a restaurant owner deciding whether to buy, and a developer or hiring manager who wants to see how the theme was designed, built and shipped.
 
@@ -40,7 +40,7 @@ Cobble & Candle is the third product theme in my Sage series, after [Acreline](h
 | --- | --- |
 | **What it is** | A GPL block theme plus the **Cobble & Candle Core** plugin, sold as one zip and installed in two clicks |
 | **Who it is for** | Independent restaurants, taverns and B&Bs with one to several locations |
-| **Stack** | WordPress 6.9+ block theme · Sage 11 · Acorn 6 · Blade · Tailwind CSS v4 · Vite 8 · PHP 8.3 · `@wordpress/scripts` (React block editors) · Interactivity API · Alpine.js for the parts not converted yet |
+| **Stack** | WordPress 6.9+ block theme · Sage 11 · Acorn 6 · Blade · Tailwind CSS v4 · Vite 8 · PHP 8.3 · `@wordpress/scripts` (React block editors) · Interactivity API |
 | **Size** | 33 server-rendered blocks plus the AI concierge block · 15 templates · 13 patterns · 4 style variations · 78 Blade views |
 | **Custom Gutenberg** | 4 blocks with React editors (Hours Strip, Full Menu, CTA Band, Location Details) · 5 block variations · 1 block deprecation · a `cobbleandcandle/location` block bindings source · a shared Interactivity API store |
 | **Content model** | 7 post types in the plugin (location, dish, event, room, booking, message, ticket) and 3 taxonomies (menu, menu section, gallery); survives a theme switch |
@@ -126,7 +126,7 @@ Marketplace restaurant themes almost always ship a page builder, static opening 
 
 - Block theme on **Sage 11** (Blade, Acorn 6, Tailwind v4, Vite 8). Blocks are registered by the Core plugin from `block.json` (apiVersion 3); the theme renders them with Blade views, so the plugin stays presentation-free.
 - **React block editors** for the converted blocks, built with `@wordpress/scripts`. Every block stays dynamic, so saved pages never hit a block validation error. Details in [Custom Gutenberg blocks](#custom-gutenberg-blocks).
-- **Interactivity API** for open-now status, the location switcher and the Full Menu filters. Alpine.js still runs the drawer, the lightbox, the booking calendar and the blocks not converted yet, and mirrors the new store through document events until it is gone.
+- **Interactivity API** for every interactive part: open-now status, the location switcher, menu filters and tabs, the booking forms and room calendar, the gallery lightbox, the mobile drawer, the journal filters, share buttons and the newsletter form. No Alpine, no jQuery; each store loads only on pages that use it.
 - **No page builder, no ACF, no jQuery** on the front end.
 - **Fonts are bundled**; pages make no Google Fonts requests.
 - **Unique `cobble_` prefix** on every function, hook, option, post type, meta key and handle, with a one-time automatic migration from the earlier `cc_` names (URLs, `.ics` links and the saved-location cookie keep working).
@@ -135,7 +135,7 @@ Marketplace restaurant themes almost always ship a page builder, static opening 
 
 ## Custom Gutenberg blocks
 
-All 33 blocks live in the Core plugin as `block.json` files (apiVersion 3) and are rendered on the server by the theme's Blade views. Until 1.8.0 every one of them used a single generic editor: an auto-built sidebar plus a `ServerSideRender` preview. 1.8.0 is the pilot for moving them to proper React editors. **Four blocks are converted so far; the other 29 still use the generic editor and will follow in batches.**
+All 33 blocks live in the Core plugin as `block.json` files (apiVersion 3) and are rendered on the server by the theme's Blade views. Until 1.8.0 every one of them used a single generic editor: an auto-built sidebar plus a `ServerSideRender` preview. 1.8.0 piloted proper React editors on four blocks; 1.9.0 and 1.10.0 added eleven more. **15 blocks are converted so far; the other 18 still use the generic editor and will follow in batches.** Every interactive front end already runs on the Interactivity API.
 
 | Block | What the editor gives you | Front end |
 | --- | --- | --- |
@@ -143,6 +143,17 @@ All 33 blocks live in the Core plugin as `block.json` files (apiVersion 3) and a
 | **Hours Strip** | Tonight note and "All locations" link in the sidebar, live preview | Reads the shared `cobbleandcandle/site` store, so tonight's status, address and phone change with the location switcher |
 | **Location Details** | Location chooser (Automatic or a specific place), reserve button label and link; a variation for "own booking page" | Reserve link and label can be bound to location fields |
 | **CTA Band** | Heading and buttons typed on the canvas with `InnerBlocks`; HTML anchor support | Rendered by Blade from the inner blocks |
+| **Reservations** | Notes and phone-hours line; "Add a location" empty state | Table request form (dates, seatings, party size) as a block store filled by the server; house cards follow the shared site store; booking iframes load only on request |
+| **Room Details** | Notes, number of other rooms | Availability calendar, stay picker with minimum and maximum stay, weekend pricing, dinner time; photo strip on the shared gallery store |
+| **Gallery Grid** | Photo picker in the toolbar and sidebar, with thumbnails | Shared `cobbleandcandle/gallery` store: category chips and a `<dialog>` lightbox with keyboard and focus return |
+| **Site Header** | Reserve and Order buttons, utility bar switch | Mobile drawer: focus trap, inert page, scroll lock, Esc, focus return |
+| **Menu Teaser** | Heading, dishes per menu, links, specials board | ARIA tabs with roving tabindex; server-side derived state renders the first tab selected |
+| **Events Archive** | Featured event, empty message, regulars, specials board | Type filter chips; server-side derived state |
+| **Locations Explorer** | Reserve button; "Add a location" empty state | House buttons drive the shared site store |
+| **Mobile Action Bar** | Links, with a note that it only shows on phones | Call and Directions follow the visitor's location |
+| **Journal** | Heading and which parts show | Categories, sort, search and paging swap posts in place, with history and focus handling |
+| **Post Article** | Which parts show; closing call to action | Reading progress bar; shared share and newsletter stores |
+| **Newsletter** | Link to its settings, live preview | Shared `cobbleandcandle/newsletter` store: sends in place, falls back to a normal post |
 
 | The Hours Strip and Location Details editors | Variations in the inserter |
 | --- | --- |
@@ -151,7 +162,7 @@ All 33 blocks live in the Core plugin as `block.json` files (apiVersion 3) and a
 
 ### How they are built
 
-- **`@wordpress/scripts`** builds `plugins/cobbleandcandle-core/blocks/*` into `build/` (`npm run build` in the plugin). A small webpack extension adds the shared store as its own script module, so it is never copied into each block's bundle ([`webpack.config.js`](plugins/cobbleandcandle-core/webpack.config.js)).
+- **`@wordpress/scripts`** builds `plugins/cobbleandcandle-core/blocks/*` into `build/` (`npm run build` in the plugin). A small webpack extension adds the shared stores (site, gallery, share, newsletter) as script modules of their own, so they are never copied into each block's bundle ([`webpack.config.js`](plugins/cobbleandcandle-core/webpack.config.js)).
 - **Dynamic by default.** The blocks keep rendering on the server, so a change to the Blade view never invalidates saved content:
 
   ```js
@@ -194,7 +205,8 @@ All 33 blocks live in the Core plugin as `block.json` files (apiVersion 3) and a
     <p data-wp-text="state.loc.address">{{ $current['address'] }}</p>
   ```
 
-- **Alpine, for now.** The blocks not converted yet still use Alpine. Its `site` store mirrors the new one through `cobble:location`, `cobble:status` and `cobble:choose-location` document events, so both halves of the page agree on the location until Alpine is gone.
+- **Derived state on the server too.** Where a store computes a value with a getter (Menu Teaser's selected tab, Events Archive's chosen filter), the Blade view registers the same logic as a `wp_interactivity_state()` closure, so WordPress renders the right `aria-selected`, `tabindex` and `hidden` values before any script runs.
+- **Shared stores for shared partials.** The share row and the newsletter form appear in several blocks, so their stores (`@cobbleandcandle/share`, `@cobbleandcandle/newsletter`) are script modules of their own that the partial enqueues only when it renders.
 
 ## Architecture
 
@@ -323,7 +335,7 @@ wp-cobbleandcandle/
 ├── resources/
 │   ├── views/                78 Blade templates (block renders and partials)
 │   ├── css/                  tokens, app, components, core-blocks, editor, fonts, wp
-│   ├── js/app.js             Alpine: drawer, lightbox, booking calendar and the blocks not converted yet
+│   ├── js/app.js             Click tracking only (every block store lives in the Core plugin)
 │   └── lang/                 .pot and block strings
 ├── templates/ · parts/ · patterns/ · styles/ · theme.json
 ├── scripts/                  make-pot.sh, block-strings.mjs

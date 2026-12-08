@@ -15,5 +15,7 @@
     "phone": { "type": "string", "default": "" },
     "directionsUrl": { "type": "string", "default": "" }
   },
-  "supports": { "html": false, "multiple": false, "reusable": false }
+  "supports": { "html": false, "multiple": false, "reusable": false, "interactivity": true },
+  "editorScript": "file:./index.js",
+  "viewScriptModule": "@cobbleandcandle/site"
 }

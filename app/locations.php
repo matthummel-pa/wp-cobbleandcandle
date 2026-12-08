@@ -32,25 +32,6 @@ function current_location(): array
 }
 
 /**
- * Locations as JSON for the Alpine store (only the fields the header, footer, and mobile bar swap). The open-now clock
- * and the location switcher live in the Core plugin's Interactivity store, which keeps this one in step.
- */
-function locations_json(): string
-{
-    return (string) wp_json_encode(array_map(fn (array $l): array => [
-        'slug' => $l['slug'],
-        'name' => $l['name'],
-        'phone' => $l['phone'],
-        'tel' => $l['tel'],
-        'map_url' => $l['map_url'],
-        'order_url' => $l['order_url'],
-        'order_links' => array_map(fn (array $o): array => ['url' => $o['url'], 'label' => $o['label']], $l['order_links'] ?? []),
-        'status' => $l['status'],
-        'windows' => function_exists('cobble_status_windows') ? cobble_status_windows($l['id']) : null,
-    ], locations()), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE);
-}
-
-/**
  * One row per weekday (Monday first) for the hours table: [day, hours text, is today].
  *
  * @return list<array{0: string, 1: string, 2: bool}>
