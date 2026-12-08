@@ -17,7 +17,8 @@
       'nav' => $attributes['directionsUrl'] === '' ? 'state.loc.map_url' : '',
   ]) : [];
   $brandPhone = (string) \App\brand('phone');
-  $fallbackTel = $brandPhone !== '' ? 'tel:'.preg_replace('/[^0-9+]/', '', $brandPhone) : '';
+  $brandDigits = preg_replace('/[^0-9+]/', '', $brandPhone);
+  $fallbackTel = preg_match('/[0-9]/', $brandDigits) ? 'tel:'.$brandDigits : ''; // "N/A" and similar give no link.
   if (isset($bind['phone'])) {
       wp_interactivity_state('cobbleandcandle/site', [
           'callTel' => static function (): string {
