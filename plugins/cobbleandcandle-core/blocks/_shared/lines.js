@@ -4,7 +4,7 @@
  *
  * The old blocks saved nothing (save returned null) and the new ones save only their child blocks, so an old block is
  * still "valid" when the editor parses it. The deprecation therefore says when it applies (isEligible: no child blocks
- * yet and some lines in the old attribute) and its migrate() turns each line into a child block, then empties the old
+ * yet and no canvasText marker) and its migrate() turns each line into a child block, then empties the old
  * attribute so the upgrade runs once. Pages that are never opened keep rendering from the old lines on the front end
  * (the theme's Blade view reads them when the block has no child blocks).
  *
@@ -125,8 +125,8 @@ export function linesDeprecation( {
 			const value = attributes[ attribute ];
 			return (
 				! innerBlocks.length &&
-				( value === undefined ||
-					( typeof value === 'string' && value.trim() !== '' ) )
+				! attributes.canvasText &&
+				( value === undefined || typeof value === 'string' )
 			);
 		},
 		migrate( attributes ) {
