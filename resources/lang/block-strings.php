@@ -75,6 +75,16 @@ Seasonal set menu, Tuesday to Thursday', 'cobbleandcandle');
     __('Our houses', 'cobbleandcandle');
     /* translators: Default for the Houses block setting "title". */
     __('Find your table', 'cobbleandcandle');
+    /* translators: Default for the Journal block setting "eyebrow". */
+    __('News, notes and recipes', 'cobbleandcandle');
+    /* translators: Default for the Journal block setting "title". */
+    __('The Journal', 'cobbleandcandle');
+    /* translators: Default for the Journal block setting "intro". */
+    __('What is new in the kitchen and the cellar, how we cook, and what guests say about an evening with us.', 'cobbleandcandle');
+    /* translators: Default for the Latest from the Journal block setting "eyebrow". */
+    __('From the journal', 'cobbleandcandle');
+    /* translators: Default for the Latest from the Journal block setting "title". */
+    __('Latest news and notes', 'cobbleandcandle');
     /* translators: Default for the Location Details block setting "reserveLabel". */
     __('Reserve a table', 'cobbleandcandle');
     /* translators: Default for the Locations Explorer block setting "reserveLabel". */
@@ -97,6 +107,16 @@ Seasonal set menu, Tuesday to Thursday', 'cobbleandcandle');
     __('This lane is unlit.', 'cobbleandcandle');
     /* translators: Default for the Page Not Found block setting "text". */
     __('The page you were after has slipped down a side street. Let us light the way back.', 'cobbleandcandle');
+    /* translators: Default for the Journal Post block setting "ctaEyebrow". */
+    __('Hungry?', 'cobbleandcandle');
+    /* translators: Default for the Journal Post block setting "ctaTitle". */
+    __('Come and taste it', 'cobbleandcandle');
+    /* translators: Default for the Journal Post block setting "ctaText". */
+    __('Book a table and ask for what you just read about.', 'cobbleandcandle');
+    /* translators: Default for the Press and Diner Quotes block setting "eyebrow". */
+    __('In the press', 'cobbleandcandle');
+    /* translators: Default for the Press and Diner Quotes block setting "title". */
+    __('What the papers say', 'cobbleandcandle');
     /* translators: Default for the Reservations block setting "notes". */
     __('Tables are held for 15 minutes.
 Cancel free up to 24 hours before.

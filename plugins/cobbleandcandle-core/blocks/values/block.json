@@ -12,5 +12,6 @@
     "title": { "type": "string", "default": "House rules" },
     "items": { "type": "string", "default": "flame | Lit by hand | Every candle and lamp is lit at dusk by the front-of-house team.\nleaf | Coast & garden | Fish from boats we know by name; vegetables from two walled gardens.\nclock | Nothing rushed | Two seatings a night, so your table is yours for the evening." }
   },
-  "supports": { "html": false, "align": ["full"] }
+  "supports": { "html": false, "align": ["full"] },
+	"editorScript": "file:./index.js"
 }

@@ -15,5 +15,6 @@
     "art": { "type": "string", "default": "room" },
     "showCrumbs": { "type": "boolean", "default": true }
   },
-  "supports": { "html": false, "align": ["full"] }
+  "supports": { "html": false, "align": ["full"] },
+	"editorScript": "file:./index.js"
 }

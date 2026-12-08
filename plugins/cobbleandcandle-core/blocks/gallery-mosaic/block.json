@@ -14,5 +14,6 @@
     "linkLabel": { "type": "string", "default": "View the gallery" },
     "imageIds": { "type": "array", "items": { "type": "integer" }, "default": [] }
   },
-  "supports": { "html": false, "align": ["full"] }
+  "supports": { "html": false, "align": ["full"] },
+	"editorScript": "file:./index.js"
 }

@@ -11,5 +11,6 @@
     "eyebrow": { "type": "string", "default": "Our houses" },
     "title": { "type": "string", "default": "Find your table" }
   },
-  "supports": { "html": false, "align": ["full"] }
+  "supports": { "html": false, "align": ["full"] },
+	"editorScript": "file:./index.js"
 }

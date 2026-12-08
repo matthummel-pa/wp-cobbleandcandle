@@ -6,9 +6,10 @@
  * renders them, a data block prints nothing on the front end and a short note in the editor; a content
  * block (one with inner blocks) prints its own inner blocks, so its copy survives a theme switch.
  *
- * Blocks with their own React editor (block.json names an editorScript, source in blocks/<name>/) are
- * built by @wordpress/scripts into build/<name>/ and registered from there. The rest still use the
- * generic editor in assets/blocks-editor.js until they are converted.
+ * Every block has its own React editor (block.json names an editorScript, source in blocks/<name>/),
+ * built by @wordpress/scripts into build/<name>/ and registered from there. The generic no-build editor
+ * (assets/blocks-editor.js) was retired in 1.11.0, so the plugin needs `npm run build` (the release zips
+ * always include it).
  *
  * @package CobbleAndCandleCore
  */
@@ -117,29 +118,11 @@ function cobble_block_category( $categories ) {
 add_filter( 'block_categories_all', 'cobble_block_category' );
 
 /**
- * Editor script: settings panels, server-rendered previews and starter content for each block.
+ * Block editor translations. Every block has its own React editor (block.json editorScript, built into build/<name>/)
+ * since 1.11.0, and WordPress registers those scripts from block.json; point their translations at the plugin's
+ * bundled languages/ folder too (block.json registration only looks in wp-content/languages/).
  */
 function cobble_enqueue_block_editor() {
-	wp_enqueue_script(
-		'cobble-blocks-editor',
-		COBBLE_CORE_URL . 'assets/blocks-editor.js',
-		array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-server-side-render', 'wp-i18n', 'wp-data' ),
-		COBBLE_CORE_VERSION,
-		true
-	);
-	$meta = array();
-	foreach ( cobble_block_dirs() as $dir ) {
-		$json = json_decode( (string) file_get_contents( $dir . '/block.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- plugin file.
-		// Blocks with their own React editor register themselves (block.json editorScript); skip them here.
-		if ( is_array( $json ) && ! cobble_block_has_own_editor( $dir, $json ) ) {
-			$meta[] = $json;
-		}
-	}
-	wp_add_inline_script( 'cobble-blocks-editor', 'window.cobbleBlocks = ' . wp_json_encode( $meta ) . ';', 'before' );
-	wp_set_script_translations( 'cobble-blocks-editor', 'cobbleandcandle-core', COBBLE_CORE_DIR . 'languages' );
-
-	// Blocks with their own editor: WordPress registers their scripts from block.json; point their translations at
-	// the plugin's bundled languages/ folder too (block.json registration only looks in wp-content/languages/).
 	foreach ( cobble_block_dirs() as $dir ) {
 		$json = json_decode( (string) file_get_contents( $dir . '/block.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- plugin file.
 		if ( is_array( $json ) && cobble_block_has_own_editor( $dir, $json ) ) {

@@ -15,5 +15,6 @@
     "reserveUrl": { "type": "string", "default": "/reservations/" },
     "imageId": { "type": "number", "default": 0 }
   },
-  "supports": { "html": false, "align": ["full"] }
+  "supports": { "html": false, "align": ["full"] },
+	"editorScript": "file:./index.js"
 }

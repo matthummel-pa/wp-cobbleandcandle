@@ -8,7 +8,7 @@ The build spec is `docs/mockups/HANDOFF.md` (static mockups in `docs/mockups/`).
 
 - WordPress Studio site: `~/Studio/cobbleandcandle` (theme symlinked as `cobbleandcandle`). Use `studio wp … --path ~/Studio/cobbleandcandle`.
 - `composer install`, then `npm install` and `npm run build` (required: no Vite manifest = white screen). `npm run dev` for HMR.
-- Core plugin blocks: `cd plugins/cobbleandcandle-core && npm install && npm run build` (`@wordpress/scripts`, output `build/`, gitignored). Without it the pilot blocks fall back to the generic editor and the Interactivity store is missing. `pack-theme.sh` refuses to pack without it.
+- Core plugin blocks: `cd plugins/cobbleandcandle-core && npm install && npm run build` (`@wordpress/scripts`, output `build/`, gitignored). Without it the blocks have no editor (the generic no-build editor was retired in 1.11.0) and the Interactivity store is missing. `pack-theme.sh` refuses to pack without it.
 - Vite `base` is `/wp-content/themes/cobbleandcandle/public/build/`; keep it in sync with the folder name.
 - After Blade edits: `studio wp acorn view:clear --path ~/Studio/cobbleandcandle`.
 - Mockups: `cd docs/mockups && python3 -m http.server 8765`.
@@ -37,7 +37,7 @@ The demo bar (business-type and style switchers, "Get this theme", the creator s
 - Demo content: `studio wp cobbleandcandle seed --path ~/Studio/cobbleandcandle` (Core plugin active).
 - Blocks that read the current page (Page Hero, Location Details, Event Details) use `App\context_post()`:
   the queried object on the front end, the global post in the editor preview (`?post_id=` is passed by
-  `plugins/cobbleandcandle-core/assets/blocks-editor.js`). Interactivity directives in block views need a `data-wp-interactive` ancestor in the block itself, and the block needs `supports.interactivity`.
+  `plugins/cobbleandcandle-core/blocks/_shared/server-preview.js`). Interactivity directives in block views need a `data-wp-interactive` ancestor in the block itself, and the block needs `supports.interactivity`.
 - Location and Events pages are post type archives (`/locations/`, `/events/`), rendered by
   `templates/archive-cobble_location.html` and `archive-cobble_event.html`. A Page with the same slug is shadowed.
 - Forms post to `admin-post.php` handlers in the Core plugin (`cobble_inquiry`, `cobble_reservation`, `cobble_contact`)

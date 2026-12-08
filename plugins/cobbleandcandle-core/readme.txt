@@ -3,7 +3,7 @@ Contributors: matthummel
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.10.1
+Stable tag: 1.11.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,6 +32,10 @@ Settings → Theme Settings → Support shows guides from the public documentati
 Settings → Theme Settings → Create a ticket sends the ticket by email through your site's mailer to the support address, only when an administrator presses Send ticket. It contains what is typed into the form, the site address, the theme and plugin versions, and (if ticked) the system report.
 
 == Changelog ==
+
+= 1.11.0 =
+* The last 18 blocks get React editors built with @wordpress/scripts. Content blocks (Hero, Story, Reviews, Private Dining) save exactly what they saved before, so existing pages stay valid.
+* The generic no-build editor (assets/blocks-editor.js) is retired; the plugin now needs its build (the release zips include it).
 
 = 1.10.1 =
 * Journal: each block keeps its own cache and its own content on Back and Forward; a search during a page load goes ahead.

@@ -15,5 +15,6 @@
     "linkUrl": { "type": "string", "default": "/events/" },
     "linkLabel": { "type": "string", "default": "All events" }
   },
-  "supports": { "html": false, "align": ["full"] }
+  "supports": { "html": false, "align": ["full"] },
+	"editorScript": "file:./index.js"
 }

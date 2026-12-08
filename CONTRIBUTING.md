@@ -20,7 +20,7 @@ npm run dev            # Vite with hot reload (or npm run build)
 | Area | Path |
 | --- | --- |
 | Theme PHP (Acorn) | `app/` |
-| Blocks: registration + editor UI (plugin) | `plugins/cobbleandcandle-core/blocks/*`, `plugins/cobbleandcandle-core/assets/blocks-editor.js` |
+| Blocks: registration + editor UI (plugin) | `plugins/cobbleandcandle-core/blocks/*` (shared editor helpers in `blocks/_shared/`) |
 | Blocks: markup (theme, Blade) | `resources/views/blocks/*` via the `cobble_render_block` filter |
 | Design tokens and styles | `resources/css/` (`tokens.css` = the four style directions) |
 | Front-end JS (Interactivity API stores) | `plugins/cobbleandcandle-core/js/`, `plugins/cobbleandcandle-core/blocks/*/view.js`; theme click tracking in `resources/js/app.js` |

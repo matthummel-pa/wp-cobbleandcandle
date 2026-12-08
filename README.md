@@ -20,7 +20,7 @@
 
 **A WordPress block theme for restaurants, taverns and inns, built from scratch on Sage 11.** Menus with diet filters, live "open now" hours per location, native table and room bookings with two-way iCal sync, events, galleries and a full owner dashboard, all editable in the Site Editor. No page builder, no ACF, no jQuery.
 
-Since 1.8.0 the blocks are moving to WordPress's own block APIs: 15 of them now have React editors built with `@wordpress/scripts` (toolbar and sidebar controls, variations, block bindings and a real deprecation), and since 1.10.0 every interactive part of the front end runs on the **Interactivity API**. Alpine.js is gone. The remaining blocks get their editors next, in batches. [What changed and how →](#custom-gutenberg-blocks)
+Since 1.8.0 the blocks are moving to WordPress's own block APIs: since 1.11.0 all 33 of them have React editors built with `@wordpress/scripts` (toolbar and sidebar controls, media pickers, variations, block bindings and a real deprecation), and since 1.10.0 every interactive part of the front end runs on the **Interactivity API**. Alpine.js is gone. [What changed and how →](#custom-gutenberg-blocks)
 
 Cobble & Candle is the third product theme in my Sage series, after [Acreline](https://github.com/matthummel-pa/wp-acreline) and [Walkridge](https://github.com/matthummel-pa/wp-walkridge), and the first one built as a **block theme** with a companion content plugin. This README is written for two readers: a restaurant owner deciding whether to buy, and a developer or hiring manager who wants to see how the theme was designed, built and shipped.
 
@@ -43,7 +43,7 @@ Cobble & Candle is the third product theme in my Sage series, after [Acreline](h
 | **Who it is for** | Independent restaurants, taverns and B&Bs with one to several locations |
 | **Stack** | WordPress 6.9+ block theme · Sage 11 · Acorn 6 · Blade · Tailwind CSS v4 · Vite 8 · PHP 8.3 · `@wordpress/scripts` (React block editors) · Interactivity API |
 | **Size** | 33 server-rendered blocks plus the AI concierge block · 15 templates · 13 patterns · 4 style variations · 78 Blade views |
-| **Custom Gutenberg** | 15 blocks with React editors (see [the block list](#custom-gutenberg-blocks)) · 5 block variations · 1 block deprecation · a `cobbleandcandle/location` block bindings source · a shared Interactivity API store |
+| **Custom Gutenberg** | All 33 blocks with React editors (see [the block list](#custom-gutenberg-blocks)) · 5 block variations · 1 block deprecation · a `cobbleandcandle/location` block bindings source · a shared Interactivity API store |
 | **Content model** | 7 post types in the plugin (location, dish, event, room, booking, message, ticket) and 3 taxonomies (menu, menu section, gallery); survives a theme switch |
 | **Quality gates** | `wp-review` on changed lines · PHPStan level 5 in CI · a zip smoke test that installs the release zip on PHP 8.3–8.5 with WordPress 6.9 and the latest release · Laravel Pint · CodeRabbit review on PRs · Lighthouse SEO and accessibility 100 and zero axe-core violations in four styles (measured at 1.0.0) |
 | **Ship** | Merge to `main` → GitHub Actions builds the theme and the Core plugin's blocks and publishes `cobbleandcandle.zip` on the `theme-latest` release |
@@ -136,7 +136,7 @@ Marketplace restaurant themes almost always ship a page builder, static opening 
 
 ## Custom Gutenberg blocks
 
-All 33 blocks live in the Core plugin as `block.json` files (apiVersion 3) and are rendered on the server by the theme's Blade views. Until 1.8.0 every one of them used a single generic editor: an auto-built sidebar plus a `ServerSideRender` preview. 1.8.0 piloted proper React editors on four blocks; 1.9.0 and 1.10.0 added eleven more. **15 blocks are converted so far; the other 18 still use the generic editor and will follow in batches.** Every interactive front end already runs on the Interactivity API.
+All 33 blocks live in the Core plugin as `block.json` files (apiVersion 3) and are rendered on the server by the theme's Blade views. Until 1.8.0 every one of them used a single generic editor: an auto-built sidebar plus a `ServerSideRender` preview. 1.8.0 piloted proper React editors on four blocks, 1.9.0 and 1.10.0 added eleven more, and 1.11.0 converted the last 18 and retired the generic editor. **All 33 blocks now have their own editor**, and every interactive front end runs on the Interactivity API.
 
 | Block | What the editor gives you | Front end |
 | --- | --- | --- |
@@ -155,6 +155,8 @@ All 33 blocks live in the Core plugin as `block.json` files (apiVersion 3) and a
 | **Journal** | Heading and which parts show | Categories, sort, search and paging swap posts in place, with history and focus handling |
 | **Post Article** | Which parts show; closing call to action | Reading progress bar; shared share and newsletter stores |
 | **Newsletter** | Link to its settings, live preview | Shared `cobbleandcandle/newsletter` store: sends in place, falls back to a normal post |
+| **Hero, Story, Reviews, Private Dining** | Copy typed on the canvas as core blocks (`InnerBlocks`), photo picker and the block's own settings in the sidebar | Rendered by Blade around the inner blocks; saved markup is unchanged from before 1.11.0, so no deprecation was needed |
+| **Fourteen data blocks** (Signature Dishes, Contact Form, Event Details, Upcoming Events, Gallery Mosaic, Houses, Latest from the Journal, Page Not Found, Page Hero, Press and Diner Quotes, Rooms, Site Footer, Timeline, Values) | Grouped sidebar panels from one shared helper (`blocks/_shared/blocks.js`): media pickers, category and placeholder-art selects, ranges, live server preview | Server-rendered, no JavaScript |
 
 | The Hours Strip and Location Details editors | Variations in the inserter |
 | --- | --- |
@@ -221,7 +223,7 @@ All 33 blocks live in the Core plugin as `block.json` files (apiVersion 3) and a
 | --- | --- | --- |
 | **Cobble & Candle Core** (plugin) | Post types, meta, settings, forms, emails, bookings, iCal, CSV import, SEO graph, wizard, status page, WP-CLI, uninstall | `plugins/cobbleandcandle-core/` |
 | **Theme `app/`** | Reading plugin data safely (every helper returns empty data when the plugin is off), kinds, blocks' render callbacks, placeholder art sprite, brand, style direction | `app/*.php` |
-| **Core plugin blocks** | `block.json` per block, React editors and Interactivity view modules for the converted ones, the shared `cobbleandcandle/site` store, the bindings source | `plugins/cobbleandcandle-core/blocks/`, `js/`, `includes/bindings.php` |
+| **Core plugin blocks** | `block.json` per block, React editors for every block, Interactivity view modules, the shared `cobbleandcandle/site` store, the bindings source | `plugins/cobbleandcandle-core/blocks/`, `js/`, `includes/bindings.php` |
 | **Theme views** | 78 Blade templates: one per block plus partials | `resources/views/` |
 | **Site Editor** | 15 HTML templates, header and footer parts, 13 patterns, 4 style variations | `templates/`, `parts/`, `patterns/`, `styles/`, `theme.json` |
 
@@ -242,6 +244,7 @@ The theme went from an empty Sage scaffold to a packaged 1.0.0 in **37 pull requ
 | **1.0.0** | #30–#37 | Unique `cobble_` prefix with automatic migration; blocks registered in Core and rendered by the theme; three demos with a kind switcher; demo bar; above-the-fold hero |
 | **After 1.0** | 1.1–1.7 | Installs that work on hosts with a 1 MB upload limit, the demo bar as its own plugin, footer legal links and payments, AI search files and assistant tools, optional AI helpers and the guest concierge (see [CHANGELOG.md](CHANGELOG.md)) |
 | **1.8.0** | #115 | React editors for four blocks, Interactivity API for hours, the location switcher and menu filters, variations, a deprecation and block bindings; WordPress 6.9 minimum |
+| **1.9.0–1.11.0** | #117, #119, #120 and batch 3 | Every remaining block on a React editor in three batches, Alpine.js removed, the generic no-build editor retired |
 
 The two `feat!` PRs (#30, #31) were the only breaking changes, both made before 1.0.0 so the public contract (prefix, block ownership) is stable from the first release. The mockups that drove the build are kept in [`docs/mockups/`](docs/mockups/) with the original handoff spec.
 
@@ -327,7 +330,7 @@ For a first install the theme installs and activates Cobble & Candle Core by its
 wp-cobbleandcandle/
 ├── app/                      Theme PHP: setup, theme runtime, kinds, blocks, content, locations, pages, art, admin notice
 ├── plugins/cobbleandcandle-core/
-│   ├── blocks/               33 block.json folders; React editors (edit.js, index.js) for the converted ones
+│   ├── blocks/               33 block.json folders; React editors (index.js, edit.js where needed); shared editor helpers in blocks/_shared/
 │   ├── js/site-store.js      Shared Interactivity API store (open-now status, current location)
 │   ├── build/                @wordpress/scripts output (gitignored)
 │   ├── includes/             post-types, fields, menus, hours, locations, events, rooms, ical, reservations,

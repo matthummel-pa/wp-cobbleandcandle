@@ -4,6 +4,20 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+## [1.11.0] — 2026-12-08
+
+Third and last batch: the remaining 18 blocks get their own React editors, and the generic no-build editor is retired. Every block in the plugin is now a standard `@wordpress/scripts` block. Core is now 1.11.0, and the theme asks for it.
+
+### Added
+
+- **Editors for the content blocks** Hero, Story, Reviews and Private Dining: copy typed on the canvas as core blocks, with a photo picker and the block's own settings (caption, placeholder art, photo side, stats, press names) in grouped sidebar panels. They save only their inner blocks, exactly as before, so saved pages stay valid without a deprecation.
+- **Editors for fourteen data blocks:** Signature Dishes, Contact Form, Event Details (with a note that it belongs on the event template), Upcoming Events, Gallery Mosaic, Houses, Latest from the Journal, Page Not Found, Page Hero, Press and Diner Quotes, Rooms, Site Footer, Timeline and Values. Labels and help text replace the old raw attribute names, and each renders a live server preview.
+- **Shared editor helpers** in `blocks/_shared/`: `registerServerBlock()` and `registerContentBlock()` (`blocks.js`), media pickers and selects in `SettingsPanels` (`settings.js`), a category list from the site (`useCategoryOptions()`) and the placeholder art names (`art.js`).
+
+### Removed
+
+- **`assets/blocks-editor.js`**, the generic editor every block used before 1.8.0, and its `window.cobbleBlocks` data. The plugin now needs `npm run build`; the release zips always include it, and `pack-theme.sh` refuses to pack without it.
+
 ## [1.10.1] — 2026-12-08
 
 Fixes from the CodeRabbit review of 1.10.0. Core is now 1.10.1, and the theme asks for it (the Mobile Action Bar uses the site store's new `callTel`).
