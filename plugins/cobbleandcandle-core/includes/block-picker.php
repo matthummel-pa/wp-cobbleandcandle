@@ -5,7 +5,8 @@
  *
  * Hiding a block only removes it from the picker. A block already on a page or in a template keeps rendering
  * and stays editable, and patterns that contain it still insert, so nothing on the live site changes.
- * Blocks that are template-only (they set `supports.inserter` to false in block.json) are not listed.
+ * Blocks that are template-only (they set `supports.inserter` to false in block.json) are not listed, and nor are
+ * child blocks (block.json `parent`, such as Value inside Values): they follow their parent.
  *
  * @package CobbleAndCandleCore
  */
@@ -28,7 +29,7 @@ function cobble_pickable_blocks() {
 	$blocks = array();
 	foreach ( cobble_block_dirs() as $slug => $dir ) {
 		$json = json_decode( (string) file_get_contents( $dir . '/block.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a local file in this plugin.
-		if ( ! is_array( $json ) || false === ( $json['supports']['inserter'] ?? true ) ) {
+		if ( ! is_array( $json ) || false === ( $json['supports']['inserter'] ?? true ) || ! empty( $json['parent'] ) ) {
 			continue;
 		}
 		$blocks[ $slug ] = array(

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "cobbleandcandle/milestone",
+  "title": "Milestone",
+  "category": "cobbleandcandle",
+  "parent": ["cobbleandcandle/timeline"],
+  "description": "One milestone in a Timeline block: the year, a short title and a line of text.",
+  "keywords": ["year", "history", "milestone"],
+  "textdomain": "cobbleandcandle-core",
+  "attributes": {
+    "year": { "type": "string", "default": "", "role": "content" },
+    "title": { "type": "string", "default": "", "role": "content" },
+    "text": { "type": "string", "default": "", "role": "content" }
+  },
+  "supports": { "html": false, "reusable": false },
+  "editorScript": "file:./index.js"
+}

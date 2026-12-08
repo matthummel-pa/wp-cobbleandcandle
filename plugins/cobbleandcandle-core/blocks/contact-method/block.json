@@ -1,0 +1,17 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "cobbleandcandle/contact-method",
+  "title": "Contact Method",
+  "category": "cobbleandcandle",
+  "parent": ["cobbleandcandle/contact"],
+  "description": "One direct contact beside the Contact Form: a label and an email address or a short note. Email addresses become links.",
+  "keywords": ["email", "press", "contact"],
+  "textdomain": "cobbleandcandle-core",
+  "attributes": {
+    "label": { "type": "string", "default": "", "role": "content" },
+    "value": { "type": "string", "default": "", "role": "content" }
+  },
+  "supports": { "html": false, "reusable": false },
+  "editorScript": "file:./index.js"
+}

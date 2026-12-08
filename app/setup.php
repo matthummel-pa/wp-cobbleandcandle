@@ -24,6 +24,16 @@ add_filter('block_editor_settings_all', function ($settings) {
 });
 
 /**
+ * Block editor: the theme's icon paths as window.cobbleIcons, so blocks that pick an icon (the Core plugin's Value and
+ * Contact Method blocks) draw it on the canvas the way the front end does. The canvas has no inline sprite.
+ *
+ * @link https://developer.wordpress.org/reference/hooks/enqueue_block_editor_assets/
+ */
+add_action('enqueue_block_editor_assets', function (): void {
+    wp_add_inline_script('wp-block-editor', 'window.cobbleIcons = '.wp_json_encode(icon_symbols()).';', 'before');
+});
+
+/**
  * Use the generated theme.json file.
  *
  * @return string

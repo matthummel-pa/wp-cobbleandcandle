@@ -159,6 +159,9 @@ function cobble_setup_page_sections( $key ) {
 				. '<!-- wp:heading {"level":2,"className":"h2"} -->' . "\n" . '<h2 class="wp-block-heading h2">' . esc_html__( 'Private dining and events', 'cobbleandcandle-core' ) . '</h2>' . "\n" . '<!-- /wp:heading -->' . "\n\n"
 				. '<!-- wp:paragraph -->' . "\n" . '<p>' . esc_html__( 'Tell us about your evening and we will reply by email.', 'cobbleandcandle-core' ) . '</p>' . "\n" . '<!-- /wp:paragraph -->' . "\n"
 				. '<!-- /wp:cobbleandcandle/private-dining -->';
+		} elseif ( 'contact' === $slug && '' !== trim( cobble_setup_pattern( 'cobbleandcandle/section-contact' ) ) ) {
+			// The theme's layout gives the form its direct contacts as Contact Method blocks (since 1.12.0).
+			$markup = trim( cobble_setup_pattern( 'cobbleandcandle/section-contact' ) );
 		} else {
 			$markup = $simple( $slug );
 		}

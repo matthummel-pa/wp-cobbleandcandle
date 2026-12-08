@@ -7,6 +7,9 @@
  * Post Types: page
  * Description: Your story, a short history, the chef, what you believe, every house, press and diner quotes, the latest journal posts, and a call to book.
  */
+
+use function App\block_attr;
+
 ?>
 <!-- wp:cobbleandcandle/story {"caption":"","art":"room","reverse":true,"showStats":true,"align":"full"} -->
 <!-- wp:paragraph {"className":"dropcap"} -->
@@ -22,7 +25,12 @@
 <!-- /wp:paragraph -->
 <!-- /wp:cobbleandcandle/story -->
 
-<!-- wp:cobbleandcandle/timeline {"align":"full"} /-->
+<!-- wp:cobbleandcandle/timeline {"items":"","align":"full"} -->
+<!-- wp:cobbleandcandle/milestone {"year": "1888", "title": "<?php echo block_attr(__('The first supper', 'cobbleandcandle')); ?>", "text": "<?php echo block_attr(__('Lamplighter Josiah Wren opens his parlour to the evening tide.', 'cobbleandcandle')); ?>"} /-->
+<!-- wp:cobbleandcandle/milestone {"year": "1931", "title": "<?php echo block_attr(__('The cellar opens', 'cobbleandcandle')); ?>", "text": "<?php echo block_attr(__('The old coal store becomes a wine cellar of 400 bins.', 'cobbleandcandle')); ?>"} /-->
+<!-- wp:cobbleandcandle/milestone {"year": "1998", "title": "<?php echo block_attr(__('Cathedral Close', 'cobbleandcandle')); ?>", "text": "<?php echo block_attr(__('A second house opens in a former vestry beside the cathedral.', 'cobbleandcandle')); ?>"} /-->
+<!-- wp:cobbleandcandle/milestone {"year": "2014", "title": "<?php echo block_attr(__('Chef Margot', 'cobbleandcandle')); ?>", "text": "<?php echo block_attr(__('Margot Ellery takes the pass and rewrites the bill of fare.', 'cobbleandcandle')); ?>"} /-->
+<!-- /wp:cobbleandcandle/timeline -->
 
 <!-- wp:cobbleandcandle/story {"caption":"Margot Ellery · Chef-patron since 2014","reverse":true,"showStats":false,"align":"full"} -->
 <!-- wp:paragraph {"className":"eyebrow"} -->
@@ -48,7 +56,11 @@
 <!-- /wp:paragraph -->
 <!-- /wp:cobbleandcandle/story -->
 
-<!-- wp:cobbleandcandle/values {"align":"full"} /-->
+<!-- wp:cobbleandcandle/values {"items":"","align":"full"} -->
+<!-- wp:cobbleandcandle/value {"icon": "flame", "title": "<?php echo block_attr(__('Lit by hand', 'cobbleandcandle')); ?>", "text": "<?php echo block_attr(__('Every candle and lamp is lit at dusk by the front-of-house team.', 'cobbleandcandle')); ?>"} /-->
+<!-- wp:cobbleandcandle/value {"icon": "leaf", "title": "<?php echo block_attr(__('Coast & garden', 'cobbleandcandle')); ?>", "text": "<?php echo block_attr(__('Fish from boats we know by name; vegetables from two walled gardens.', 'cobbleandcandle')); ?>"} /-->
+<!-- wp:cobbleandcandle/value {"icon": "clock", "title": "<?php echo block_attr(__('Nothing rushed', 'cobbleandcandle')); ?>", "text": "<?php echo block_attr(__('Two seatings a night, so your table is yours for the evening.', 'cobbleandcandle')); ?>"} /-->
+<!-- /wp:cobbleandcandle/values -->
 
 <!-- wp:cobbleandcandle/houses {"align":"full"} /-->
 

@@ -1,10 +1,16 @@
-{{-- Contact Form (HANDOFF §3 Locations): intro + direct contacts, and a form posting to the Core plugin. --}}
+{{-- Contact Form (HANDOFF §3 Locations): intro + direct contacts (Contact Method child blocks), and a form posting to
+     the Core plugin. Blocks saved before 1.12.0 have no child blocks yet and are drawn from their old "Label: value"
+     lines until the page is opened in the editor. --}}
 @php
   $topics = function_exists('cobble_contact_topics') ? cobble_contact_topics() : [];
   $locations = \App\locations();
   $current = \App\current_location();
+  $children = trim($content) !== '';
+  // Header text typed on the canvas is stored as HTML; text from before 1.12.0 is printed as stored.
+  $canvasText = ! empty($attributes['canvasText']) || $children;
+  $head = fn (string $key): string => $canvasText ? \App\plain_text($attributes[$key]) : $attributes[$key];
   $contacts = [];
-  foreach (array_filter(array_map('trim', explode("\n", $attributes['contacts']))) as $line) {
+  foreach ($children ? [] : array_filter(array_map('trim', explode("\n", $attributes['contacts']))) as $line) {
       [$label, $value] = array_pad(array_map('trim', explode(':', $line, 2)), 2, '');
       $contacts[] = [$label, $value];
   }
@@ -25,12 +31,14 @@
     <section class="section section--alt" id="contact" aria-labelledby="{{ $fid }}-title">
       <div class="container contact">
         <div>
-          <p class="eyebrow">{{ $attributes['eyebrow'] }}</p>
-          <h2 class="h2" id="{{ $fid }}-title">{{ $attributes['title'] }}</h2>
-          @if ($attributes['intro'] !== '')
-            <p>{{ $attributes['intro'] }}</p>
+          <p class="eyebrow">{{ $head('eyebrow') }}</p>
+          <h2 class="h2" id="{{ $fid }}-title">{{ $head('title') }}</h2>
+          @if ($head('intro') !== '')
+            <p>{{ $head('intro') }}</p>
           @endif
-          @if ($contacts)
+          @if ($children)
+            <ul class="notes">{!! $content !!}</ul>
+          @elseif ($contacts)
             <ul class="notes">
               @foreach ($contacts as [$label, $value])
                 <li><x-icon :name="is_email($value) ? 'mail' : 'info'" /><div><b>{{ $label }}</b><p>@if (is_email($value))<a href="mailto:{{ $value }}">{{ $value }}</a>@else{{ $value }}@endif</p></div></li>

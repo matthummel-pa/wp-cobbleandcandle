@@ -57,6 +57,17 @@ function dish_art(int $index): string
 }
 
 /**
+ * Text typed into a block's no-formatting text field on the canvas (RichText with no formats), as plain text to escape
+ * on output. The editor stores such a field as HTML, so "&" arrives as "&amp;". Use it only for values known to come
+ * from the canvas: plain text typed before 1.12.0 ("Use <Enter>") would lose its tag-like parts here, so views print
+ * that as it is. The result is unescaped text that may contain "<": always print it with Blade {{ }}, never {!! !!}.
+ */
+function plain_text(string $value): string
+{
+    return trim(html_entity_decode(wp_strip_all_tags($value), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+}
+
+/**
  * Split "a | b | c" lines (block textarea settings) into rows of exactly $columns trimmed strings.
  *
  * @return list<list<string>>

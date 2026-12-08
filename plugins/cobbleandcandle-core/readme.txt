@@ -3,7 +3,7 @@ Contributors: matthummel
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.11.0
+Stable tag: 1.12.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,6 +32,10 @@ Settings → Theme Settings → Support shows guides from the public documentati
 Settings → Theme Settings → Create a ticket sends the ticket by email through your site's mailer to the support address, only when an administrator presses Send ticket. It contains what is typed into the form, the site address, the theme and plugin versions, and (if ticked) the system report.
 
 == Changelog ==
+
+= 1.12.0 =
+* New child blocks Value, Milestone and Contact Method. Values, Timeline and Contact Form now save them instead of textarea lines; a deprecation moves old lines into blocks when a page is opened.
+* The block picker no longer lists child blocks.
 
 = 1.11.0 =
 * The last 18 blocks get React editors built with @wordpress/scripts. Content blocks (Hero, Story, Reviews, Private Dining) save exactly what they saved before, so existing pages stay valid.
