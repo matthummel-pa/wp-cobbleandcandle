@@ -17,7 +17,7 @@ import { useLocations, ServerPreview } from '../_shared/server-preview';
 export default function Edit( { attributes, setAttributes, name } ) {
 	const { notes, callHours } = attributes;
 	const blockProps = useBlockProps();
-	const { locations, isResolving } = useLocations();
+	const { locations, hasLocationsResult, isResolving } = useLocations();
 	const label = __( 'Reservations', 'cobbleandcandle-core' );
 
 	let canvas = <ServerPreview block={ name } attributes={ attributes } />;
@@ -27,7 +27,7 @@ export default function Edit( { attributes, setAttributes, name } ) {
 				<Spinner />
 			</Placeholder>
 		);
-	} else if ( ! locations.length ) {
+	} else if ( hasLocationsResult && ! locations.length ) {
 		canvas = (
 			<Placeholder
 				icon="calendar-alt"

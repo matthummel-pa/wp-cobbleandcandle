@@ -27,7 +27,7 @@ function core_plugin_package(): string
  * carry the plugin with it. Bump the plugin's version in the same release. The pack step refuses a zip whose bundled
  * plugin is older than this.
  */
-const CORE_MIN_VERSION = '1.10.0';
+const CORE_MIN_VERSION = '1.10.1';
 
 /**
  * Whether the active Core plugin is older than this theme expects.
@@ -254,4 +254,45 @@ add_action('admin_post_cobbleandcandle_install_core', function () {
     delete_transient('cobbleandcandle_autoinstall_error');
     wp_safe_redirect(admin_url('options-general.php?page=cobble-setup')); // Straight into the setup wizard.
     exit;
+});
+
+/**
+ * Keep the mobile drawer working on a site that updated the theme but not Core yet. Since 1.10.0 the drawer's script
+ * ships with Core (blocks/site-header/view.js), so an older Core leaves the menu button dead on phones until an
+ * administrator presses "Update Cobble & Candle Core". Until then this small fallback opens and closes the drawer
+ * (button, close button, Esc) on the same markup. It is only printed while Core is outdated.
+ */
+add_action('wp_enqueue_scripts', function () {
+    if (! core_plugin_is_outdated()) {
+        return;
+    }
+    wp_register_script('cobbleandcandle-drawer-fallback', false, [], wp_get_theme()->get('Version'), ['in_footer' => true]);
+    wp_enqueue_script('cobbleandcandle-drawer-fallback');
+    wp_add_inline_script('cobbleandcandle-drawer-fallback', <<<'JS'
+(() => {
+  const drawer = document.getElementById('drawer')
+  const burger = document.querySelector('.hdr-burger[aria-controls="drawer"]')
+  if (!drawer || !burger) return
+  const toggle = (open) => {
+    drawer.hidden = !open
+    burger.setAttribute('aria-expanded', String(open))
+    document.body.style.overflow = open ? 'hidden' : ''
+    ;(open ? drawer.querySelector('a[href],button') : burger)?.focus()
+  }
+  burger.addEventListener('click', () => toggle(true))
+  drawer.querySelector('.drawer-top button')?.addEventListener('click', () => toggle(false))
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !drawer.hidden) toggle(false) })
+  // Tab and Shift+Tab wrap inside the open drawer, as the Core store does.
+  drawer.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab' || drawer.hidden) return
+    const items = [...drawer.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
+      .filter((el) => el.offsetParent !== null && !el.closest('[inert]'))
+    if (!items.length) return
+    const first = items[0]
+    const last = items[items.length - 1]
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+  })
+})()
+JS);
 });

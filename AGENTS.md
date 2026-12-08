@@ -21,7 +21,7 @@ The build spec is `docs/mockups/HANDOFF.md` (static mockups in `docs/mockups/`).
 
 ## Deploy
 
-Merging to `main` runs `.github/workflows/deploy-theme.yml`: Composer (no dev) + `npm run build`, then the GitHub Release `theme-latest` gets `cobbleandcandle.zip`. Install that zip on the site and purge the cache. `docs/`, `.claude/`, and other dev files are left out of the zip. If the host answers the upload with `413` (the demo site's nginx refuses bodies over about 1 MB; measure with `scripts/probe-upload-limit.py`), upload the zip with File Manager or SFTP and extract it in `wp-content/themes/` instead (docs/guide/troubleshooting.md).
+Merging to `main` runs `.github/workflows/deploy-theme.yml`: Composer (no dev) + `npm run build`, then the GitHub Release `theme-latest` gets `cobbleandcandle.zip`. Install that zip on the site, press **Update Cobble & Candle Core** if the dashboard shows it (any release that raises `CORE_MIN_VERSION`, such as 1.10.0), then purge the cache. `docs/`, `.claude/`, and other dev files are left out of the zip. If the host answers the upload with `413` (the demo site's nginx refuses bodies over about 1 MB; measure with `scripts/probe-upload-limit.py`), upload the zip with File Manager or SFTP and extract it in `wp-content/themes/` instead (docs/guide/troubleshooting.md).
 
 The demo bar (business-type and style switchers, "Get this theme", the creator strip) is the separate plugin `plugins/cobbleandcandle-demo-bar`, zipped by `.github/scripts/pack-demo-bar.sh` into `cobbleandcandle-demo-bar.zip` (on the Release and `theme-latest`, never in the theme zip, never on Freemius). Install it on the demo site only. The theme must not contain any demo bar code.
 

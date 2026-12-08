@@ -4,6 +4,21 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+## [1.10.1] — 2026-12-08
+
+Fixes from the CodeRabbit review of 1.10.0. Core is now 1.10.1, and the theme asks for it (the Mobile Action Bar uses the site store's new `callTel`).
+
+### Added
+
+- **Drawer fallback while Core is outdated:** after a theme update, until an administrator presses "Update Cobble & Candle Core", a small inline script opens and closes the mobile drawer (button, close button, Esc), so phones keep their menu. It is printed only while Core is older than the theme expects.
+
+### Fixed
+
+- **Mobile Action Bar:** Call falls back to the brand number when the chosen location has none (`state.callTel`, with a server closure), and Call and Directions hide when there is nothing to link to instead of pointing at the current page. A bound Call or Directions is rendered even when the first location lacks it.
+- **Journal:** each Journal block keeps its own page cache and picks its own block on the fetched page; a swap that lands on a journal with different controls (search, chips, sort) loads the page instead; a swap that was replaced by a full load or whose block left the page changes nothing; a search submitted during a swap goes ahead as a normal search; text typed in the search box while a page loads is kept.
+- **Share row:** if the share sheet fails (not a cancel), the link shows so it can be copied by hand.
+- **Editors:** Locations Explorer, Hours Strip and Reservations show "Add a location" only when the locations request answered with none, not when it failed.
+
 ## [1.10.0] — 2026-12-08
 
 Second batch: every block that still used Alpine moves to the WordPress Interactivity API, and Alpine.js leaves the theme. Eight more blocks get React editors. Core is now 1.10.0, and the theme asks for it.

@@ -3,7 +3,7 @@ Contributors: matthummel
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.10.0
+Stable tag: 1.10.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -44,10 +44,16 @@ Yes. Translation templates are in resources/lang/ (theme) and the plugin's langu
 
 == Changelog ==
 
+= 1.10.1 =
+* Needs Cobble & Candle Core 1.10.1.
+* Mobile Action Bar: Call falls back to the brand number when a location has none, and Call and Directions hide when there is nothing to link to.
+* Journal filters with two Journal blocks on a page, searches during a page load, and Back after a quick second click now behave.
+* After a theme update, the mobile menu keeps working until Core is updated.
+
 = 1.10.0 =
 * Needs Cobble & Candle Core 1.10.0 (WordPress offers a one-click install from the copy bundled in the theme).
 * Alpine.js is gone: the mobile menu, menu tabs, event filters, locations explorer, mobile action bar, journal filters, reading progress bar, share buttons and newsletter form all run on the WordPress Interactivity API. The theme's own script is now under 1 KB.
-* Site Header, Menu Teaser, Events Archive, Locations Explorer, Mobile Action Bar, Journal, Post Article and Newsletter get real editor controls.
+* Site Header, Menu Teaser, Events Archive, Locations Explorer, Mobile Action Bar, Journal, Journal Post and Newsletter Sign-up get real editor controls.
 * Fix: the mobile action bar's Call button now follows the visitor's chosen location.
 
 = 1.9.0 =
