@@ -8,6 +8,7 @@ Thanks for helping. This file covers the local setup, standards and release flow
 git clone https://github.com/matthummel-pa/wp-cobbleandcandle.git
 cd wp-cobbleandcandle
 composer install && npm install
+(cd plugins/cobbleandcandle-core && npm install && npm run build)   # block editors + Interactivity stores
 npm run dev            # Vite with hot reload (or npm run build)
 ```
 

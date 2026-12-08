@@ -48,23 +48,30 @@ function install_core_plugin(bool $overwrite = false): true|\WP_Error
     require_once ABSPATH.'wp-admin/includes/class-wp-upgrader.php';
     require_once ABSPATH.'wp-admin/includes/plugin.php';
 
+    // Keep the activation scope: a network-active Core must come back network-wide, not on this site only.
+    $networkWide = is_multisite() && is_plugin_active_for_network(CORE_PLUGIN);
+    $wasActive = is_plugin_active(CORE_PLUGIN);
+
     if ($overwrite || ! file_exists(WP_PLUGIN_DIR.'/'.CORE_PLUGIN)) {
-        if ($overwrite && is_plugin_active(CORE_PLUGIN)) {
+        if ($overwrite && $wasActive) {
             // Silent, as WordPress does before it updates a plugin: skip the plugin's deactivation hooks, which would
             // clear its webhook queue and rewrite rules. It is activated again below.
             deactivate_plugins(CORE_PLUGIN, true);
         }
         $upgrader = new \Plugin_Upgrader(new \Automatic_Upgrader_Skin);
         $result = $upgrader->install(core_plugin_package(), ['overwrite_package' => $overwrite]);
-        if (is_wp_error($result)) {
-            return $result;
-        }
-        if (! $result) {
-            return new \WP_Error('cobbleandcandle_core_install', __('The plugin could not be installed. Upload cobbleandcandle-core.zip from Plugins → Add New → Upload.', 'cobbleandcandle'));
+        if (is_wp_error($result) || ! $result) {
+            // A failed update must not leave the old copy switched off. If its files are gone, the error says how to
+            // upload the zip by hand.
+            if ($wasActive && file_exists(WP_PLUGIN_DIR.'/'.CORE_PLUGIN)) {
+                activate_plugin(CORE_PLUGIN, '', $networkWide, true);
+            }
+
+            return is_wp_error($result) ? $result : new \WP_Error('cobbleandcandle_core_install', __('The plugin could not be installed. Upload cobbleandcandle-core.zip from Plugins → Add New → Upload.', 'cobbleandcandle'));
         }
     }
 
-    $activated = activate_plugin(CORE_PLUGIN);
+    $activated = activate_plugin(CORE_PLUGIN, '', $networkWide);
 
     return is_wp_error($activated) ? $activated : true;
 }
