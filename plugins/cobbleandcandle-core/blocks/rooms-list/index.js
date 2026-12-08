@@ -33,7 +33,10 @@ registerServerBlock( metadata, {
 					key: 'count',
 					type: 'range',
 					label: __( 'How many', 'cobbleandcandle-core' ),
-					help: __( '0 shows every room.', 'cobbleandcandle-core' ),
+					help: __(
+						'0 shows up to 50 rooms.',
+						'cobbleandcandle-core'
+					),
 					min: 0,
 					max: 12,
 				},

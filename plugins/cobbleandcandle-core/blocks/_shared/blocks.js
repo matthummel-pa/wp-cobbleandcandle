@@ -140,7 +140,7 @@ export function useCategoryOptions( anyLabel ) {
 	const categories = useSelect(
 		( select ) =>
 			select( coreStore ).getEntityRecords( 'taxonomy', 'category', {
-				per_page: 100,
+				per_page: -1,
 				hide_empty: false,
 				_fields: 'id,name,slug',
 			} ) || [],
