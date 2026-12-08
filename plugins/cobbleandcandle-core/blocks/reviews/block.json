@@ -7,5 +7,6 @@
   "description": "Press names and review quotes as cards with stars.",
   "textdomain": "cobbleandcandle-core",
   "attributes": { "eyebrow": { "type": "string", "default": "Reviews & press" }, "title": { "type": "string", "default": "Kind words" }, "press": { "type": "string", "default": "The Old Town Courier, Harbour & Hearth, Coastal Table, The Night Ledger" } },
-  "supports": { "html": false, "align": ["full"] }
+  "supports": { "html": false, "align": ["full"] },
+	"editorScript": "file:./index.js"
 }

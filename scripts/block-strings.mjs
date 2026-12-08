@@ -2,14 +2,15 @@
 // plugins/cobbleandcandle-core/blocks/*/block.json wrapped in __() so `wp i18n make-pot` can extract it.
 // At render time app/blocks.php swaps an untouched default for its translation.
 // Run: npm run translate:blocks (also part of npm run translate).
-import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync, readdirSync } from 'node:fs'
 
 // Attribute keys that hold identifiers, not copy.
-const SKIP = new Set(['boardMenu', 'art', 'seatings'])
+const SKIP = new Set(['boardMenu', 'art', 'seatings', 'category', 'defaultView'])
 const php = (s) => `'${s.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`
 
 const lines = []
 for (const dir of readdirSync('plugins/cobbleandcandle-core/blocks').sort()) {
+  if (!existsSync(`plugins/cobbleandcandle-core/blocks/${dir}/block.json`)) continue // _shared: editor helpers, not a block
   const meta = JSON.parse(readFileSync(`plugins/cobbleandcandle-core/blocks/${dir}/block.json`, 'utf8'))
   for (const [key, schema] of Object.entries(meta.attributes || {})) {
     const value = schema.default

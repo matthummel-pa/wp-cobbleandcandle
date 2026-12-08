@@ -13,5 +13,6 @@
     "intro": { "type": "string", "default": "Three plates that have stayed on the menu through every season, because guests would riot otherwise." },
     "count": { "type": "number", "default": 3 }
   },
-  "supports": { "html": false, "align": ["full"] }
+  "supports": { "html": false, "align": ["full"] },
+	"editorScript": "file:./index.js"
 }

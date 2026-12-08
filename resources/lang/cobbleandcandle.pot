@@ -2,119 +2,271 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Cobble & Candle 0.1.0\n"
-"Report-Msgid-Bugs-To: https://matthummel.com/\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-02T22:06:02+00:00\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"POT-Creation-Date: 2026-12-08T02:20:12+00:00\n"
+"Project-Id-Version: Cobble & Candle 1.11.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/theme/cobbleandcandle\n"
 "X-Domain: cobbleandcandle\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Theme Name of the theme
-#: style.css
-#: app/blocks.php:114
-#: app/blocks.php:125
+#: style.css:2
+#: app/blocks.php:130
 msgid "Cobble & Candle"
 msgstr ""
 
 #. Theme URI of the theme
-#: style.css
-msgid "https://github.com/matthummel-pa/wp-cobbleandcandle"
+#: style.css:3
+msgid "https://matthummel.com/themes/cobbleandcandle/"
 msgstr ""
 
 #. Description of the theme
-#: style.css
-msgid "Restaurant group theme: candlelit old-town dining rooms, menus, reservations, events, and locations. Built on Sage 11."
+#: style.css:4
+msgid "A WordPress block theme for restaurants, taverns, cafés and inns: live open-now hours, diet-filtered menus, table and room bookings with iCal sync, events, a journal and a guided setup. Built on Sage 11."
 msgstr ""
 
 #. Author of the theme
-#: style.css
+#: style.css:6
 msgid "Matt Hummel"
 msgstr ""
 
 #. Author URI of the theme
-#: style.css
+#: style.css:7
 msgid "https://matthummel.com/"
 msgstr ""
+
+#: app/admin.php:83
+msgid "The plugin could not be installed. Upload cobbleandcandle-core.zip from Plugins → Add New → Upload."
+msgstr ""
+
+#: app/admin.php:184
+#: app/admin.php:248
+msgid "Cobble & Candle Core needs updating."
+msgstr ""
+
+#: app/admin.php:185
+msgid "This theme version works with Cobble & Candle Core 1.0 or later. Until the plugin is updated, locations, menus, events and rooms will not show."
+msgstr ""
+
+#: app/admin.php:187
+#: app/admin.php:251
+msgid "Update Cobble & Candle Core"
+msgstr ""
+
+#: app/admin.php:189
+#: app/admin.php:253
+msgid "Ask a site administrator to upload the cobbleandcandle-core.zip that came with the theme (Plugins → Add New → Upload → Replace current with uploaded)."
+msgstr ""
+
+#: app/admin.php:198
+msgid "Activate Cobble & Candle Core"
+msgstr ""
+
+#: app/admin.php:201
+msgid "Install & activate Cobble & Candle Core"
+msgstr ""
+
+#: app/admin.php:209
+msgid "Cobble & Candle needs its companion plugin."
+msgstr ""
+
+#: app/admin.php:210
+msgid "Cobble & Candle Core adds locations, opening hours, menus, events and bookings. Until it is active, those pages stay empty."
+msgstr ""
+
+#. translators: %s: the reason the automatic install failed.
+#: app/admin.php:214
+#, php-format
+msgid "It could not be installed automatically (%s). The button below tries again."
+msgstr ""
+
+#: app/admin.php:221
+msgid "Ask a site administrator to install the cobbleandcandle-core.zip that came with the theme."
+msgstr ""
+
+#. translators: 1: installed Core plugin version, 2: version this theme expects
+#: app/admin.php:242
+#, php-format
+msgid "This site has Cobble & Candle Core %1$s, and this version of the theme expects %2$s or later. Until you update it, newer features will not work."
+msgstr ""
+
+#: app/admin.php:264
+msgid "You are not allowed to install plugins on this site."
+msgstr ""
+
+#: app/content.php:125
+msgid "Cancelled"
+msgstr ""
+
+#: app/content.php:126
+msgid "Postponed"
+msgstr ""
+
+#: app/content.php:127
+msgid "Sold out"
+msgstr ""
+
+#: app/content.php:128
+msgid "Registration closed"
+msgstr ""
+
+#. translators: %d: number of seats left.
+#: app/content.php:131
+#: resources/views/blocks/event-details.blade.php
+#, php-format
+msgid "%d seat left"
+msgid_plural "%d seats left"
+msgstr[0] ""
+msgstr[1] ""
 
 #: app/filters.php:20
 msgid "Continued"
 msgstr ""
 
-#: app/locations.php:82
-#: app/locations.php:109
+#: app/kinds.php:21
+msgid "Restaurant"
+msgstr ""
+
+#. translators: Default for the Location Details block setting "reserveLabel".
+#. translators: Default for the Locations Explorer block setting "reserveLabel".
+#. translators: Default for the Site Header block setting "reserveLabel".
+#: app/kinds.php:21
+#: patterns/home.php:30
+#: patterns/page-about.php:68
+#: resources/views/blocks/journal.blade.php
+#: resources/views/blocks/post-article.blade.php
+#: resources/views/blocks/event-details.blade.php
+#: resources/views/blocks/not-found.blade.php
+#: resources/views/partials/location-panel.blade.php
+#: resources/lang/block-strings.php:89
+#: resources/lang/block-strings.php:91
+#: resources/lang/block-strings.php:149
+msgid "Reserve a table"
+msgstr ""
+
+#: app/kinds.php:22
+msgid "Tavern"
+msgstr ""
+
+#: app/kinds.php:22
+#: patterns/home-tavern.php:33
+#: resources/views/blocks/post-article.blade.php
+msgid "Book a table"
+msgstr ""
+
+#: app/kinds.php:23
+msgid "B&B"
+msgstr ""
+
+#: app/kinds.php:23
+#: patterns/section-stay-and-dine.php:26
+msgid "Book a stay"
+msgstr ""
+
+#: app/locations.php:53
+#: app/locations.php:80
 msgid "Closed"
+msgstr ""
+
+#: app/locations.php:98
+msgid "Book by phone"
+msgstr ""
+
+#: app/locations.php:101
+#, php-format
+msgid "Book via %s"
+msgstr ""
+
+#: app/locations.php:102
+#: app/locations.php:103
+msgid "Book online"
 msgstr ""
 
 #: app/pages.php:38
 msgid "Home"
 msgstr ""
 
-#: app/pages.php:53
+#: app/pages.php:63
 #: patterns/no-results.php:13
+#: resources/views/blocks/journal.blade.php
 msgid "Search"
 msgstr ""
 
-#: app/pages.php:55
+#: app/pages.php:65
+#: resources/views/fallback/not-found.blade.php
 msgid "Page not found"
 msgstr ""
 
-#: app/pages.php:69
+#: app/pages.php:79
 msgid "Locations & contact"
 msgstr ""
 
 #. translators: Default for the Upcoming Events block setting "eyebrow".
-#: app/pages.php:70
-#: resources/lang/block-strings.php:52
+#: app/pages.php:80
+#: resources/lang/block-strings.php:51
 msgid "Events & specials"
 msgstr ""
 
+#: app/pages.php:81
+#: resources/views/blocks/room-details.blade.php
+msgid "Rooms & stays"
+msgstr ""
+
 #. translators: Default for the Houses block setting "eyebrow".
-#: app/pages.php:71
-#: resources/lang/block-strings.php:76
+#: app/pages.php:82
+#: resources/lang/block-strings.php:75
 msgid "Our houses"
 msgstr ""
 
-#: app/pages.php:95
+#: app/pages.php:121
 #: resources/views/blocks/hours-strip.blade.php
 msgid "Find us"
 msgstr ""
 
-#: app/pages.php:96
+#: app/pages.php:122
 msgid "Each house has its own hours, menu and booking."
 msgstr ""
 
 #. translators: Default for the Upcoming Events block setting "title".
-#: app/pages.php:98
-#: resources/lang/block-strings.php:54
+#: app/pages.php:124
+#: resources/lang/block-strings.php:53
 msgid "What’s on"
 msgstr ""
 
-#: app/pages.php:99
+#: app/pages.php:125
 msgid "Seasonal suppers, live music and holiday nights across our houses."
 msgstr ""
 
-#: app/pages.php:105
+#: app/pages.php:127
+msgid "Stay the night"
+msgstr ""
+
+#: app/pages.php:128
+msgid "Rooms upstairs from the bar: supper, a proper bed and breakfast in the morning."
+msgstr ""
+
+#: app/pages.php:134
 msgid "Page title"
 msgstr ""
 
-#: app/setup.php:91
+#: app/setup.php:64
 msgid "Primary Navigation"
 msgstr ""
 
-#: app/setup.php:92
+#: app/setup.php:65
 msgid "Header Right Links"
 msgstr ""
 
-#: app/setup.php:93
+#: app/setup.php:66
 msgid "Footer Navigation"
 msgstr ""
 
-#: app/setup.php:94
+#: app/setup.php:67
 msgid "Legal Links"
 msgstr ""
 
@@ -130,142 +282,445 @@ msgstr ""
 msgid "Limestone & Iron"
 msgstr ""
 
-#: functions.php:18
-msgid "Error locating autoloader. Please run <code>composer install</code>."
+#: app/theme.php:26
+msgid "Café & Brunch"
+msgstr ""
+
+#: app/theme.php:124
+msgid "Privacy policy"
 msgstr ""
 
 #. translators: %s is replaced with the relative file path
-#: functions.php:58
+#: functions.php:135
 #, php-format
 msgid "Error locating <code>%s</code> for inclusion."
 msgstr ""
 
-#: patterns/home.php
+#: patterns/home-bnb.php:3
 msgctxt "Pattern title"
-msgid "Home"
+msgid "Home — Bed & Breakfast"
 msgstr ""
 
-#: patterns/home.php
+#: patterns/home-bnb.php:6
 msgctxt "Pattern description"
-msgid "The full home page: hero, hours, signature dishes, menu teaser, story, events, reviews, gallery and private dining."
+msgid "A B&B or inn home page: hero, rooms with live availability, breakfast and supper hours, the morning table, story, what’s on, reviews and gallery."
 msgstr ""
 
-#: patterns/home.php:14
-msgid "Supper by candlelight · Since 1888"
+#: patterns/home-bnb.php:15
+msgid "The Lamplighter room at first light"
 msgstr ""
 
-#: patterns/home.php:18
-msgid "Supper by <em>candlelight</em> on the old cobbles."
+#: patterns/home-bnb.php:19
+#, php-format
+msgid "Rooms & breakfast · Since %s"
 msgstr ""
 
-#: patterns/home.php:22
-msgid "A seasonal tasting menu served in three restored merchant houses, each lit as it was a century ago. Two seatings nightly."
+#: patterns/home-bnb.php:20
+msgid "Rooms & breakfast"
 msgstr ""
 
-#. translators: Default for the Location Details block setting "reserveLabel".
-#. translators: Default for the Locations Explorer block setting "reserveLabel".
-#. translators: Default for the Site Header block setting "reserveLabel".
-#: patterns/home.php:27
-#: patterns/page-about.php:62
-#: resources/views/partials/location-panel.blade.php
-#: resources/views/blocks/not-found.blade.php
-#: resources/views/blocks/event-details.blade.php
-#: resources/lang/block-strings.php:80
-#: resources/lang/block-strings.php:82
-#: resources/lang/block-strings.php:116
-msgid "Reserve a table"
+#: patterns/home-bnb.php:24
+msgid "Sleep above the <em>supper room</em>, wake to the harbour."
 msgstr ""
 
-#: patterns/home.php:31
-msgid "View the menu"
+#: patterns/home-bnb.php:28
+msgid "Four rooms under the old merchant’s roof, a breakfast cooked from the same kitchen as supper, and the whole Old Town on foot from the front door."
 msgstr ""
 
-#: patterns/home.php:44
-msgid "Our story"
+#: patterns/home-bnb.php:33
+#: resources/views/blocks/reservations.blade.php
+msgid "Check availability"
 msgstr ""
 
-#: patterns/home.php:48
-msgid "A lamplighter’s house, still lit by hand"
+#: patterns/home-bnb.php:37
+#: patterns/section-stay-and-dine.php:30
+msgid "Book supper"
 msgstr ""
 
-#: patterns/home.php:52
-#: patterns/page-about.php:13
-msgid "In 1888 the Wharf’s lamplighter turned his front parlour into a supper room for sailors coming off the evening tide. The brass lamps he polished every dusk still hang above table four."
+#: patterns/home-bnb.php:42
+msgid "The rooms"
 msgstr ""
 
-#: patterns/home.php:56
-#: patterns/page-about.php:17
-msgid "Today Chef Margot Ellery cooks from the same coast and the same walled gardens, with a kitchen that runs on wood, patience and a very old copper stockpot."
+#: patterns/home-bnb.php:42
+msgid "Four rooms, one roof"
 msgstr ""
 
-#: patterns/home.php:61
-#: patterns/page-about.php:38
-msgid "We cook the way the house is lit: slowly, warmly, and with nothing to hide."
+#: patterns/home-bnb.php:42
+msgid "Beams, brass beds and the quiet of a street that closes at dusk. Breakfast is included; supper is downstairs."
 msgstr ""
 
-#: patterns/home.php:62
+#: patterns/home-bnb.php:42
+msgid "Rooms and availability"
+msgstr ""
+
+#: patterns/home-bnb.php:44
+msgid "Breakfast 7:30–10 · Supper from 6"
+msgstr ""
+
+#: patterns/home-bnb.php:46
+#: patterns/section-good-to-know.php:25
+#: resources/views/blocks/room-details.blade.php
+msgid "Breakfast"
+msgstr ""
+
+#: patterns/home-bnb.php:46
+msgid "The morning table"
+msgstr ""
+
+#: patterns/home-bnb.php:46
+msgid "Cooked to order from seven-thirty. Eggs from the walled garden, bread from the cellar oven, coffee from the roaster two doors down."
+msgstr ""
+
+#: patterns/home-bnb.php:48
+msgid "The Hayloft · Restored 2019"
+msgstr ""
+
+#: patterns/home-bnb.php:50
+#: patterns/home-tavern.php:52
+msgid "The house"
+msgstr ""
+
+#: patterns/home-bnb.php:54
+msgid "A merchant’s house with the lamps still lit"
+msgstr ""
+
+#: patterns/home-bnb.php:58
+msgid "The rooms upstairs were the lamplighter’s family’s for a century. We kept the floors, the shutters and the view, and added the things a long day asks for: deep baths, good linen, and no clocks."
+msgstr ""
+
+#: patterns/home-bnb.php:62
+msgid "Guests eat downstairs by candlelight, and a table is held for every room on the first night. The harbour walk starts at the door; the cathedral bells will wake you if we don’t."
+msgstr ""
+
+#: patterns/home-bnb.php:67
+msgid "A good inn is a good kitchen with beds above it."
+msgstr ""
+
+#: patterns/home-bnb.php:68
+#: patterns/home.php:65
 #: patterns/page-about.php:47
 msgid "Margot Ellery"
 msgstr ""
 
-#: patterns/home.php:67
+#: patterns/home-bnb.php:73
+#: patterns/home-tavern.php:75
+#: patterns/home.php:70
 msgid "Read our story"
 msgstr ""
 
-#: patterns/home.php:77
-msgid "The kind of room that makes you lower your voice and order another bottle. Every plate glowed."
+#: patterns/home-bnb.php:78
+msgid "While you stay"
 msgstr ""
 
-#: patterns/home.php:78
-msgid "<strong>The Old Town Courier</strong> ★★★★★ · Restaurant of the Year 2025"
+#: patterns/home-bnb.php:78
+msgid "Suppers and evenings"
 msgstr ""
 
-#: patterns/home.php:83
-msgid "Ellery’s duck is reason enough to cross the harbour. The candlelight is just the bonus."
+#: patterns/home-bnb.php:78
+msgid "Guests get first call on every cellar supper and concert in the parlour."
 msgstr ""
 
-#: patterns/home.php:84
+#: patterns/home-bnb.php:80
+msgid "From the guest book"
+msgstr ""
+
+#: patterns/home-bnb.php:83
+msgid "Dinner by candlelight, then up one flight to the best sleep of the year. We never found a reason to leave the building."
+msgstr ""
+
+#: patterns/home-bnb.php:84
+msgid "<strong>Anna &amp; Luis</strong> ★★★★★ · Stayed in The Lamplighter"
+msgstr ""
+
+#: patterns/home-bnb.php:89
+msgid "Breakfast alone is worth the booking. The eggs, the bread, the view of the boats going out."
+msgstr ""
+
+#: patterns/home-bnb.php:90
+msgid "<strong>Harbour &amp; Hearth Magazine</strong> Inn of the Year"
+msgstr ""
+
+#: patterns/home-bnb.php:95
+msgid "Quiet, warm, and five minutes from everything. Our room had a bath you could sail in."
+msgstr ""
+
+#: patterns/home-bnb.php:96
+msgid "<strong>Priya S., guest</strong> ★★★★★ · Google review"
+msgstr ""
+
+#: patterns/home-bnb.php:100
+msgid "Rooms and mornings"
+msgstr ""
+
+#: patterns/home-tavern.php:3
+msgctxt "Pattern title"
+msgid "Home — Tavern"
+msgstr ""
+
+#: patterns/home-tavern.php:6
+msgctxt "Pattern description"
+msgid "A tavern or bar home page: hero, hours, the bar menu and cellar board, what’s on, bar plates, story, reviews, gallery and hiring the snug."
+msgstr ""
+
+#: patterns/home-tavern.php:15
+msgid "The taproom at last orders"
+msgstr ""
+
+#: patterns/home-tavern.php:19
+#, php-format
+msgid "Ale & embers · Since %s"
+msgstr ""
+
+#: patterns/home-tavern.php:20
+msgid "Ale & embers"
+msgstr ""
+
+#: patterns/home-tavern.php:24
+msgid "Good ale, <em>long tables</em> and a fire that never goes out."
+msgstr ""
+
+#: patterns/home-tavern.php:28
+msgid "Cask ales from the harbour breweries, a cellar of old-world wine, and plates built for sharing. Kitchen till ten, bar till late, music on the weekend."
+msgstr ""
+
+#: patterns/home-tavern.php:37
+msgid "See what’s on"
+msgstr ""
+
+#: patterns/home-tavern.php:42
+msgid "Kitchen till 10 · Bar till late"
+msgstr ""
+
+#: patterns/home-tavern.php:44
+msgid "The bar"
+msgstr ""
+
+#: patterns/home-tavern.php:44
+msgid "From the taps and the cellar"
+msgstr ""
+
+#: patterns/home-tavern.php:44
+msgid "Six casks on rotation, a wall of bottles and a wine list the cellarman argues about daily."
+msgstr ""
+
+#: patterns/home-tavern.php:44
+msgid "On tonight"
+msgstr ""
+
+#: patterns/home-tavern.php:44
+msgid "The board"
+msgstr ""
+
+#: patterns/home-tavern.php:44
+msgid "Ask at the bar"
+msgstr ""
+
+#: patterns/home-tavern.php:46
+msgid "Music & nights"
+msgstr ""
+
+#: patterns/home-tavern.php:46
+msgid "What’s on this week"
+msgstr ""
+
+#: patterns/home-tavern.php:46
+msgid "Quartets in the parlour, quiz on Tuesdays and the odd late lock-in for the regulars."
+msgstr ""
+
+#: patterns/home-tavern.php:48
+msgid "Bar plates"
+msgstr ""
+
+#: patterns/home-tavern.php:48
+msgid "Plates for the long table"
+msgstr ""
+
+#: patterns/home-tavern.php:48
+msgid "Three things to order with a pint, because nobody has ever regretted them."
+msgstr ""
+
+#: patterns/home-tavern.php:50
+msgid "The cellarman · Keeper of the casks since 1998"
+msgstr ""
+
+#: patterns/home-tavern.php:56
+msgid "A sailors’ tavern, still open past the last tide"
+msgstr ""
+
+#: patterns/home-tavern.php:60
+msgid "The Wharf poured its first pint in 1888 for crews coming off the evening boats. The long oak table came off a wreck; the fire has been lit every night since."
+msgstr ""
+
+#: patterns/home-tavern.php:64
+msgid "Today the casks come from three harbour breweries, the cellar from older friends across the water, and the kitchen keeps the same rule as always: nothing on a plate that doesn’t go with a drink."
+msgstr ""
+
+#: patterns/home-tavern.php:69
+msgid "A tavern is a kitchen with better conversation."
+msgstr ""
+
+#: patterns/home-tavern.php:70
+msgid "Tom Ellery, landlord"
+msgstr ""
+
+#: patterns/home-tavern.php:80
+msgid "Word at the bar"
+msgstr ""
+
+#: patterns/home-tavern.php:83
+msgid "The best-kept cask in the Old Town, and a fire you can sit at until they turn the lamps down."
+msgstr ""
+
+#: patterns/home-tavern.php:84
+msgid "<strong>The Old Town Courier</strong> ★★★★★ · Pub of the Year 2025"
+msgstr ""
+
+#: patterns/home-tavern.php:89
+msgid "Came for one pint on a Tuesday, left after the quiz with a table of new friends."
+msgstr ""
+
+#: patterns/home-tavern.php:90
+msgid "<strong>Dan R., regular</strong> ★★★★★ · Google review"
+msgstr ""
+
+#: patterns/home-tavern.php:95
+msgid "Scotch eggs, a quartet in the corner and a landlord who remembers your name. That is the whole review."
+msgstr ""
+
+#: patterns/home-tavern.php:96
+#: patterns/home.php:89
 msgid "<strong>Harbour &amp; Hearth Magazine</strong> Critic’s choice"
 msgstr ""
 
-#: patterns/home.php:89
-msgid "We celebrated our 30th anniversary in the cellar. Faultless, unhurried, unforgettable."
+#: patterns/home-tavern.php:100
+msgid "Inside the tavern"
 msgstr ""
 
-#: patterns/home.php:90
-msgid "<strong>Eleanor W., guest</strong> ★★★★★ · Google review"
+#: patterns/home-tavern.php:104
+msgid "Hire the snug"
 msgstr ""
 
-#: patterns/home.php:98
-msgid "Private dining &amp; events"
+#: patterns/home-tavern.php:108
+msgid "Your own corner of the tavern"
 msgstr ""
 
-#: patterns/home.php:102
-msgid "Private dining in the Lamp Room"
+#: patterns/home-tavern.php:112
+msgid "Birthdays, wakes, leaving dos and the occasional wedding breakfast. A room, a fire, a bar of your own and a menu we agree over a pint."
 msgstr ""
 
-#: patterns/home.php:106
-msgid "Up to 28 guests by candlelight, with a dedicated sommelier and a menu written for the occasion."
-msgstr ""
-
-#: patterns/home.php:111
-msgid "<strong>The Lamp Room</strong> Seats 28"
-msgstr ""
-
-#: patterns/home.php:115
-msgid "<strong>The Cellar Table</strong> Seats 22"
-msgstr ""
-
-#: patterns/home.php:119
+#: patterns/home-tavern.php:117
+#: patterns/home.php:124
 msgid "<strong>The Snug</strong> Seats 10"
 msgstr ""
 
-#: patterns/no-results.php
+#: patterns/home-tavern.php:121
+msgid "<strong>The Long Table</strong> Seats 22"
+msgstr ""
+
+#: patterns/home-tavern.php:125
+msgid "<strong>The Cellar Bar</strong> Standing 60"
+msgstr ""
+
+#: patterns/home.php:3
+msgctxt "Pattern title"
+msgid "Home"
+msgstr ""
+
+#: patterns/home.php:6
+msgctxt "Pattern description"
+msgid "The full home page: hero, hours, signature dishes, menu teaser, story, events, reviews, gallery and private dining."
+msgstr ""
+
+#: patterns/home.php:16
+#, php-format
+msgid "Supper by candlelight · Since %s"
+msgstr ""
+
+#: patterns/home.php:17
+msgid "Supper by candlelight"
+msgstr ""
+
+#: patterns/home.php:21
+msgid "Supper by <em>candlelight</em> on the old cobbles."
+msgstr ""
+
+#: patterns/home.php:25
+msgid "A seasonal tasting menu served in three restored merchant houses, each lit as it was a century ago. Two seatings nightly."
+msgstr ""
+
+#: patterns/home.php:34
+msgid "View the menu"
+msgstr ""
+
+#: patterns/home.php:47
+msgid "Our story"
+msgstr ""
+
+#: patterns/home.php:51
+msgid "A lamplighter’s house, still lit by hand"
+msgstr ""
+
+#: patterns/home.php:55
+#: patterns/page-about.php:13
+msgid "In 1888 the Wharf’s lamplighter turned his front parlour into a supper room for sailors coming off the evening tide. The brass lamps he polished every dusk still hang above table four."
+msgstr ""
+
+#: patterns/home.php:59
+#: patterns/page-about.php:17
+msgid "Today Chef Margot Ellery cooks from the same coast and the same walled gardens, with a kitchen that runs on wood, patience and a very old copper stockpot."
+msgstr ""
+
+#: patterns/home.php:64
+#: patterns/page-about.php:38
+msgid "We cook the way the house is lit: slowly, warmly, and with nothing to hide."
+msgstr ""
+
+#: patterns/home.php:82
+msgid "The kind of room that makes you lower your voice and order another bottle. Every plate glowed."
+msgstr ""
+
+#: patterns/home.php:83
+msgid "<strong>The Old Town Courier</strong> ★★★★★ · Restaurant of the Year 2025"
+msgstr ""
+
+#: patterns/home.php:88
+msgid "Ellery’s duck is reason enough to cross the harbour. The candlelight is just the bonus."
+msgstr ""
+
+#: patterns/home.php:94
+msgid "We celebrated our 30th anniversary in the cellar. Faultless, unhurried, unforgettable."
+msgstr ""
+
+#: patterns/home.php:95
+msgid "<strong>Eleanor W., guest</strong> ★★★★★ · Google review"
+msgstr ""
+
+#: patterns/home.php:103
+msgid "Private dining &amp; events"
+msgstr ""
+
+#: patterns/home.php:107
+msgid "Private dining in the Lamp Room"
+msgstr ""
+
+#: patterns/home.php:111
+msgid "Up to 28 guests by candlelight, with a dedicated sommelier and a menu written for the occasion."
+msgstr ""
+
+#: patterns/home.php:116
+msgid "<strong>The Lamp Room</strong> Seats 28"
+msgstr ""
+
+#: patterns/home.php:120
+msgid "<strong>The Cellar Table</strong> Seats 22"
+msgstr ""
+
+#: patterns/no-results.php:3
 msgctxt "Pattern title"
 msgid "No results"
 msgstr ""
 
-#: patterns/no-results.php
+#: patterns/no-results.php:6
 msgctxt "Pattern description"
 msgid "Shown when a list or search has nothing to show."
 msgstr ""
@@ -274,14 +729,14 @@ msgstr ""
 msgid "Nothing here yet. Try a search, or head back to the dining rooms."
 msgstr ""
 
-#: patterns/page-about.php
+#: patterns/page-about.php:3
 msgctxt "Pattern title"
 msgid "About page"
 msgstr ""
 
-#: patterns/page-about.php
+#: patterns/page-about.php:8
 msgctxt "Pattern description"
-msgid "Your story, a short history, the chef, what you believe, every house, and a call to book."
+msgid "Your story, a short history, the chef, what you believe, every house, press and diner quotes, the latest journal posts, and a call to book."
 msgstr ""
 
 #: patterns/page-about.php:21
@@ -300,69 +755,821 @@ msgstr ""
 msgid "Trained in old harbour kitchens and two seasons abroad, our chef writes the menu each morning with the growers on the phone. The brigade is small, the stockpot is older than any of us, and staff meal is taken seriously."
 msgstr ""
 
-#: patterns/page-about.php:57
+#: patterns/page-about.php:63
 msgid "Your table is waiting."
 msgstr ""
 
-#: patterns/page-about.php:66
+#: patterns/page-about.php:72
 msgid "Private dining"
 msgstr ""
 
-#: patterns/page-gallery.php
+#: patterns/page-gallery.php:3
 msgctxt "Pattern title"
 msgid "Gallery page"
 msgstr ""
 
-#: patterns/page-gallery.php
+#: patterns/page-gallery.php:8
 msgctxt "Pattern description"
 msgid "A filterable photo grid with a full-screen viewer."
 msgstr ""
 
-#: patterns/page-menu.php
+#: patterns/page-menu.php:3
 msgctxt "Pattern title"
 msgid "Menu page"
 msgstr ""
 
-#: patterns/page-menu.php
+#: patterns/page-menu.php:8
 msgctxt "Pattern description"
 msgid "Every menu with filters, section links, the allergen key and an order card."
 msgstr ""
 
-#: patterns/page-reservations.php
+#: patterns/page-reservations.php:3
 msgctxt "Pattern title"
 msgid "Reservations page"
 msgstr ""
 
-#: patterns/page-reservations.php
+#: patterns/page-reservations.php:8
 msgctxt "Pattern description"
 msgid "Choose a house, then book online, through OpenTable or Resy, or by phone."
 msgstr ""
 
-#: resources/views/blocks/mobile-bar.blade.php
-msgid "Reserve"
+#: patterns/section-area-guide.php:3
+msgctxt "Pattern title"
+msgid "Around the house (area guide)"
 msgstr ""
 
-#: resources/views/blocks/mobile-bar.blade.php
-msgid "Order"
+#: patterns/section-area-guide.php:6
+msgctxt "Pattern description"
+msgid "What is on foot, by bike and by car from the front door, with a short note on getting here. Pairs with the Locations explorer for the map."
 msgstr ""
 
-#: resources/views/blocks/mobile-bar.blade.php
-#: resources/views/partials/location-panel.blade.php
-msgid "Call"
+#: patterns/section-area-guide.php:14
+msgid "The harbour walk starts at the door"
 msgstr ""
 
-#: resources/views/blocks/mobile-bar.blade.php
-#: resources/views/blocks/hours-strip.blade.php
+#: patterns/section-area-guide.php:16
+msgid "Around the house"
+msgstr ""
+
+#: patterns/section-area-guide.php:20
+msgid "The whole Old Town, on foot"
+msgstr ""
+
+#: patterns/section-area-guide.php:24
+msgid "Turn left for the harbour and the morning fish market, right for the cathedral close and the Saturday antiques. The coast path, the ferry and the station are all under twenty minutes without a car."
+msgstr ""
+
+#: patterns/section-area-guide.php:28
+msgid "Coming by train? We will meet the evening service with a lantern if you ask. By car, the Harbour Street garage is two minutes away and validated after 6pm."
+msgstr ""
+
+#: patterns/section-area-guide.php:33
+msgid "Map and directions"
+msgstr ""
+
+#: patterns/section-area-guide.php:38
+msgid "Out the door"
+msgstr ""
+
+#: patterns/section-area-guide.php:38
+msgid "Near, nearer, nearest"
+msgstr ""
+
+#: patterns/section-area-guide.php:38
+msgid ""
+"users | On foot | Harbour, market, cathedral and three good pubs, all inside ten minutes.\n"
+"leaf | By bike | Loan bikes in the yard; the coast path runs flat for twelve miles.\n"
+"glass | By car | Vineyards and the lighthouse within the hour, back for supper."
+msgstr ""
+
+#: patterns/section-faq.php:3
+msgctxt "Pattern title"
+msgid "Questions guests ask"
+msgstr ""
+
+#: patterns/section-faq.php:6
+msgctxt "Pattern description"
+msgid "Six short questions and answers in expandable rows. Edit the questions on the canvas; each row is a core Details block."
+msgstr ""
+
+#: patterns/section-faq.php:14
+msgid "Before you book"
+msgstr ""
+
+#: patterns/section-faq.php:18
+msgid "Questions guests ask"
+msgstr ""
+
+#: patterns/section-faq.php:22
+msgid "Is breakfast included?"
+msgstr ""
+
+#: patterns/section-faq.php:23
+msgid "Yes. Every room comes with a cooked breakfast, served downstairs from 7:30 on weekdays and until 11 at weekends."
+msgstr ""
+
+#: patterns/section-faq.php:28
+msgid "Can I book just one night?"
+msgstr ""
+
+#: patterns/section-faq.php:29
+msgid "Yes, in every room but the Hayloft, which asks for two nights. Each room shows its minimum stay beside the price."
+msgstr ""
+
+#: patterns/section-faq.php:34
+msgid "Do I need to book supper separately?"
+msgstr ""
+
+#: patterns/section-faq.php:35
+msgid "Tick “Stay & dine” when you book a room and pick a time, and we hold a table for your first night. Other nights, book supper as any guest would."
+msgstr ""
+
+#: patterns/section-faq.php:40
+msgid "Is there parking?"
+msgstr ""
+
+#: patterns/section-faq.php:41
+msgid "The Harbour Street garage is two minutes’ walk and validated after 6pm. The lane outside is cobbled, with no drop-off at the door. The Ostler’s Room comes with its own space."
+msgstr ""
+
+#: patterns/section-faq.php:46
+msgid "Are dogs welcome?"
+msgstr ""
+
+#: patterns/section-faq.php:47
+msgid "In the Hayloft, for a small nightly charge. Tell us when you book."
+msgstr ""
+
+#: patterns/section-faq.php:52
+msgid "What if my plans change?"
+msgstr ""
+
+#: patterns/section-faq.php:53
+msgid "Cancel free up to seven days before arrival. Inside seven days the first night is charged; we will always try to re-let it and refund you if we do."
+msgstr ""
+
+#: patterns/section-good-to-know.php:3
+msgctxt "Pattern title"
+msgid "Good to know (rates & policies)"
+msgstr ""
+
+#: patterns/section-good-to-know.php:6
+msgctxt "Pattern description"
+msgid "A plain policies table for a B&B: check-in, children, pets, parking, cancellation. Room prices stay on each room; this is the small print."
+msgstr ""
+
+#: patterns/section-good-to-know.php:14
+msgid "The small print"
+msgstr ""
+
+#: patterns/section-good-to-know.php:18
+#: resources/views/blocks/event-details.blade.php
 #: resources/views/blocks/reservations.blade.php
-msgid "Directions"
+#: resources/views/blocks/room-details.blade.php
+msgid "Good to know"
 msgstr ""
 
-#: resources/views/blocks/mobile-bar.blade.php
-msgid "Quick actions"
+#: patterns/section-good-to-know.php:23
+#: resources/views/blocks/room-details.blade.php
+#: resources/views/blocks/room-details.blade.php
+msgid "Check-in"
 msgstr ""
 
-#: resources/views/blocks/reviews.blade.php
-msgid "As featured in"
+#: patterns/section-good-to-know.php:23
+msgid "From 3pm. Arriving later than 9pm? Tell us and the key will be waiting."
+msgstr ""
+
+#: patterns/section-good-to-know.php:24
+#: resources/views/blocks/room-details.blade.php
+#: resources/views/blocks/room-details.blade.php
+msgid "Check-out"
+msgstr ""
+
+#: patterns/section-good-to-know.php:24
+msgid "By 11am. We will hold bags for the day."
+msgstr ""
+
+#: patterns/section-good-to-know.php:25
+msgid "Included, 7:30–10am weekdays, until 11am at weekends."
+msgstr ""
+
+#: patterns/section-good-to-know.php:26
+msgid "Children"
+msgstr ""
+
+#: patterns/section-good-to-know.php:26
+msgid "Welcome in the Hayloft, our family room under the rafters. A cot is free on request."
+msgstr ""
+
+#: patterns/section-good-to-know.php:27
+msgid "Dogs"
+msgstr ""
+
+#: patterns/section-good-to-know.php:27
+msgid "Well-behaved dogs stay in the Hayloft for a small nightly charge."
+msgstr ""
+
+#: patterns/section-good-to-know.php:28
+#: resources/views/partials/location-panel.blade.php
+msgid "Parking"
+msgstr ""
+
+#: patterns/section-good-to-know.php:28
+msgid "Harbour Street garage, two minutes’ walk, validated after 6pm. The Ostler’s Room comes with its own space."
+msgstr ""
+
+#: patterns/section-good-to-know.php:29
+msgid "Cancellation"
+msgstr ""
+
+#: patterns/section-good-to-know.php:29
+msgid "Free up to 7 days before arrival; the first night is charged after that."
+msgstr ""
+
+#: patterns/section-stay-and-dine.php:3
+msgctxt "Pattern title"
+msgid "Stay & dine call to action"
+msgstr ""
+
+#: patterns/section-stay-and-dine.php:6
+msgctxt "Pattern description"
+msgid "A full-width band with one message and two buttons: book a stay, or just book supper."
+msgstr ""
+
+#: patterns/section-stay-and-dine.php:13
+msgid "Stay & dine"
+msgstr ""
+
+#: patterns/section-stay-and-dine.php:17
+msgid "Supper downstairs, the best sleep of the year upstairs"
+msgstr ""
+
+#: patterns/section-stay-and-dine.php:21
+msgid "Book a room, tick “Stay & dine” and pick a time, and we hold a table for your first night. Only here for the evening? Supper is yours too."
+msgstr ""
+
+#: patterns/section-stay-includes.php:3
+msgctxt "Pattern title"
+msgid "What comes with the key"
+msgstr ""
+
+#: patterns/section-stay-includes.php:6
+msgctxt "Pattern description"
+msgid "Three things every stay includes: breakfast, the optional first-night table, and an unhurried morning. Used on the Rooms archive."
+msgstr ""
+
+#: patterns/section-stay-includes.php:14
+msgid "Every stay includes"
+msgstr ""
+
+#: patterns/section-stay-includes.php:14
+msgid "What comes with the key"
+msgstr ""
+
+#: patterns/section-stay-includes.php:14
+msgid ""
+"flame | Breakfast downstairs | Cooked to order from seven-thirty, from the same kitchen as supper.\n"
+"star | Supper on your first night | Tick “Stay & dine” when you book and pick a time; we hold the table for you.\n"
+"clock | No clocks, no checkout rush | Late breakfast on Sundays and a bag store for the day after."
+msgstr ""
+
+#: resources/views/blocks/contact.blade.php
+msgid "Thanks, your message is on its way."
+msgstr ""
+
+#: resources/views/blocks/contact.blade.php
+#: resources/views/partials/event-signup.blade.php
+#: resources/views/partials/event-question.blade.php
+msgid "Please fill in the required fields and try again."
+msgstr ""
+
+#: resources/views/blocks/contact.blade.php
+#: resources/views/blocks/reservations.blade.php
+#: resources/views/partials/event-signup.blade.php
+#: resources/views/blocks/room-details.blade.php
+#: resources/views/partials/inquiry-form.blade.php
+#: resources/views/partials/event-question.blade.php
+msgid "This form had expired. Please send it again."
+msgstr ""
+
+#: resources/views/blocks/contact.blade.php
+#: resources/views/blocks/reservations.blade.php
+#: resources/views/partials/inquiry-form.blade.php
+#: resources/views/partials/event-question.blade.php
+msgid "Too many messages from this connection. Please wait a few minutes or call us."
+msgstr ""
+
+#: resources/views/blocks/contact.blade.php
+msgid "We couldn’t send your message. Please call us instead."
+msgstr ""
+
+#: resources/views/blocks/contact.blade.php
+msgid "Send a message"
+msgstr ""
+
+#: resources/views/blocks/contact.blade.php
+#: resources/views/blocks/reservations.blade.php
+#: resources/views/partials/event-signup.blade.php
+#: resources/views/blocks/room-details.blade.php
+#: resources/views/partials/inquiry-form.blade.php
+#: resources/views/partials/newsletter-form.blade.php
+#: resources/views/partials/newsletter-form.blade.php
+#: resources/views/partials/event-question.blade.php
+msgid "Leave this empty"
+msgstr ""
+
+#: resources/views/blocks/contact.blade.php
+msgid "Topic"
+msgstr ""
+
+#: resources/views/blocks/contact.blade.php
+#: resources/views/blocks/reservations.blade.php
+#: resources/views/partials/event-signup.blade.php
+#: resources/views/blocks/room-details.blade.php
+#: resources/views/partials/inquiry-form.blade.php
+#: resources/views/partials/event-question.blade.php
+msgid "Full name"
+msgstr ""
+
+#: resources/views/blocks/contact.blade.php
+#: resources/views/partials/share-links.blade.php
+#: resources/views/blocks/reservations.blade.php
+#: resources/views/partials/event-signup.blade.php
+#: resources/views/blocks/room-details.blade.php
+#: resources/views/partials/inquiry-form.blade.php
+#: resources/views/partials/event-question.blade.php
+msgid "Email"
+msgstr ""
+
+#: resources/views/blocks/contact.blade.php
+#: resources/views/blocks/reservations.blade.php
+#: resources/views/partials/event-signup.blade.php
+#: resources/views/blocks/room-details.blade.php
+msgid "Phone"
+msgstr ""
+
+#: resources/views/blocks/contact.blade.php
+#: resources/views/blocks/reservations.blade.php
+#: resources/views/blocks/reservations.blade.php
+#: resources/views/blocks/reservations.blade.php
+#: resources/views/partials/event-signup.blade.php
+#: resources/views/partials/event-signup.blade.php
+#: resources/views/blocks/room-details.blade.php
+#: resources/views/partials/inquiry-form.blade.php
+msgid "(optional)"
+msgstr ""
+
+#: resources/views/blocks/contact.blade.php
+#: resources/views/partials/location-switcher.blade.php
+msgid "Location"
+msgstr ""
+
+#: resources/views/blocks/contact.blade.php
+msgid "Message"
+msgstr ""
+
+#: resources/views/blocks/contact.blade.php
+#: resources/views/partials/event-signup.blade.php
+#: resources/views/partials/event-question.blade.php
+#, php-format
+msgid "I agree to the <a href=\"%s\">privacy policy</a>."
+msgstr ""
+
+#: resources/views/blocks/contact.blade.php
+msgid "I agree to my details being used to reply to this message."
+msgstr ""
+
+#: resources/views/blocks/contact.blade.php
+msgid "Send message"
+msgstr ""
+
+#. translators: %s: the words searched for
+#: resources/views/blocks/journal.blade.php
+#, php-format
+msgid "Search: %s"
+msgstr ""
+
+#: resources/views/blocks/journal.blade.php
+msgid "Journal search"
+msgstr ""
+
+#. translators: Default for the Journal block setting "title".
+#: resources/views/blocks/journal.blade.php
+#: resources/lang/block-strings.php:81
+msgid "The Journal"
+msgstr ""
+
+#: resources/views/blocks/journal.blade.php
+#: resources/views/blocks/post-article.blade.php
+msgid "Newer"
+msgstr ""
+
+#: resources/views/blocks/journal.blade.php
+#: resources/views/blocks/post-article.blade.php
+msgid "Older"
+msgstr ""
+
+#: resources/views/blocks/journal.blade.php
+#, php-format
+msgid "%d post"
+msgstr ""
+
+#: resources/views/blocks/journal.blade.php
+#, php-format
+msgid "%d posts"
+msgstr ""
+
+#: resources/views/blocks/journal.blade.php
+#: resources/views/blocks/post-article.blade.php
+#: resources/views/blocks/event-details.blade.php
+#: resources/views/blocks/page-hero.blade.php
+#: resources/views/blocks/room-details.blade.php
+msgid "Breadcrumb"
+msgstr ""
+
+#: resources/views/blocks/journal.blade.php
+msgid "Posts"
+msgstr ""
+
+#: resources/views/blocks/journal.blade.php
+msgid "Featured"
+msgstr ""
+
+#: resources/views/blocks/journal.blade.php
+msgid "Latest"
+msgstr ""
+
+#: resources/views/blocks/journal.blade.php
+#: resources/views/blocks/post-article.blade.php
+#: resources/views/components/post-card.blade.php
+#, php-format
+msgid "%d min read"
+msgid_plural "%d min read"
+msgstr[0] ""
+msgstr[1] ""
+
+#: resources/views/blocks/journal.blade.php
+#: resources/views/partials/press-cards.blade.php
+msgid "Read the post"
+msgstr ""
+
+#: resources/views/blocks/journal.blade.php
+#: resources/views/blocks/journal.blade.php
+msgid "Search the journal"
+msgstr ""
+
+#: resources/views/blocks/journal.blade.php
+msgid "Sort posts"
+msgstr ""
+
+#: resources/views/blocks/journal.blade.php
+msgid "Newest"
+msgstr ""
+
+#: resources/views/blocks/journal.blade.php
+msgid "Oldest"
+msgstr ""
+
+#: resources/views/blocks/journal.blade.php
+msgid "Journal categories"
+msgstr ""
+
+#: resources/views/blocks/journal.blade.php
+#: resources/views/blocks/gallery-grid.blade.php
+#: resources/views/blocks/events-archive.blade.php
+msgid "All"
+msgstr ""
+
+#: resources/views/blocks/journal.blade.php
+msgid "Nothing in the journal matches that search. Try fewer words, or pick a category."
+msgstr ""
+
+#: resources/views/blocks/journal.blade.php
+msgid "Nothing has been posted here yet. Check back soon."
+msgstr ""
+
+#: resources/views/blocks/journal.blade.php
+msgid "Journal pages"
+msgstr ""
+
+#. translators: Default for the Press and Diner Quotes block setting "eyebrow".
+#: resources/views/blocks/journal.blade.php
+#: resources/views/blocks/journal.blade.php
+#: resources/lang/block-strings.php:117
+msgid "In the press"
+msgstr ""
+
+#. translators: Default for the Press and Diner Quotes block setting "title".
+#: resources/views/blocks/journal.blade.php
+#: resources/views/blocks/journal.blade.php
+#: resources/lang/block-strings.php:119
+msgid "What the papers say"
+msgstr ""
+
+#: resources/views/blocks/journal.blade.php
+#: resources/views/blocks/journal.blade.php
+msgid "From our tables"
+msgstr ""
+
+#: resources/views/blocks/journal.blade.php
+#: resources/views/blocks/journal.blade.php
+msgid "Diner write-ups"
+msgstr ""
+
+#: resources/views/blocks/journal.blade.php
+msgid "Follow along"
+msgstr ""
+
+#: resources/views/blocks/journal.blade.php
+msgid "Never miss a post"
+msgstr ""
+
+#: resources/views/blocks/journal.blade.php
+msgid "Add the journal to your feed reader, or book a table and see the news in person."
+msgstr ""
+
+#: resources/views/blocks/journal.blade.php
+msgid "Subscribe by RSS"
+msgstr ""
+
+#: resources/views/partials/location-switcher.blade.php
+#: resources/views/blocks/locations-explorer.blade.php
+msgid "Choose a location"
+msgstr ""
+
+#: resources/views/components/menu-row.blade.php
+#: resources/views/components/dish-card.blade.php
+msgid "Sold out today"
+msgstr ""
+
+#: resources/views/components/menu-row.blade.php
+#: resources/views/components/dish-card.blade.php
+#, php-format
+msgid "Contains %s"
+msgstr ""
+
+#: resources/views/components/menu-row.blade.php
+#: resources/views/components/dish-card.blade.php
+#, php-format
+msgid "%d cal"
+msgstr ""
+
+#: resources/views/partials/brand.blade.php
+#, php-format
+msgid "Est. %s"
+msgstr ""
+
+#: resources/views/blocks/post-article.blade.php
+msgid "By"
+msgstr ""
+
+#: resources/views/blocks/post-article.blade.php
+#, php-format
+msgid "Updated %s"
+msgstr ""
+
+#: resources/views/blocks/post-article.blade.php
+msgid "Photo:"
+msgstr ""
+
+#: resources/views/blocks/post-article.blade.php
+#: resources/views/partials/press-cards.blade.php
+#, php-format
+msgid "Rated %s out of 5"
+msgstr ""
+
+#: resources/views/blocks/post-article.blade.php
+msgid "Read the full review"
+msgstr ""
+
+#: resources/views/blocks/post-article.blade.php
+msgid "Tags:"
+msgstr ""
+
+#: resources/views/blocks/post-article.blade.php
+#: resources/views/blocks/post-article.blade.php
+msgid "Share this post"
+msgstr ""
+
+#: resources/views/blocks/post-article.blade.php
+#: resources/views/blocks/post-article.blade.php
+msgid "In this post"
+msgstr ""
+
+#: resources/views/blocks/post-article.blade.php
+#: resources/views/blocks/not-found.blade.php
+msgid "See the menu"
+msgstr ""
+
+#: resources/views/blocks/post-article.blade.php
+msgid "About the author"
+msgstr ""
+
+#: resources/views/blocks/post-article.blade.php
+msgid "Written by"
+msgstr ""
+
+#: resources/views/blocks/post-article.blade.php
+msgid "More posts"
+msgstr ""
+
+#: resources/views/blocks/post-article.blade.php
+#: resources/views/blocks/post-article.blade.php
+msgid "Keep reading"
+msgstr ""
+
+#: resources/views/blocks/post-article.blade.php
+#: resources/views/blocks/post-article.blade.php
+#, php-format
+msgid "More in %s"
+msgstr ""
+
+#: resources/views/blocks/post-article.blade.php
+#: resources/views/blocks/post-article.blade.php
+msgid "More from the journal"
+msgstr ""
+
+#: resources/views/blocks/post-article.blade.php
+#: resources/views/blocks/post-article.blade.php
+msgid "See the whole category"
+msgstr ""
+
+#: resources/views/blocks/post-article.blade.php
+#: resources/views/blocks/post-article.blade.php
+msgid "All posts"
+msgstr ""
+
+#: resources/views/blocks/post-article.blade.php
+msgid "Journal Post shows the post being viewed. It is used in the single post template."
+msgstr ""
+
+#: resources/views/blocks/event-details.blade.php
+msgid "This event has been cancelled."
+msgstr ""
+
+#: resources/views/blocks/event-details.blade.php
+msgid "This event has been postponed. Ask us for the new date."
+msgstr ""
+
+#: resources/views/blocks/event-details.blade.php
+msgid "This event has already taken place."
+msgstr ""
+
+#: resources/views/blocks/event-details.blade.php
+msgid "This event is sold out."
+msgstr ""
+
+#: resources/views/blocks/event-details.blade.php
+msgid "Registration for this event has closed."
+msgstr ""
+
+#: resources/views/blocks/event-details.blade.php
+#: resources/views/blocks/events-archive.blade.php
+#, php-format
+msgid "Get tickets on %s"
+msgstr ""
+
+#: resources/views/blocks/event-details.blade.php
+#: resources/views/blocks/events-archive.blade.php
+msgid "Book tickets"
+msgstr ""
+
+#: resources/views/blocks/event-details.blade.php
+msgid "Online event"
+msgstr ""
+
+#: resources/views/blocks/event-details.blade.php
+msgid "In person and online"
+msgstr ""
+
+#: resources/views/blocks/event-details.blade.php
+msgid "See what is on next"
+msgstr ""
+
+#: resources/views/blocks/event-details.blade.php
+#, php-format
+msgid "Doors open %s"
+msgstr ""
+
+#: resources/views/blocks/event-details.blade.php
+msgid "Event page"
+msgstr ""
+
+#: resources/views/blocks/event-details.blade.php
+#, php-format
+msgid "Hosted by %s"
+msgstr ""
+
+#: resources/views/blocks/event-details.blade.php
+msgid "About this event"
+msgstr ""
+
+#: resources/views/blocks/event-details.blade.php
+msgid "What is included"
+msgstr ""
+
+#: resources/views/blocks/event-details.blade.php
+msgid "Performers and guests"
+msgstr ""
+
+#. translators: Default for the Menu Teaser block setting "eyebrow".
+#: resources/views/blocks/event-details.blade.php
+#: resources/lang/block-strings.php:93
+msgid "The menu"
+msgstr ""
+
+#: resources/views/blocks/event-details.blade.php
+#: resources/views/blocks/events-archive.blade.php
+#: resources/views/blocks/events-archive.blade.php
+#: resources/views/components/event-card.blade.php
+msgid "Details"
+msgstr ""
+
+#: resources/views/blocks/event-details.blade.php
+msgid "Refunds and changes:"
+msgstr ""
+
+#: resources/views/blocks/event-details.blade.php
+msgid "Book this event"
+msgstr ""
+
+#: resources/views/blocks/event-details.blade.php
+msgid "Tickets"
+msgstr ""
+
+#: resources/views/blocks/event-details.blade.php
+#, php-format
+msgid "Registration closes %s"
+msgstr ""
+
+#: resources/views/blocks/event-details.blade.php
+#: resources/views/partials/event-signup.blade.php
+msgid "Save your spot"
+msgstr ""
+
+#: resources/views/blocks/event-details.blade.php
+#, php-format
+msgid "Call %s to book"
+msgstr ""
+
+#: resources/views/blocks/event-details.blade.php
+msgid "See upcoming events"
+msgstr ""
+
+#: resources/views/blocks/event-details.blade.php
+msgid "View the Facebook event"
+msgstr ""
+
+#: resources/views/blocks/event-details.blade.php
+msgid "Add to calendar"
+msgstr ""
+
+#: resources/views/blocks/event-details.blade.php
+msgid "Google Calendar"
+msgstr ""
+
+#: resources/views/blocks/event-details.blade.php
+#: resources/views/partials/share-links.blade.php
+#: resources/views/partials/newsletter-form.blade.php
+msgid "(opens in a new tab)"
+msgstr ""
+
+#: resources/views/blocks/event-details.blade.php
+msgid "Apple or Outlook (.ics)"
+msgstr ""
+
+#: resources/views/blocks/event-details.blade.php
+msgid "Frequently asked questions"
+msgstr ""
+
+#: resources/views/blocks/event-details.blade.php
+#: resources/views/blocks/event-details.blade.php
+msgid "More events"
+msgstr ""
+
+#: resources/views/blocks/event-details.blade.php
+#: resources/views/blocks/event-details.blade.php
+msgid "You might also like"
+msgstr ""
+
+#. translators: Default for the Upcoming Events block setting "linkLabel".
+#: resources/views/blocks/event-details.blade.php
+#: resources/views/blocks/event-details.blade.php
+#: resources/lang/block-strings.php:57
+msgid "All events"
+msgstr ""
+
+#: resources/views/blocks/event-details.blade.php
+msgid "Event Details shows the event being viewed: its photo, story, details, FAQ and booking card."
+msgstr ""
+
+#: resources/views/blocks/latest-posts.blade.php
+#: resources/views/blocks/latest-posts.blade.php
+msgid "Read the journal"
+msgstr ""
+
+#: resources/views/blocks/latest-posts.blade.php
+msgid "Latest from the Journal shows your newest posts. Publish a post to see it here."
 msgstr ""
 
 #: resources/views/blocks/full-menu.blade.php
@@ -387,17 +1594,23 @@ msgstr ""
 
 #: resources/views/blocks/full-menu.blade.php
 #: resources/views/blocks/full-menu.blade.php
-#: resources/views/blocks/menu-teaser.blade.php
-msgid "Menus"
+msgid "Start an order"
 msgstr ""
 
 #: resources/views/blocks/full-menu.blade.php
 msgid "1 dish hidden across the menus"
 msgstr ""
 
+#. translators: %d: number of dishes
 #: resources/views/blocks/full-menu.blade.php
 #, php-format
 msgid "%d dishes hidden across the menus"
+msgstr ""
+
+#: resources/views/blocks/full-menu.blade.php
+#: resources/views/blocks/full-menu.blade.php
+#: resources/views/blocks/menu-teaser.blade.php
+msgid "Menus"
 msgstr ""
 
 #: resources/views/blocks/full-menu.blade.php
@@ -412,9 +1625,53 @@ msgstr ""
 msgid "Dietary filter"
 msgstr ""
 
+#. translators: Default for the Full Menu block setting "orderTitle".
+#. translators: Default for the Site Header block setting "orderLabel".
+#: resources/views/blocks/full-menu.blade.php
+#: resources/lang/block-strings.php:61
+#: resources/lang/block-strings.php:151
+msgid "Order online"
+msgstr ""
+
 #: resources/views/blocks/full-menu.blade.php
 #: resources/views/blocks/menu-teaser.blade.php
 msgid "Printable PDF"
+msgstr ""
+
+#: resources/views/blocks/full-menu.blade.php
+msgid "Search the menu"
+msgstr ""
+
+#: resources/views/blocks/full-menu.blade.php
+msgid "A dish, an ingredient…"
+msgstr ""
+
+#: resources/views/blocks/full-menu.blade.php
+msgid "Hide dishes containing…"
+msgstr ""
+
+#: resources/views/blocks/full-menu.blade.php
+msgid "Dishes with no allergen details stay on the list. Always tell your server about any allergy."
+msgstr ""
+
+#: resources/views/blocks/full-menu.blade.php
+msgid "Menu layout"
+msgstr ""
+
+#: resources/views/blocks/full-menu.blade.php
+msgid "List"
+msgstr ""
+
+#: resources/views/blocks/full-menu.blade.php
+msgid "Photos"
+msgstr ""
+
+#: resources/views/blocks/full-menu.blade.php
+msgid "Print this menu"
+msgstr ""
+
+#: resources/views/blocks/full-menu.blade.php
+msgid "Print all menus"
 msgstr ""
 
 #: resources/views/blocks/full-menu.blade.php
@@ -439,86 +1696,43 @@ msgid "Key"
 msgstr ""
 
 #: resources/views/blocks/full-menu.blade.php
-msgid "Start an order"
-msgstr ""
-
-#: resources/views/blocks/hours-strip.blade.php
-msgid "Hours and location"
-msgstr ""
-
-#: resources/views/blocks/hours-strip.blade.php
-msgid "Tonight"
-msgstr ""
-
-#: resources/views/blocks/hours-strip.blade.php
-msgid "Call to book"
-msgstr ""
-
-#: resources/views/blocks/hours-strip.blade.php
 #, php-format
-msgid "Today %s"
+msgid "Menu updated %s"
 msgstr ""
 
-#: resources/views/blocks/hours-strip.blade.php
+#: resources/views/partials/share-links.blade.php
+msgid "Link copied"
+msgstr ""
+
+#: resources/views/partials/share-links.blade.php
+msgid "Share this event"
+msgstr ""
+
+#: resources/views/partials/share-links.blade.php
+#: resources/views/partials/share-links.blade.php
+msgid "Copy link"
+msgstr ""
+
+#: resources/views/partials/share-links.blade.php
+#: resources/views/partials/share-links.blade.php
+msgid "Share…"
+msgstr ""
+
+#: resources/views/components/room-card.blade.php
+#: resources/views/blocks/room-details.blade.php
 #, php-format
-msgid "%s house"
-msgid_plural "%s houses"
+msgid "Up to %d guest"
+msgid_plural "Up to %d guests"
 msgstr[0] ""
 msgstr[1] ""
 
-#: resources/views/blocks/hours-strip.blade.php
-msgid "All locations"
-msgstr ""
-
-#: resources/views/blocks/events-archive.blade.php
+#: resources/views/components/room-card.blade.php
 #, php-format
-msgid "Next up · %s"
+msgid "From <b>%s</b> a night"
 msgstr ""
 
-#: resources/views/blocks/events-archive.blade.php
-msgid "Next up"
-msgstr ""
-
-#: resources/views/blocks/events-archive.blade.php
-#, php-format
-msgid "Book tickets · %s"
-msgstr ""
-
-#: resources/views/blocks/events-archive.blade.php
-#: resources/views/blocks/event-details.blade.php
-msgid "Book tickets"
-msgstr ""
-
-#: resources/views/blocks/events-archive.blade.php
-#: resources/views/blocks/events-archive.blade.php
-#: resources/views/components/event-card.blade.php
-msgid "Details"
-msgstr ""
-
-#: resources/views/blocks/events-archive.blade.php
-#: resources/views/blocks/gallery-grid.blade.php
-msgid "All"
-msgstr ""
-
-#: resources/views/blocks/events-archive.blade.php
-#: resources/views/components/event-card.blade.php
-#, php-format
-msgid "about %s"
-msgstr ""
-
-#: resources/views/partials/brand.blade.php
-#, php-format
-msgid "Est. %s"
-msgstr ""
-
-#: resources/views/blocks/page-hero.blade.php
-#: resources/views/blocks/event-details.blade.php
-msgid "Breadcrumb"
-msgstr ""
-
-#: resources/views/blocks/locations-explorer.blade.php
-#: resources/views/partials/location-switcher.blade.php
-msgid "Choose a location"
+#: resources/views/components/room-card.blade.php
+msgid "Dates & booking"
 msgstr ""
 
 #: resources/views/blocks/gallery-grid.blade.php
@@ -603,10 +1817,6 @@ msgid "Image viewer"
 msgstr ""
 
 #: resources/views/blocks/gallery-grid.blade.php
-msgid "Close"
-msgstr ""
-
-#: resources/views/blocks/gallery-grid.blade.php
 msgid "Previous image"
 msgstr ""
 
@@ -614,215 +1824,29 @@ msgstr ""
 msgid "Next image"
 msgstr ""
 
-#: resources/views/blocks/reservations.blade.php
-msgid "Request sent. The house will confirm your table by email or phone."
+#: resources/views/blocks/story.blade.php
+msgid "Established"
 msgstr ""
 
-#: resources/views/blocks/reservations.blade.php
-msgid "That time isn’t available or a detail is missing. Please check and try again."
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
+#: resources/views/blocks/story.blade.php
 #: resources/views/partials/inquiry-form.blade.php
-#: resources/views/blocks/contact.blade.php
-msgid "This form had expired. Please send it again."
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-#: resources/views/partials/inquiry-form.blade.php
-#: resources/views/blocks/contact.blade.php
-msgid "Too many messages from this connection. Please wait a few minutes or call us."
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-msgid "We couldn’t send your request. Please call the house instead."
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-msgid "1 · Choose a house"
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-msgid "Book online"
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-msgid "Book via OpenTable"
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-msgid "Book via Resy"
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-msgid "Book by phone"
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-msgid "2 · Find a table"
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-#, php-format
-msgid "Book at %s"
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-msgid "No tables left online for this day. Try another date or call us."
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-#, php-format
-msgid "Request a table for %1$s · %2$s"
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-msgid "Choose a time"
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-#: resources/views/partials/inquiry-form.blade.php
-#: resources/views/blocks/contact.blade.php
-msgid "Leave this empty"
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-msgid "Date"
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-msgid "Party size"
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-#, php-format
-msgid "%s guest"
-msgid_plural "%s guests"
+msgid "House"
+msgid_plural "Houses"
 msgstr[0] ""
 msgstr[1] ""
 
-#: resources/views/blocks/reservations.blade.php
-msgid "Seating"
+#: resources/views/blocks/story.blade.php
+msgid "Seatings nightly"
 msgstr ""
 
-#: resources/views/blocks/reservations.blade.php
-#: resources/views/blocks/reservations.blade.php
-#: resources/views/blocks/reservations.blade.php
-#: resources/views/partials/inquiry-form.blade.php
-#: resources/views/blocks/contact.blade.php
-msgid "(optional)"
+#: resources/views/blocks/houses.blade.php
+msgid "Visit"
 msgstr ""
 
-#: resources/views/blocks/reservations.blade.php
-msgid "Times"
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-msgid "Time (HH:MM)"
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-#: resources/views/partials/inquiry-form.blade.php
-#: resources/views/blocks/contact.blade.php
-msgid "Full name"
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-#: resources/views/blocks/contact.blade.php
-msgid "Phone"
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-msgid "Only used if we need to reach you about this booking."
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-#: resources/views/partials/inquiry-form.blade.php
-#: resources/views/blocks/contact.blade.php
-msgid "Email"
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-#: resources/views/partials/inquiry-form.blade.php
-msgid "Occasion"
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-msgid "Requests or allergies"
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-msgid "Send me the monthly newsletter"
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-msgid "Request a table"
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-msgid "This is a request: the house confirms every table personally."
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-msgid "Bookings by phone"
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-#, php-format
-msgid "%s takes every booking by phone so we can seat you well."
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-msgid "Call now"
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-msgid "Email us"
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-msgid "Live availability"
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-#, php-format
-msgid "%1$s booking for %2$s"
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-msgid "Check availability"
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-#, php-format
-msgid "Booking loads from %1$s. Trouble? <a href=\"%2$s\">Book on %1$s</a> or call %3$s."
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-#, php-format
-msgid "Hours at %s"
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-#: resources/views/blocks/event-details.blade.php
-msgid "Good to know"
-msgstr ""
-
-#: resources/views/blocks/reservations.blade.php
-msgid "Getting there"
-msgstr ""
-
-#: resources/views/blocks/menu-teaser.blade.php
-msgid "See the full menu"
-msgstr ""
-
-#: resources/views/blocks/hero.blade.php
-#, php-format
-msgid "Pictured: %s"
-msgstr ""
-
+#. translators: Default for the Contact Form block setting "eyebrow".
 #: resources/views/blocks/site-header.blade.php
-msgid "Contact and style"
+#: resources/lang/block-strings.php:17
+msgid "Contact"
 msgstr ""
 
 #: resources/views/blocks/site-header.blade.php
@@ -849,8 +1873,178 @@ msgstr ""
 msgid "Mobile"
 msgstr ""
 
-#: resources/views/blocks/site-header.blade.php
-msgid "Demo style"
+#: resources/views/blocks/reservations.blade.php
+msgid "Request sent. The house will confirm your table by email or phone."
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+msgid "That time isn’t available or a detail is missing. Please check and try again."
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+msgid "We couldn’t send your request. Please call the house instead."
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+msgid "1 · Choose a house"
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+msgid "2 · Find a table"
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+#, php-format
+msgid "Book at %s"
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+#: resources/views/blocks/reservations.blade.php
+msgid "Request a table"
+msgstr ""
+
+#. translators: 1: party size, 2: time
+#: resources/views/blocks/reservations.blade.php
+#, php-format
+msgid "Request a table for %1$s · %2$s"
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+#: resources/views/blocks/room-details.blade.php
+msgid "Choose a time"
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+msgid "Date"
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+msgid "Party size"
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+#, php-format
+msgid "%s guest"
+msgid_plural "%s guests"
+msgstr[0] ""
+msgstr[1] ""
+
+#: resources/views/blocks/reservations.blade.php
+msgid "Seating"
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+msgid "Times"
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+msgid "No tables left online for this day. Try another date or call us."
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+msgid "Time (HH:MM)"
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+msgid "Only used if we need to reach you about this booking."
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+#: resources/views/partials/inquiry-form.blade.php
+msgid "Occasion"
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+msgid "Requests or allergies"
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+msgid "Send me the monthly newsletter"
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+msgid "This is a request: the house confirms every table personally."
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+msgid "Bookings by phone"
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+#, php-format
+msgid "%s takes every booking by phone so we can seat you well."
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+msgid "Call now"
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+msgid "Email us"
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+msgid "our booking partner"
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+#, php-format
+msgid "Bookings for %1$s are taken on %2$s."
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+#, php-format
+msgid "Book on %s"
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+msgid "Prefer to call?"
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+msgid "Live availability"
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+#, php-format
+msgid "%1$s booking for %2$s"
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+#, php-format
+msgid "Booking loads from %1$s. Trouble? <a href=\"%2$s\">Book on %1$s</a> or call %3$s."
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+#, php-format
+msgid "Hours at %s"
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+msgid "Getting there"
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+#: resources/views/blocks/hours-strip.blade.php
+#: resources/views/blocks/mobile-bar.blade.php
+msgid "Directions"
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+msgid "Staying the night?"
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+#, php-format
+msgid "Rooms upstairs from %s a night, breakfast included. Add your dinner table when you book."
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+msgid "Rooms upstairs, breakfast included. Add your dinner table when you book."
+msgstr ""
+
+#: resources/views/blocks/reservations.blade.php
+msgid "See rooms & dates"
 msgstr ""
 
 #: resources/views/art/map.blade.php
@@ -861,21 +2055,51 @@ msgstr ""
 msgid "STATIC MAP · LINKS TO DIRECTIONS"
 msgstr ""
 
-#: resources/views/partials/location-switcher.blade.php
-#: resources/views/blocks/contact.blade.php
-msgid "Location"
+#: resources/views/partials/event-signup.blade.php
+msgid "Thanks, you are on the list. We will email you to confirm your spot."
 msgstr ""
 
-#: resources/views/blocks/gallery-mosaic.blade.php
-msgid "Open the gallery"
+#: resources/views/partials/event-signup.blade.php
+msgid "Too many sign-ups from this connection. Please wait a few minutes or call us."
 msgstr ""
 
-#: resources/views/partials/theme-switcher.blade.php
-msgid "Demo style direction"
+#: resources/views/partials/event-signup.blade.php
+msgid "Sign-ups for this event have closed."
 msgstr ""
 
-#: resources/views/partials/theme-switcher.blade.php
-msgid "Style"
+#: resources/views/partials/event-signup.blade.php
+msgid "Sorry, there are not that many seats left. Try fewer guests, or ask us about a waitlist below."
+msgstr ""
+
+#: resources/views/partials/event-signup.blade.php
+msgid "We could not send your sign-up. Please call us instead."
+msgstr ""
+
+#: resources/views/partials/event-signup.blade.php
+msgid "Tell us who is coming. We will email you to confirm. Nothing is charged here."
+msgstr ""
+
+#: resources/views/partials/event-signup.blade.php
+#: resources/views/blocks/room-details.blade.php
+#: resources/views/partials/inquiry-form.blade.php
+msgid "Guests"
+msgstr ""
+
+#: resources/views/partials/event-signup.blade.php
+msgid "Dietary needs or access requirements"
+msgstr ""
+
+#: resources/views/partials/event-signup.blade.php
+msgid "I agree to my details being used to confirm my sign-up."
+msgstr ""
+
+#: resources/views/partials/event-signup.blade.php
+msgid "Save my spot"
+msgstr ""
+
+#: resources/views/blocks/hero.blade.php
+#, php-format
+msgid "Pictured: %s"
 msgstr ""
 
 #: resources/views/components/crest.blade.php
@@ -884,8 +2108,407 @@ msgstr ""
 msgid "EST · %s"
 msgstr ""
 
-#: resources/views/partials/location-panel.blade.php
-msgid "Parking"
+#: resources/views/blocks/events-archive.blade.php
+#, php-format
+msgid "Next up · %s"
+msgstr ""
+
+#: resources/views/blocks/events-archive.blade.php
+msgid "Next up"
+msgstr ""
+
+#: resources/views/blocks/events-archive.blade.php
+#, php-format
+msgid "%1$s · %2$s"
+msgstr ""
+
+#: resources/views/blocks/events-archive.blade.php
+#: resources/views/components/event-card.blade.php
+#, php-format
+msgid "about %s"
+msgstr ""
+
+#: resources/views/blocks/press-quotes.blade.php
+msgid "Press and Diner Quotes shows posts from one category. Publish a post in it, with a pull quote, to see it here."
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "Request sent. We’ll confirm your stay by email shortly. Nothing is charged until we confirm."
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "Those dates or details don’t work for this room. Please check and try again."
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "Please choose a table time for dinner, or untick dinner."
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "Sorry, someone just booked one of those nights. Please choose other dates."
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "Too many requests from this connection. Please wait a few minutes or call us."
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "We couldn’t send your request. Please call us instead."
+msgstr ""
+
+#. translators: %d: minimum number of nights
+#: resources/views/blocks/room-details.blade.php
+#, php-format
+msgid "Minimum stay %d night."
+msgid_plural "Minimum stay %d nights."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: longest stay in nights
+#: resources/views/blocks/room-details.blade.php
+#, php-format
+msgid "Stays can be up to %d nights. For longer stays, please contact us."
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "Some of those nights are taken. Please choose other dates."
+msgstr ""
+
+#. translators: %d: number of nights (1)
+#: resources/views/blocks/room-details.blade.php
+#: resources/views/blocks/room-details.blade.php
+#, php-format
+msgid "%d night"
+msgid_plural "%d nights"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of nights (2 or more)
+#: resources/views/blocks/room-details.blade.php
+#, php-format
+msgid "%d nights"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "available"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "booked"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+#, php-format
+msgid "Rooms at %s"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+#, php-format
+msgid "From %s a night"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "Check dates"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+#, php-format
+msgid "Open photo: %s"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "Open photo"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+#, php-format
+msgid "All %d photos"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "Photo viewer"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "Previous photo"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "Next photo"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "Minimum stay"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "On this page"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "The room"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "Amenities"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "Policies"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+#: resources/views/blocks/room-details.blade.php
+msgid "Nearby"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "Questions"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "About the room"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "Sleeping"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+#, php-format
+msgid "up to %d guest"
+msgid_plural "up to %d guests"
+msgstr[0] ""
+msgstr[1] ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "Bathroom"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "View"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "Size"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "In the room"
+msgstr ""
+
+#. translators: Default for the Values block setting "title".
+#: resources/views/blocks/room-details.blade.php
+#: resources/lang/block-strings.php:166
+msgid "House rules"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "Cancellation policy"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+#, php-format
+msgid "Around %s"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "Questions about this room"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "Check dates & book"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "a night"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+#, php-format
+msgid "Friday & Saturday nights %s"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "Availability calendar"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "Previous month"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "Next month"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "Free"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "Booked"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "Your stay"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+#, php-format
+msgid "%d guest"
+msgid_plural "%d guests"
+msgstr[0] ""
+msgstr[1] ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "Dinner on arrival"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+#, php-format
+msgid "Add dinner at %s on your first night"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "Table time"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "The kitchen is closed that night. Ask us about a late supper tray."
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "Pick your dates first."
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "Table time (HH:MM)"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "Arrival time or requests"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "Request this stay"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "This is a request: we confirm every stay personally. No card needed."
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+#: resources/views/blocks/room-details.blade.php
+msgid "More rooms"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+#: resources/views/blocks/room-details.blade.php
+msgid "Other places to rest"
+msgstr ""
+
+#. translators: Default for the Rooms block setting "linkLabel".
+#: resources/views/blocks/room-details.blade.php
+#: resources/views/blocks/room-details.blade.php
+#: resources/lang/block-strings.php:145
+msgid "All rooms"
+msgstr ""
+
+#: resources/views/blocks/room-details.blade.php
+msgid "Room Details shows the room being viewed: its photo, amenities and the booking calendar."
+msgstr ""
+
+#: resources/views/fallback/not-found.blade.php
+msgid "Back to the home page"
+msgstr ""
+
+#: resources/views/fallback/site-header.blade.php
+msgid "Main"
+msgstr ""
+
+#: resources/views/partials/inquiry-form.blade.php
+msgid "Thank you. We’ll be in touch within one working day."
+msgstr ""
+
+#: resources/views/partials/inquiry-form.blade.php
+msgid "Please check the highlighted details and try again."
+msgstr ""
+
+#: resources/views/partials/inquiry-form.blade.php
+msgid "We couldn’t send your inquiry. Please call us instead."
+msgstr ""
+
+#: resources/views/partials/inquiry-form.blade.php
+msgid "Send an inquiry"
+msgstr ""
+
+#: resources/views/partials/inquiry-form.blade.php
+msgid "Preferred date"
+msgstr ""
+
+#: resources/views/partials/inquiry-form.blade.php
+msgid "Tell us about your event"
+msgstr ""
+
+#: resources/views/partials/inquiry-form.blade.php
+msgid "Send inquiry"
+msgstr ""
+
+#: resources/views/partials/inquiry-form.blade.php
+msgid "Our events team replies within one working day."
+msgstr ""
+
+#: resources/views/blocks/hours-strip.blade.php
+msgid "Hours and location"
+msgstr ""
+
+#: resources/views/blocks/hours-strip.blade.php
+msgid "Tonight"
+msgstr ""
+
+#: resources/views/blocks/hours-strip.blade.php
+msgid "Call to book"
+msgstr ""
+
+#: resources/views/blocks/hours-strip.blade.php
+#, php-format
+msgid "Today %s"
+msgstr ""
+
+#: resources/views/blocks/hours-strip.blade.php
+#, php-format
+msgid "%s house"
+msgid_plural "%s houses"
+msgstr[0] ""
+msgstr[1] ""
+
+#: resources/views/blocks/hours-strip.blade.php
+#: resources/views/blocks/site-footer.blade.php
+msgid "All locations"
+msgstr ""
+
+#: resources/views/blocks/menu-teaser.blade.php
+msgid "See the full menu"
+msgstr ""
+
+#: resources/views/blocks/not-found.blade.php
+msgid "Back to home"
+msgstr ""
+
+#: resources/views/blocks/not-found.blade.php
+msgid "Search the site"
+msgstr ""
+
+#: resources/views/blocks/not-found.blade.php
+msgid "Or visit one of our houses"
+msgstr ""
+
+#: resources/views/blocks/gallery-mosaic.blade.php
+msgid "Open the gallery"
+msgstr ""
+
+#: resources/views/blocks/reviews.blade.php
+msgid "As featured in"
 msgstr ""
 
 #: resources/views/partials/location-panel.blade.php
@@ -918,103 +2541,73 @@ msgid "Holiday hours"
 msgstr ""
 
 #: resources/views/partials/location-panel.blade.php
+msgid "Payments accepted"
+msgstr ""
+
+#: resources/views/partials/location-panel.blade.php
 msgid "About this house"
 msgstr ""
 
-#: resources/views/partials/inquiry-form.blade.php
-msgid "Thank you. We’ll be in touch within one working day."
+#: resources/views/partials/location-panel.blade.php
+#: resources/views/blocks/mobile-bar.blade.php
+msgid "Call"
 msgstr ""
 
-#: resources/views/partials/inquiry-form.blade.php
-msgid "Please check the highlighted details and try again."
+#: resources/views/partials/newsletter-form.blade.php
+msgid "Please enter a valid email address."
 msgstr ""
 
-#: resources/views/partials/inquiry-form.blade.php
-msgid "We couldn’t send your inquiry. Please call us instead."
+#: resources/views/partials/newsletter-form.blade.php
+msgid "Please tick the box to agree."
 msgstr ""
 
-#: resources/views/partials/inquiry-form.blade.php
-msgid "Send an inquiry"
+#: resources/views/partials/newsletter-form.blade.php
+msgid "This form had expired. Please reload the page and try again."
 msgstr ""
 
-#: resources/views/partials/inquiry-form.blade.php
-msgid "Preferred date"
+#: resources/views/partials/newsletter-form.blade.php
+msgid "Too many sign-ups from this connection. Please wait a few minutes."
 msgstr ""
 
-#: resources/views/partials/inquiry-form.blade.php
-msgid "Guests"
+#: resources/views/partials/newsletter-form.blade.php
+msgid "Sending…"
 msgstr ""
 
-#: resources/views/partials/inquiry-form.blade.php
-#: resources/views/blocks/story.blade.php
-msgid "House"
-msgid_plural "Houses"
-msgstr[0] ""
-msgstr[1] ""
-
-#: resources/views/partials/inquiry-form.blade.php
-msgid "Tell us about your event"
+#: resources/views/blocks/mobile-bar.blade.php
+msgid "Reserve"
 msgstr ""
 
-#: resources/views/partials/inquiry-form.blade.php
-msgid "Send inquiry"
+#: resources/views/blocks/mobile-bar.blade.php
+msgid "Book stay"
 msgstr ""
 
-#: resources/views/partials/inquiry-form.blade.php
-msgid "Our events team replies within one working day."
+#: resources/views/blocks/mobile-bar.blade.php
+msgid "Stay"
 msgstr ""
 
-#: resources/views/blocks/contact.blade.php
-msgid "Thanks, your message is on its way."
+#: resources/views/blocks/mobile-bar.blade.php
+msgid "Order"
 msgstr ""
 
-#: resources/views/blocks/contact.blade.php
-msgid "Please fill in the required fields and try again."
+#: resources/views/blocks/mobile-bar.blade.php
+msgid "Quick actions"
 msgstr ""
 
-#: resources/views/blocks/contact.blade.php
-msgid "We couldn’t send your message. Please call us instead."
+#: resources/views/partials/lightbox.blade.php
+msgid "Close"
 msgstr ""
 
-#: resources/views/blocks/contact.blade.php
-msgid "Send a message"
+#: resources/views/blocks/newsletter.blade.php
+msgid "Newsletter Sign-up shows your form once you choose where sign-ups go: Settings, Theme Settings, Newsletter."
 msgstr ""
 
-#: resources/views/blocks/contact.blade.php
-msgid "Topic"
+#: resources/views/partials/press-cards.blade.php
+msgid "Read the review"
 msgstr ""
 
-#: resources/views/blocks/contact.blade.php
-msgid "Message"
-msgstr ""
-
-#: resources/views/blocks/contact.blade.php
-#, php-format
-msgid "I agree to the <a href=\"%s\">privacy policy</a>."
-msgstr ""
-
-#: resources/views/blocks/contact.blade.php
-msgid "I agree to my details being used to reply to this message."
-msgstr ""
-
-#: resources/views/blocks/contact.blade.php
-msgid "Send message"
-msgstr ""
-
-#: resources/views/blocks/not-found.blade.php
-msgid "Back to home"
-msgstr ""
-
-#: resources/views/blocks/not-found.blade.php
-msgid "See the menu"
-msgstr ""
-
-#: resources/views/blocks/not-found.blade.php
-msgid "Search the site"
-msgstr ""
-
-#: resources/views/blocks/not-found.blade.php
-msgid "Or visit one of our houses"
+#: resources/views/blocks/site-footer.blade.php
+#: resources/views/fallback/site-footer.blade.php
+msgid "Footer"
 msgstr ""
 
 #: resources/views/blocks/site-footer.blade.php
@@ -1022,101 +2615,68 @@ msgid "Our locations"
 msgstr ""
 
 #: resources/views/blocks/site-footer.blade.php
-msgid "Footer"
-msgstr ""
-
-#: resources/views/blocks/site-footer.blade.php
 msgid "Legal"
 msgstr ""
 
-#: resources/views/blocks/event-details.blade.php
-msgid "About the evening"
+#: resources/views/blocks/site-footer.blade.php
+msgid "We accept"
 msgstr ""
 
-#. translators: Default for the Menu Teaser block setting "eyebrow".
-#: resources/views/blocks/event-details.blade.php
-#: resources/lang/block-strings.php:84
-msgid "The menu"
+#: resources/views/partials/event-question.blade.php
+msgid "Thanks, your question is on its way. We will reply by email."
 msgstr ""
 
-#: resources/views/blocks/event-details.blade.php
-msgid "Book this event"
+#: resources/views/partials/event-question.blade.php
+msgid "We could not send your question. Please call us instead."
 msgstr ""
 
-#: resources/views/blocks/event-details.blade.php
-#, php-format
-msgid "Call %s to book"
+#: resources/views/partials/event-question.blade.php
+msgid "Questions about this event?"
 msgstr ""
 
-#: resources/views/blocks/event-details.blade.php
-msgid "Add to calendar (.ics)"
+#: resources/views/partials/event-question.blade.php
+msgid "Ask us anything that is not answered above. We will reply by email."
 msgstr ""
 
-#: resources/views/blocks/event-details.blade.php
-#: resources/views/blocks/event-details.blade.php
-msgid "More events"
+#: resources/views/partials/event-question.blade.php
+msgid "Your question"
 msgstr ""
 
-#: resources/views/blocks/event-details.blade.php
-#: resources/views/blocks/event-details.blade.php
-msgid "You might also like"
+#: resources/views/partials/event-question.blade.php
+msgid "I agree to my details being used to reply to this question."
 msgstr ""
 
-#. translators: Default for the Upcoming Events block setting "linkLabel".
-#: resources/views/blocks/event-details.blade.php
-#: resources/views/blocks/event-details.blade.php
-#: resources/lang/block-strings.php:58
-msgid "All events"
-msgstr ""
-
-#: resources/views/blocks/event-details.blade.php
-msgid "Event Details shows the event being viewed: its photo, story, courses and ticket card."
-msgstr ""
-
-#: resources/views/blocks/story.blade.php
-msgid "Established"
-msgstr ""
-
-#: resources/views/blocks/story.blade.php
-msgid "Seatings nightly"
-msgstr ""
-
-#: resources/views/blocks/houses.blade.php
-msgid "Visit"
+#: resources/views/partials/event-question.blade.php
+msgid "Send question"
 msgstr ""
 
 #. translators: Default for the Signature Dishes block setting "eyebrow".
-#: resources/lang/block-strings.php:12
+#: resources/lang/block-strings.php:11
 msgid "Signature dishes"
 msgstr ""
 
 #. translators: Default for the Signature Dishes block setting "title".
-#: resources/lang/block-strings.php:14
+#: resources/lang/block-strings.php:13
 msgid "Signatures of the house"
 msgstr ""
 
 #. translators: Default for the Signature Dishes block setting "intro".
-#: resources/lang/block-strings.php:16
+#: resources/lang/block-strings.php:15
 msgid "Three plates that have stayed on the menu through every season, because guests would riot otherwise."
 msgstr ""
 
-#. translators: Default for the Contact Form block setting "eyebrow".
-#: resources/lang/block-strings.php:18
-msgid "Contact"
-msgstr ""
-
 #. translators: Default for the Contact Form block setting "title".
-#: resources/lang/block-strings.php:20
+#: resources/lang/block-strings.php:19
 msgid "Write to us"
 msgstr ""
 
 #. translators: Default for the Contact Form block setting "intro".
-#: resources/lang/block-strings.php:22
+#: resources/lang/block-strings.php:21
 msgid "For bookings within 48 hours please call the house directly. Everything else, drop us a line and we’ll reply within one working day."
 msgstr ""
 
 #. translators: Default for the Contact Form block setting "contacts".
-#: resources/lang/block-strings.php:24
+#: resources/lang/block-strings.php:23
 msgid ""
 "Press: press@example.com\n"
 "Careers: jobs@example.com\n"
@@ -1124,7 +2684,7 @@ msgid ""
 msgstr ""
 
 #. translators: Default for the Event Details block setting "notes".
-#: resources/lang/block-strings.php:28
+#: resources/lang/block-strings.php:27
 msgid ""
 "Dietary needs can be accommodated with 72 hours’ notice.\n"
 "Tickets are refundable up to 7 days before.\n"
@@ -1132,32 +2692,32 @@ msgid ""
 msgstr ""
 
 #. translators: Default for the Events Archive block setting "listTitle".
-#: resources/lang/block-strings.php:32
+#: resources/lang/block-strings.php:31
 msgid "All upcoming"
 msgstr ""
 
 #. translators: Default for the Events Archive block setting "emptyText".
-#: resources/lang/block-strings.php:34
+#: resources/lang/block-strings.php:33
 msgid "Nothing on the calendar just now. Check back soon."
 msgstr ""
 
 #. translators: Default for the Events Archive block setting "regularsEyebrow".
-#: resources/lang/block-strings.php:36
+#: resources/lang/block-strings.php:35
 msgid "Every week"
 msgstr ""
 
 #. translators: Default for the Events Archive block setting "regularsTitle".
-#: resources/lang/block-strings.php:38
+#: resources/lang/block-strings.php:37
 msgid "Regulars & specials"
 msgstr ""
 
 #. translators: Default for the Events Archive block setting "regularsIntro".
-#: resources/lang/block-strings.php:40
+#: resources/lang/block-strings.php:39
 msgid "Chalked up fresh each day at every house."
 msgstr ""
 
 #. translators: Default for the Events Archive block setting "regulars".
-#: resources/lang/block-strings.php:42
+#: resources/lang/block-strings.php:41
 msgid ""
 "Two-course weekday lunch from $34\n"
 "Half-price bottles on Sunday evenings\n"
@@ -1166,104 +2726,132 @@ msgstr ""
 
 #. translators: Default for the Events Archive block setting "boardEyebrow".
 #. translators: Default for the Menu Teaser block setting "boardEyebrow".
-#: resources/lang/block-strings.php:46
-#: resources/lang/block-strings.php:90
+#: resources/lang/block-strings.php:45
+#: resources/lang/block-strings.php:99
 msgid "By the glass"
 msgstr ""
 
 #. translators: Default for the Events Archive block setting "boardTitle".
 #. translators: Default for the Menu Teaser block setting "boardTitle".
-#: resources/lang/block-strings.php:48
-#: resources/lang/block-strings.php:92
+#: resources/lang/block-strings.php:47
+#: resources/lang/block-strings.php:101
 msgid "Tonight’s Cellar"
 msgstr ""
 
 #. translators: Default for the Events Archive block setting "boardFoot".
 #. translators: Default for the Menu Teaser block setting "boardFoot".
-#: resources/lang/block-strings.php:50
-#: resources/lang/block-strings.php:94
+#: resources/lang/block-strings.php:49
+#: resources/lang/block-strings.php:103
 msgid "Ask your sommelier"
 msgstr ""
 
 #. translators: Default for the Upcoming Events block setting "intro".
-#: resources/lang/block-strings.php:56
+#: resources/lang/block-strings.php:55
 msgid "Suppers, music and seasonal nights across all three houses."
 msgstr ""
 
 #. translators: Default for the Full Menu block setting "allergenNote".
-#: resources/lang/block-strings.php:60
+#: resources/lang/block-strings.php:59
 msgid "Please tell your server about any allergies before ordering. Our kitchens handle nuts, gluten and shellfish; we cannot guarantee any dish is allergen-free."
 msgstr ""
 
-#. translators: Default for the Full Menu block setting "orderTitle".
-#. translators: Default for the Site Header block setting "orderLabel".
-#: resources/lang/block-strings.php:62
-#: resources/lang/block-strings.php:118
-msgid "Order online"
-msgstr ""
-
 #. translators: Default for the Full Menu block setting "orderText".
-#: resources/lang/block-strings.php:64
+#: resources/lang/block-strings.php:63
 msgid "Collect from any of our houses from 5pm."
 msgstr ""
 
 #. translators: Default for the Gallery Mosaic block setting "eyebrow".
-#: resources/lang/block-strings.php:66
+#: resources/lang/block-strings.php:65
 msgid "Gallery"
 msgstr ""
 
 #. translators: Default for the Gallery Mosaic block setting "title".
-#: resources/lang/block-strings.php:68
+#: resources/lang/block-strings.php:67
 msgid "Inside the houses"
 msgstr ""
 
 #. translators: Default for the Gallery Mosaic block setting "linkLabel".
-#: resources/lang/block-strings.php:70
+#: resources/lang/block-strings.php:69
 msgid "View the gallery"
 msgstr ""
 
 #. translators: Default for the Hero block setting "caption".
-#: resources/lang/block-strings.php:72
+#: resources/lang/block-strings.php:71
 msgid "Chandler’s Wharf at dusk"
 msgstr ""
 
 #. translators: Default for the Hours Strip block setting "tonightNote".
-#: resources/lang/block-strings.php:74
+#: resources/lang/block-strings.php:73
 msgid "Tonight’s seatings · 6:00 & 8:30"
 msgstr ""
 
 #. translators: Default for the Houses block setting "title".
-#: resources/lang/block-strings.php:78
+#: resources/lang/block-strings.php:77
 msgid "Find your table"
 msgstr ""
 
+#. translators: Default for the Journal block setting "eyebrow".
+#: resources/lang/block-strings.php:79
+msgid "News, notes and recipes"
+msgstr ""
+
+#. translators: Default for the Journal block setting "intro".
+#: resources/lang/block-strings.php:83
+msgid "What is new in the kitchen and the cellar, how we cook, and what guests say about an evening with us."
+msgstr ""
+
+#. translators: Default for the Latest from the Journal block setting "eyebrow".
+#: resources/lang/block-strings.php:85
+msgid "From the journal"
+msgstr ""
+
+#. translators: Default for the Latest from the Journal block setting "title".
+#: resources/lang/block-strings.php:87
+msgid "Latest news and notes"
+msgstr ""
+
 #. translators: Default for the Menu Teaser block setting "title".
-#: resources/lang/block-strings.php:86
+#: resources/lang/block-strings.php:95
 msgid "From the bill of fare"
 msgstr ""
 
 #. translators: Default for the Menu Teaser block setting "intro".
-#: resources/lang/block-strings.php:88
+#: resources/lang/block-strings.php:97
 msgid "Our menus are written each morning and printed on the press in the cellar."
 msgstr ""
 
 #. translators: Default for the Page Not Found block setting "eyebrow".
-#: resources/lang/block-strings.php:96
+#: resources/lang/block-strings.php:105
 msgid "Error 404 · Page not found"
 msgstr ""
 
 #. translators: Default for the Page Not Found block setting "title".
-#: resources/lang/block-strings.php:98
+#: resources/lang/block-strings.php:107
 msgid "This lane is unlit."
 msgstr ""
 
 #. translators: Default for the Page Not Found block setting "text".
-#: resources/lang/block-strings.php:100
+#: resources/lang/block-strings.php:109
 msgid "The page you were after has slipped down a side street. Let us light the way back."
 msgstr ""
 
+#. translators: Default for the Journal Post block setting "ctaEyebrow".
+#: resources/lang/block-strings.php:111
+msgid "Hungry?"
+msgstr ""
+
+#. translators: Default for the Journal Post block setting "ctaTitle".
+#: resources/lang/block-strings.php:113
+msgid "Come and taste it"
+msgstr ""
+
+#. translators: Default for the Journal Post block setting "ctaText".
+#: resources/lang/block-strings.php:115
+msgid "Book a table and ask for what you just read about."
+msgstr ""
+
 #. translators: Default for the Reservations block setting "notes".
-#: resources/lang/block-strings.php:102
+#: resources/lang/block-strings.php:121
 msgid ""
 "Tables are held for 15 minutes.\n"
 "Cancel free up to 24 hours before.\n"
@@ -1273,42 +2861,70 @@ msgid ""
 msgstr ""
 
 #. translators: Default for the Reservations block setting "callHours".
-#: resources/lang/block-strings.php:108
+#: resources/lang/block-strings.php:127
 msgid "Phones answered daily 11am – 6pm. Walk-ins always welcome at the bar."
 msgstr ""
 
 #. translators: Default for the Reviews & Press block setting "eyebrow".
-#: resources/lang/block-strings.php:110
+#: resources/lang/block-strings.php:129
 msgid "Reviews & press"
 msgstr ""
 
 #. translators: Default for the Reviews & Press block setting "title".
-#: resources/lang/block-strings.php:112
+#: resources/lang/block-strings.php:131
 msgid "Kind words"
 msgstr ""
 
 #. translators: Default for the Reviews & Press block setting "press".
-#: resources/lang/block-strings.php:114
+#: resources/lang/block-strings.php:133
 msgid "The Old Town Courier, Harbour & Hearth, Coastal Table, The Night Ledger"
 msgstr ""
 
+#. translators: Default for the Room Details block setting "notes".
+#: resources/lang/block-strings.php:135
+msgid ""
+"Check-in from 3pm, check-out by 11am.\n"
+"Cooked breakfast served 8–10am in the bar.\n"
+"Free cancellation up to 7 days before arrival."
+msgstr ""
+
+#. translators: Default for the Rooms block setting "eyebrow".
+#: resources/lang/block-strings.php:139
+msgid "Stay with us"
+msgstr ""
+
+#. translators: Default for the Rooms block setting "title".
+#: resources/lang/block-strings.php:141
+msgid "Rooms upstairs"
+msgstr ""
+
+#. translators: Default for the Rooms block setting "intro".
+#: resources/lang/block-strings.php:143
+msgid "Sleep above the tavern. Breakfast is on us."
+msgstr ""
+
+#. translators: Default for the Rooms block setting "emptyText".
+#: resources/lang/block-strings.php:147
+msgid "Rooms are being readied. Call us to book a stay."
+msgstr ""
+
 #. translators: Default for the Story block setting "caption".
-#: resources/lang/block-strings.php:120
+#: resources/lang/block-strings.php:153
 msgid "Margot Ellery · Chef-patron since 2014"
 msgstr ""
 
 #. translators: Default for the Timeline block setting "eyebrow".
-#: resources/lang/block-strings.php:122
+#: resources/lang/block-strings.php:155
 msgid "Since 1888"
 msgstr ""
 
 #. translators: Default for the Timeline block setting "title".
-#: resources/lang/block-strings.php:124
+#: resources/lang/block-strings.php:157
 msgid "A short history"
 msgstr ""
 
 #. translators: Default for the Timeline block setting "items".
-#: resources/lang/block-strings.php:126
+#: resources/lang/block-strings.php:159
 msgid ""
 "1888 | The first supper | Lamplighter Josiah Wren opens his parlour to the evening tide.\n"
 "1931 | The cellar opens | The old coal store becomes a wine cellar of 400 bins.\n"
@@ -1317,17 +2933,12 @@ msgid ""
 msgstr ""
 
 #. translators: Default for the Values block setting "eyebrow".
-#: resources/lang/block-strings.php:131
+#: resources/lang/block-strings.php:164
 msgid "What we believe"
 msgstr ""
 
-#. translators: Default for the Values block setting "title".
-#: resources/lang/block-strings.php:133
-msgid "House rules"
-msgstr ""
-
 #. translators: Values block lines: "icon | Title | Text"; keep the icon names (flame, leaf, clock) in English.
-#: resources/lang/block-strings.php:135
+#: resources/lang/block-strings.php:168
 msgid ""
 "flame | Lit by hand | Every candle and lamp is lit at dusk by the front-of-house team.\n"
 "leaf | Coast & garden | Fish from boats we know by name; vegetables from two walled gardens.\n"
@@ -1336,6 +2947,7 @@ msgstr ""
 
 #: public/build/assets/theme.json
 #: styles/ashlar-iron.json
+#: styles/daylight.json
 #: styles/ember-arch.json
 msgctxt "Color name"
 msgid "Bg"
@@ -1343,6 +2955,7 @@ msgstr ""
 
 #: public/build/assets/theme.json
 #: styles/ashlar-iron.json
+#: styles/daylight.json
 #: styles/ember-arch.json
 msgctxt "Color name"
 msgid "Surface"
@@ -1350,6 +2963,7 @@ msgstr ""
 
 #: public/build/assets/theme.json
 #: styles/ashlar-iron.json
+#: styles/daylight.json
 #: styles/ember-arch.json
 msgctxt "Color name"
 msgid "Surface (2)"
@@ -1357,6 +2971,7 @@ msgstr ""
 
 #: public/build/assets/theme.json
 #: styles/ashlar-iron.json
+#: styles/daylight.json
 #: styles/ember-arch.json
 msgctxt "Color name"
 msgid "Text"
@@ -1364,6 +2979,7 @@ msgstr ""
 
 #: public/build/assets/theme.json
 #: styles/ashlar-iron.json
+#: styles/daylight.json
 #: styles/ember-arch.json
 msgctxt "Color name"
 msgid "Muted"
@@ -1371,6 +2987,7 @@ msgstr ""
 
 #: public/build/assets/theme.json
 #: styles/ashlar-iron.json
+#: styles/daylight.json
 #: styles/ember-arch.json
 msgctxt "Color name"
 msgid "Accent"
@@ -1378,6 +2995,7 @@ msgstr ""
 
 #: public/build/assets/theme.json
 #: styles/ashlar-iron.json
+#: styles/daylight.json
 #: styles/ember-arch.json
 msgctxt "Color name"
 msgid "Accent (Contrast)"
@@ -1385,6 +3003,7 @@ msgstr ""
 
 #: public/build/assets/theme.json
 #: styles/ashlar-iron.json
+#: styles/daylight.json
 #: styles/ember-arch.json
 msgctxt "Color name"
 msgid "Brand (Alt)"
@@ -1392,6 +3011,7 @@ msgstr ""
 
 #: public/build/assets/theme.json
 #: styles/ashlar-iron.json
+#: styles/daylight.json
 #: styles/ember-arch.json
 msgctxt "Color name"
 msgid "Hero"
@@ -1399,6 +3019,7 @@ msgstr ""
 
 #: public/build/assets/theme.json
 #: styles/ashlar-iron.json
+#: styles/daylight.json
 #: styles/ember-arch.json
 msgctxt "Color name"
 msgid "Hero (Text)"
@@ -1406,6 +3027,7 @@ msgstr ""
 
 #: public/build/assets/theme.json
 #: styles/ashlar-iron.json
+#: styles/daylight.json
 #: styles/ember-arch.json
 msgctxt "Color name"
 msgid "Hero (Accent)"
@@ -1413,6 +3035,7 @@ msgstr ""
 
 #: public/build/assets/theme.json
 #: styles/ashlar-iron.json
+#: styles/daylight.json
 #: styles/ember-arch.json
 msgctxt "Color name"
 msgid "Focus"
@@ -1420,6 +3043,7 @@ msgstr ""
 
 #: public/build/assets/theme.json
 #: styles/ashlar-iron.json
+#: styles/daylight.json
 #: styles/ember-arch.json
 msgctxt "Color name"
 msgid "Success"
@@ -1427,6 +3051,7 @@ msgstr ""
 
 #: public/build/assets/theme.json
 #: styles/ashlar-iron.json
+#: styles/daylight.json
 #: styles/ember-arch.json
 msgctxt "Color name"
 msgid "Warn"
@@ -1434,6 +3059,7 @@ msgstr ""
 
 #: public/build/assets/theme.json
 #: styles/ashlar-iron.json
+#: styles/daylight.json
 #: styles/ember-arch.json
 msgctxt "Color name"
 msgid "Line"
@@ -1441,6 +3067,7 @@ msgstr ""
 
 #: public/build/assets/theme.json
 #: styles/ashlar-iron.json
+#: styles/daylight.json
 #: styles/ember-arch.json
 msgctxt "Color name"
 msgid "Board"
@@ -1448,6 +3075,7 @@ msgstr ""
 
 #: public/build/assets/theme.json
 #: styles/ashlar-iron.json
+#: styles/daylight.json
 #: styles/ember-arch.json
 msgctxt "Color name"
 msgid "Board (Ink)"
@@ -1455,6 +3083,7 @@ msgstr ""
 
 #: public/build/assets/theme.json
 #: styles/ashlar-iron.json
+#: styles/daylight.json
 #: styles/ember-arch.json
 msgctxt "Color name"
 msgid "Board (Frame)"
@@ -1462,6 +3091,7 @@ msgstr ""
 
 #: public/build/assets/theme.json
 #: styles/ashlar-iron.json
+#: styles/daylight.json
 #: styles/ember-arch.json
 msgctxt "Color name"
 msgid "Glow"
@@ -1469,6 +3099,7 @@ msgstr ""
 
 #: public/build/assets/theme.json
 #: styles/ashlar-iron.json
+#: styles/daylight.json
 #: styles/ember-arch.json
 msgctxt "Color name"
 msgid "Eyebrow"
@@ -1476,6 +3107,7 @@ msgstr ""
 
 #: public/build/assets/theme.json
 #: styles/ashlar-iron.json
+#: styles/daylight.json
 #: styles/ember-arch.json
 msgctxt "Color name"
 msgid "Status (Open)"
@@ -1483,6 +3115,7 @@ msgstr ""
 
 #: public/build/assets/theme.json
 #: styles/ashlar-iron.json
+#: styles/daylight.json
 #: styles/ember-arch.json
 msgctxt "Color name"
 msgid "Status (Warn)"
@@ -1490,6 +3123,7 @@ msgstr ""
 
 #: public/build/assets/theme.json
 #: styles/ashlar-iron.json
+#: styles/daylight.json
 #: styles/ember-arch.json
 msgctxt "Color name"
 msgid "Status (Off)"
@@ -1497,6 +3131,7 @@ msgstr ""
 
 #: public/build/assets/theme.json
 #: styles/ashlar-iron.json
+#: styles/daylight.json
 #: styles/ember-arch.json
 msgctxt "Color name"
 msgid "Board (Title)"
@@ -1659,21 +3294,34 @@ msgctxt "Template part name"
 msgid "Footer"
 msgstr ""
 
+#: public/build/assets/theme.json
+#: theme.json
+msgctxt "Custom template name"
+msgid "Landing page (no page heading)"
+msgstr ""
+
 #: styles/ashlar-iron.json
 msgctxt "Style variation name"
 msgid "Ashlar & Iron"
 msgstr ""
 
 #: styles/ashlar-iron.json
+#: styles/daylight.json
 #: styles/ember-arch.json
 msgctxt "Font family name"
 msgid "Display"
 msgstr ""
 
 #: styles/ashlar-iron.json
+#: styles/daylight.json
 #: styles/ember-arch.json
 msgctxt "Font family name"
 msgid "Sans"
+msgstr ""
+
+#: styles/daylight.json
+msgctxt "Style variation name"
+msgid "Daylight"
 msgstr ""
 
 #: styles/ember-arch.json

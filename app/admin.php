@@ -27,7 +27,7 @@ function core_plugin_package(): string
  * carry the plugin with it. Bump the plugin's version in the same release. The pack step refuses a zip whose bundled
  * plugin is older than this.
  */
-const CORE_MIN_VERSION = '1.10.1';
+const CORE_MIN_VERSION = '1.11.0';
 
 /**
  * Whether the active Core plugin is older than this theme expects.
@@ -48,23 +48,43 @@ function install_core_plugin(bool $overwrite = false): true|\WP_Error
     require_once ABSPATH.'wp-admin/includes/class-wp-upgrader.php';
     require_once ABSPATH.'wp-admin/includes/plugin.php';
 
+    // Keep the activation scope: a network-active Core must come back network-wide, not on this site only.
+    $networkWide = is_multisite() && is_plugin_active_for_network(CORE_PLUGIN);
+    $wasActive = is_plugin_active(CORE_PLUGIN);
+
     if ($overwrite || ! file_exists(WP_PLUGIN_DIR.'/'.CORE_PLUGIN)) {
-        if ($overwrite && is_plugin_active(CORE_PLUGIN)) {
+        if ($overwrite && $wasActive) {
             // Silent, as WordPress does before it updates a plugin: skip the plugin's deactivation hooks, which would
             // clear its webhook queue and rewrite rules. It is activated again below.
             deactivate_plugins(CORE_PLUGIN, true);
         }
         $upgrader = new \Plugin_Upgrader(new \Automatic_Upgrader_Skin);
-        $result = $upgrader->install(core_plugin_package(), ['overwrite_package' => $overwrite]);
-        if (is_wp_error($result)) {
-            return $result;
+        // The upgrader fires this filter once it has tried to clear the old folder. After that point the copy may be
+        // partial, so a failure must not switch it back on.
+        $destinationTouched = false;
+        $markTouched = static function (mixed $removed) use (&$destinationTouched): mixed {
+            $destinationTouched = true;
+
+            return $removed;
+        };
+        add_filter('upgrader_clear_destination', $markTouched);
+        try {
+            $result = $upgrader->install(core_plugin_package(), ['overwrite_package' => $overwrite]);
+        } finally {
+            remove_filter('upgrader_clear_destination', $markTouched);
         }
-        if (! $result) {
-            return new \WP_Error('cobbleandcandle_core_install', __('The plugin could not be installed. Upload cobbleandcandle-core.zip from Plugins → Add New → Upload.', 'cobbleandcandle'));
+        if (is_wp_error($result) || ! $result) {
+            // A failure before the old files were touched (missing or broken package) must not leave Core switched
+            // off. After that, the error tells the owner to upload the zip by hand.
+            if ($wasActive && ! $destinationTouched && file_exists(WP_PLUGIN_DIR.'/'.CORE_PLUGIN)) {
+                activate_plugin(CORE_PLUGIN, '', $networkWide, true);
+            }
+
+            return is_wp_error($result) ? $result : new \WP_Error('cobbleandcandle_core_install', __('The plugin could not be installed. Upload cobbleandcandle-core.zip from Plugins → Add New → Upload.', 'cobbleandcandle'));
         }
     }
 
-    $activated = activate_plugin(CORE_PLUGIN);
+    $activated = activate_plugin(CORE_PLUGIN, '', $networkWide);
 
     return is_wp_error($activated) ? $activated : true;
 }

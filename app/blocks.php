@@ -65,7 +65,7 @@ function localize_attributes(array $attributes, \WP_Block_Type $type): array
 {
     foreach ($type->attributes ?? [] as $key => $schema) {
         $default = $schema['default'] ?? null;
-        if (! is_string($default) || $default === '' || ($attributes[$key] ?? null) !== $default || in_array($key, ['boardMenu', 'art', 'seatings'], true)) {
+        if (! is_string($default) || $default === '' || ($attributes[$key] ?? null) !== $default || in_array($key, ['boardMenu', 'art', 'seatings', 'category', 'defaultView'], true)) {
             continue;
         }
         $attributes[$key] = str_starts_with($default, '/')

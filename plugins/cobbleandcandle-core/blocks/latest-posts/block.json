@@ -13,5 +13,6 @@
     "category": { "type": "string", "default": "" },
     "count": { "type": "number", "default": 3 }
   },
-  "supports": { "html": false, "align": ["full"] }
+  "supports": { "html": false, "align": ["full"] },
+	"editorScript": "file:./index.js"
 }

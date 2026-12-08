@@ -7,5 +7,6 @@
   "description": "Full-width photo with the headline, intro and buttons you type on the canvas.",
   "textdomain": "cobbleandcandle-core",
   "attributes": { "imageId": { "type": "integer", "default": 0 }, "caption": { "type": "string", "default": "Chandler’s Wharf at dusk" } },
-  "supports": { "html": false, "align": ["full"] }
+  "supports": { "html": false, "align": ["full"] },
+	"editorScript": "file:./index.js"
 }

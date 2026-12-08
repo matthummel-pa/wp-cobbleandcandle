@@ -28,5 +28,6 @@
     ],
     "inserter": false,
     "interactivity": true
-  }
+  },
+	"editorScript": "file:./index.js"
 }

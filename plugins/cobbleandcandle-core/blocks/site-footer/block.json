@@ -32,5 +32,6 @@
     "multiple": false,
     "reusable": false,
     "inserter": false
-  }
+  },
+	"editorScript": "file:./index.js"
 }

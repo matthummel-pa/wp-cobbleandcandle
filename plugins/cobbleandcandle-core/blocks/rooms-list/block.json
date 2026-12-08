@@ -17,5 +17,6 @@
     "notes": { "type": "string", "default": "" },
     "emptyText": { "type": "string", "default": "Rooms are being readied. Call us to book a stay." }
   },
-  "supports": { "html": false, "align": ["full"] }
+  "supports": { "html": false, "align": ["full"] },
+	"editorScript": "file:./index.js"
 }
