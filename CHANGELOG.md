@@ -14,6 +14,10 @@ Third and last batch: the remaining 18 blocks get their own React editors, and t
 - **Editors for fourteen data blocks:** Signature Dishes, Contact Form, Event Details (with a note that it belongs on the event template), Upcoming Events, Gallery Mosaic, Houses, Latest from the Journal, Page Not Found, Page Hero, Press and Diner Quotes, Rooms, Site Footer, Timeline and Values. Labels and help text replace the old raw attribute names, and each renders a live server preview.
 - **Shared editor helpers** in `blocks/_shared/`: `registerServerBlock()` and `registerContentBlock()` (`blocks.js`), media pickers and selects in `SettingsPanels` (`settings.js`), a category list from the site (`useCategoryOptions()`) and the placeholder art names (`art.js`).
 
+### Changed
+
+- **Translation templates regenerated** for the theme (`resources/lang/cobbleandcandle.pot`, untouched since 1.7.0) and the Core plugin, so the new editor strings in `blocks/*/index.js` can be translated.
+
 ### Removed
 
 - **`assets/blocks-editor.js`**, the generic editor every block used before 1.8.0, and its `window.cobbleBlocks` data. The plugin now needs `npm run build`; the release zips always include it, and `pack-theme.sh` refuses to pack without it.
