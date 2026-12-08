@@ -3,7 +3,7 @@ Contributors: matthummel
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.10.0
+Stable tag: 1.10.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,6 +43,12 @@ Yes. Each location can use the built-in request form, an OpenTable or Resy widge
 Yes. Translation templates are in resources/lang/ (theme) and the plugin's languages/ folder. A wpml-config.xml is included for WPML and Polylang.
 
 == Changelog ==
+
+= 1.10.1 =
+* Needs Cobble & Candle Core 1.10.1.
+* Mobile Action Bar: Call falls back to the brand number when a location has none, and Call and Directions hide when there is nothing to link to.
+* Journal filters with two Journal blocks on a page, searches during a page load, and Back after a quick second click now behave.
+* After a theme update, the mobile menu keeps working until Core is updated.
 
 = 1.10.0 =
 * Needs Cobble & Candle Core 1.10.0 (WordPress offers a one-click install from the copy bundled in the theme).

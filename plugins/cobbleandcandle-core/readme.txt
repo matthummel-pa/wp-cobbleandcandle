@@ -3,7 +3,7 @@ Contributors: matthummel
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.10.0
+Stable tag: 1.10.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,6 +32,12 @@ Settings → Theme Settings → Support shows guides from the public documentati
 Settings → Theme Settings → Create a ticket sends the ticket by email through your site's mailer to the support address, only when an administrator presses Send ticket. It contains what is typed into the form, the site address, the theme and plugin versions, and (if ticked) the system report.
 
 == Changelog ==
+
+= 1.10.1 =
+* Journal: each block keeps its own cache and its own content on Back and Forward; a search during a page load goes ahead.
+* Share row: a failed share sheet shows the link instead of nothing.
+* Editors: "Add a location" shows only when the site really has none.
+* Site store: `state.callTel` for the Mobile Action Bar's brand-number fallback.
 
 = 1.10.0 =
 * Site Header, Menu Teaser, Events Archive, Locations Explorer, Mobile Action Bar, Journal, Journal Post and Newsletter Sign-up get real editor controls, built with @wordpress/scripts.
