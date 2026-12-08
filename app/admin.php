@@ -59,11 +59,24 @@ function install_core_plugin(bool $overwrite = false): true|\WP_Error
             deactivate_plugins(CORE_PLUGIN, true);
         }
         $upgrader = new \Plugin_Upgrader(new \Automatic_Upgrader_Skin);
-        $result = $upgrader->install(core_plugin_package(), ['overwrite_package' => $overwrite]);
+        // The upgrader fires this filter once it has tried to clear the old folder. After that point the copy may be
+        // partial, so a failure must not switch it back on.
+        $destinationTouched = false;
+        $markTouched = static function (mixed $removed) use (&$destinationTouched): mixed {
+            $destinationTouched = true;
+
+            return $removed;
+        };
+        add_filter('upgrader_clear_destination', $markTouched);
+        try {
+            $result = $upgrader->install(core_plugin_package(), ['overwrite_package' => $overwrite]);
+        } finally {
+            remove_filter('upgrader_clear_destination', $markTouched);
+        }
         if (is_wp_error($result) || ! $result) {
-            // A failed update must not leave the old copy switched off. If its files are gone, the error says how to
-            // upload the zip by hand.
-            if ($wasActive && file_exists(WP_PLUGIN_DIR.'/'.CORE_PLUGIN)) {
+            // A failure before the old files were touched (missing or broken package) must not leave Core switched
+            // off. After that, the error tells the owner to upload the zip by hand.
+            if ($wasActive && ! $destinationTouched && file_exists(WP_PLUGIN_DIR.'/'.CORE_PLUGIN)) {
                 activate_plugin(CORE_PLUGIN, '', $networkWide, true);
             }
 
