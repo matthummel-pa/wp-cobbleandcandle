@@ -19,5 +19,7 @@
     "boardMenu": { "type": "string", "default": "cellar" },
     "boardFoot": { "type": "string", "default": "Ask your sommelier" }
   },
-  "supports": { "html": false, "align": ["full"] }
+  "supports": { "html": false, "align": ["full"], "interactivity": true },
+  "editorScript": "file:./index.js",
+  "viewScriptModule": "file:./view.js"
 }

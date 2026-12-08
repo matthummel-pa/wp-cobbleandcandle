@@ -25,7 +25,7 @@
 @if ($item)
   <div {!! $wrapper !!}>
     @if ($attributes['showProgress'] && ! $locked)
-      <div class="jprog" aria-hidden="true" x-data="readProgress" :style="'transform:scaleX(' + p + ')'"></div>
+      <div class="jprog" aria-hidden="true" data-wp-interactive="cobbleandcandle/post-article" data-wp-init="callbacks.progress"></div>
     @endif
     <article class="jpost">
       <header class="phero jpost-phero">

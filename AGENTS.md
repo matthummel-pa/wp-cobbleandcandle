@@ -27,7 +27,7 @@ The demo bar (business-type and style switchers, "Get this theme", the creator s
 
 ## Gotchas
 
-- Requires WordPress 6.9 (block bindings on custom block attributes). Open-now status, the location switcher and the Full Menu filters use the Interactivity API: shared store `cobbleandcandle/site` in `plugins/cobbleandcandle-core/js/site-store.js` (module `@cobbleandcandle/site`). Never give it client-side state defaults; they overwrite the server state. Alpine's `site` store is a mirror kept in sync by `cobble:*` document events.
+- Requires WordPress 6.9 (block bindings on custom block attributes). Open-now status, the location switcher and the Full Menu filters use the Interactivity API: shared store `cobbleandcandle/site` in `plugins/cobbleandcandle-core/js/site-store.js` (module `@cobbleandcandle/site`). Never give it client-side state defaults; they overwrite the server state. Alpine is gone (1.10.0): every interactive block has a store in the Core plugin (`js/*.js` shared modules, `blocks/<name>/view.js`). Values a getter computes in JS need a `wp_interactivity_state()` closure in the Blade view too, or the server renders them as missing.
 
 - WordPress caches the theme's `patterns/` file list. After adding or renaming a pattern file locally:
   `studio wp eval 'wp_get_theme()->delete_pattern_cache();' --path ~/Studio/cobbleandcandle`
@@ -37,7 +37,7 @@ The demo bar (business-type and style switchers, "Get this theme", the creator s
 - Demo content: `studio wp cobbleandcandle seed --path ~/Studio/cobbleandcandle` (Core plugin active).
 - Blocks that read the current page (Page Hero, Location Details, Event Details) use `App\context_post()`:
   the queried object on the front end, the global post in the editor preview (`?post_id=` is passed by
-  `plugins/cobbleandcandle-core/assets/blocks-editor.js`). Alpine directives in block views need an `x-data` ancestor in the block itself.
+  `plugins/cobbleandcandle-core/assets/blocks-editor.js`). Interactivity directives in block views need a `data-wp-interactive` ancestor in the block itself, and the block needs `supports.interactivity`.
 - Location and Events pages are post type archives (`/locations/`, `/events/`), rendered by
   `templates/archive-cobble_location.html` and `archive-cobble_event.html`. A Page with the same slug is shadowed.
 - Forms post to `admin-post.php` handlers in the Core plugin (`cobble_inquiry`, `cobble_reservation`, `cobble_contact`)

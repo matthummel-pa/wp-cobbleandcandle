@@ -11,5 +11,7 @@
     "reserveUrl": { "type": "string", "default": "/reservations/" },
     "reserveLabel": { "type": "string", "default": "Reserve a table" }
   },
-  "supports": { "html": false, "align": ["full"] }
+  "supports": { "html": false, "align": ["full"], "interactivity": true },
+  "editorScript": "file:./index.js",
+  "viewScriptModule": "@cobbleandcandle/site"
 }

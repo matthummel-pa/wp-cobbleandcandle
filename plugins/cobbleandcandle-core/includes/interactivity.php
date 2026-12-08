@@ -1,11 +1,12 @@
 <?php
 /**
  * Interactivity API: the shared stores. "cobbleandcandle/site" holds the current location and open-now status;
- * "cobbleandcandle/gallery" runs photo filters and the lightbox.
+ * "cobbleandcandle/gallery" runs photo filters and the lightbox; "cobbleandcandle/share" and
+ * "cobbleandcandle/newsletter" run the share row and the newsletter form, which several blocks include.
  *
- * build/site-store.js (source: js/site-store.js) is registered as the script module "@cobbleandcandle/site", and
- * build/gallery.js (js/gallery.js) as "@cobbleandcandle/gallery". Blocks that bind to one list its id in their
- * block.json viewScriptModule, so WordPress loads it only on pages that need it.
+ * Each js/<name>.js is built to build/<name>.js and registered as a script module (cobble_shared_store_modules()).
+ * Blocks that bind to one list its id in their block.json viewScriptModule, or the theme partial that uses it
+ * enqueues it, so WordPress loads it only on pages that need it.
  * Their markup carries data-wp-* directives; WordPress renders those on the server with the state set here, so the first
  * paint is complete without JavaScript.
  *
@@ -23,8 +24,10 @@ const COBBLE_SITE_STORE = 'cobbleandcandle/site';
  */
 function cobble_shared_store_modules() {
 	return array(
-		'@cobbleandcandle/site'    => 'site-store', // Current location and open-now status.
-		'@cobbleandcandle/gallery' => 'gallery',    // Photo filter chips and the lightbox.
+		'@cobbleandcandle/site'       => 'site-store', // Current location and open-now status.
+		'@cobbleandcandle/gallery'    => 'gallery',    // Photo filter chips and the lightbox.
+		'@cobbleandcandle/share'      => 'share',      // Copy link and the device share sheet.
+		'@cobbleandcandle/newsletter' => 'newsletter', // Newsletter forms that send in place.
 	);
 }
 

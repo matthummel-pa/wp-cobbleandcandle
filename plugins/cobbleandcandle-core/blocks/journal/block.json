@@ -19,5 +19,7 @@
     "showSubscribe": { "type": "boolean", "default": true },
     "perPage": { "type": "number", "default": 9 }
   },
-  "supports": { "html": false, "align": ["full"] }
+  "supports": { "html": false, "align": ["full"], "interactivity": true },
+  "editorScript": "file:./index.js",
+  "viewScriptModule": "file:./view.js"
 }

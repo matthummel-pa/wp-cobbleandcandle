@@ -5,9 +5,9 @@
  * is right with no JavaScript; this module then applies the visitor's saved location and keeps the open-now status
  * current on cached pages (it mirrors cobble_location_status() in PHP).
  *
- * While the rest of the theme still uses Alpine, the theme's Alpine store mirrors this one through two document
- * events: `cobble:location` (the location changed) and `cobble:status` (statuses were recomputed). Alpine asks for a
- * change with `cobble:choose-location`; this store answers it and calls preventDefault() so Alpine knows it was handled.
+ * Other scripts can follow it through two document events: `cobble:location` (the location changed) and `cobble:status`
+ * (statuses were recomputed), and ask for a change with `cobble:choose-location` { slug }; this store answers that and
+ * calls preventDefault() so the sender knows it was handled. Themes before 1.10.0 kept an Alpine copy in step this way.
  */
 import * as interactivity from '@wordpress/interactivity';
 
@@ -244,7 +244,7 @@ const optionsOf = ( switcher ) => [
 const { state, actions } = store( 'cobbleandcandle/site', {
 	actions: {
 		/**
-		 * Make a location current, remember it on this device and tell the Alpine mirror.
+		 * Make a location current, remember it on this device and tell other scripts (cobble:location).
 		 *
 		 * @param {number} index Index into state.locations.
 		 */
@@ -437,7 +437,7 @@ const { state, actions } = store( 'cobbleandcandle/site', {
 	},
 } );
 
-/* The Alpine mirror asks for a location by slug; answer it and mark it handled. */
+/* Another script asks for a location by slug; answer it and mark it handled. */
 document.addEventListener( 'cobble:choose-location', ( event ) => {
 	const index = ( state.locations || [] ).findIndex(
 		( l ) => l.slug === event.detail?.slug

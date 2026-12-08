@@ -706,7 +706,6 @@ input::placeholder,textarea::placeholder{color:var(--color-muted);opacity:1}
 
 /* =========================================================  RESPONSIVE */
 /* Rooms & stays */
-[x-cloak]{display:none!important}
 .room{position:relative;display:flex;flex-direction:column;padding:0;overflow:hidden;transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
 .room:hover{transform:translateY(-3px)}
 .room-m{border-radius:0}

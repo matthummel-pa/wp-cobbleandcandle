@@ -4,6 +4,30 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+## [1.10.0] — 2026-12-08
+
+Second batch: every block that still used Alpine moves to the WordPress Interactivity API, and Alpine.js leaves the theme. Eight more blocks get React editors. Core is now 1.10.0, and the theme asks for it.
+
+### Added
+
+- **Editor controls** for Site Header (buttons, utility bar), Menu Teaser (heading, dishes per menu, links, specials board), Events Archive (featured event, empty message, regulars, specials board), Locations Explorer (reserve button, an empty state with "Add a location"), Mobile Action Bar (links, with a note that it only shows on phones), Journal (heading, which parts show), Post Article (which parts show, closing call to action) and Newsletter (a link to its settings). A shared `blocks/_shared/settings.js` renders their sidebar fields. All still render through Blade, so saved pages are unchanged.
+- **Shared stores `cobbleandcandle/share` and `cobbleandcandle/newsletter`** (script modules `@cobbleandcandle/share`, `js/share.js`, and `@cobbleandcandle/newsletter`, `js/newsletter.js`). The share row and the newsletter form are partials used by several blocks, so each partial enqueues its module only when it renders.
+- **Server-side derived state** for Menu Teaser and Events Archive: `wp_interactivity_state()` closures give the server the same `isSelected`, `tabIndex`, `isChosen` and `isFilteredOut` values as the store's getters, so the first tab and the "All" filter render right before any script runs.
+
+### Changed
+
+- **Site Header:** the mobile drawer (focus trap, inert page, scroll lock, Esc, focus return) is the block's own store, `cobbleandcandle/site-header`.
+- **Menu Teaser:** ARIA tabs with roving tabindex and reading-direction arrows, store `cobbleandcandle/menu-teaser`.
+- **Events Archive:** the type filter chips, store `cobbleandcandle/events-archive`.
+- **Locations Explorer and Mobile Action Bar** read the shared `cobbleandcandle/site` store directly (`actions.pick`, `state.loc.tel`, `state.loc.map_url`).
+- **Journal:** categories, sort, search and page numbers still swap the posts in place with a fade, history and focus handling, now as store `cobbleandcandle/journal`.
+- **Post Article:** the reading progress bar is store `cobbleandcandle/post-article`; share links and the newsletter form use the shared stores.
+- **Alpine.js removed** from the theme (`alpinejs` dependency, `Alpine.store('site')` mirror, `[x-cloak]` rule, the header's `cobble-locations` JSON and `App\locations_json()`). `resources/js/app.js` keeps only click tracking; the built file is about 0.3 KB gzipped, down from about 22 KB (both measured minified and gzipped). The block stores load only on pages that use them, on top of the WordPress Interactivity runtime the site store already loaded. The `cobble:location`, `cobble:status` and `cobble:choose-location` events stay, for other scripts.
+
+### Fixed
+
+- **Mobile Action Bar:** the Call button now follows the visitor's chosen location. It bound to a key that never matched, so it always called the location the page was rendered for. A phone number or directions link set on the block is no longer replaced by the location's.
+
 ## [1.9.0] — 2026-12-07
 
 First batch after the pilot: Reservations, Room Details and Gallery Grid move off Alpine onto the WordPress Interactivity API and get their own React editors. Core is now 1.9.0, and the theme asks for it.

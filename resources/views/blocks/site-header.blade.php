@@ -15,11 +15,8 @@
   $orderUrl = $orderUrl ?: ($current['order_url'] ?? '');
   $showUtility = $attributes['showUtilityBar'] && ($locations || $phone !== '');
 @endphp
-<div {!! $wrapper !!} x-data="siteHeader">
-  @if ($locations)
-    {{-- For the theme's Alpine store, which mirrors the Core plugin's Interactivity store (resources/js/app.js). --}}
-    <script type="application/json" id="cobble-locations">{!! \App\locations_json() !!}</script>
-  @endif
+{{-- The drawer is the Core plugin's "cobbleandcandle/site-header" store (blocks/site-header/view.js). --}}
+<div {!! $wrapper !!} data-wp-interactive="cobbleandcandle/site-header" {!! wp_interactivity_data_wp_context(['open' => false]) !!}>
   @if ($showUtility)
     {{-- Location switcher, tonight's status and phone: the Core plugin's "cobbleandcandle/site" Interactivity store. --}}
     <div class="util" role="region" aria-label="{{ __('Contact', 'cobbleandcandle') }}" data-wp-interactive="cobbleandcandle/site" data-wp-init="callbacks.boot">
@@ -51,18 +48,18 @@
         @if ($reserveUrl !== '')
           <x-button :href="$reserveUrl" size="sm" class="hdr-reserve">{{ $reserveLabel }}</x-button>
         @endif
-        <button type="button" class="hdr-burger" aria-controls="drawer" aria-expanded="false" :aria-expanded="open.toString()" x-ref="burger" @click="openDrawer()">
+        <button type="button" class="hdr-burger" aria-controls="drawer" aria-expanded="false" data-wp-bind--aria-expanded="context.open" data-wp-on--click="actions.openDrawer">
           <x-icon name="menu" /><span class="sr">{{ __('Open menu', 'cobbleandcandle') }}</span>
         </button>
       </div>
     </div>
   </header>
 
-  <div class="drawer" id="drawer" hidden :hidden="!open" x-ref="drawer" @keydown.escape.window="closeDrawer()" @keydown="trap($event)">
+  <div class="drawer" id="drawer" hidden data-wp-bind--hidden="!context.open" data-wp-on-window--keydown="actions.escape" data-wp-on--keydown="actions.trap">
     <div class="drawer-in" role="dialog" aria-modal="true" aria-label="{{ __('Site menu', 'cobbleandcandle') }}">
       <div class="drawer-top">
         @include('partials.brand')
-        <button type="button" class="icon-btn" @click="closeDrawer()"><x-icon name="close" /><span class="sr">{{ __('Close menu', 'cobbleandcandle') }}</span></button>
+        <button type="button" class="icon-btn" data-wp-on--click="actions.closeDrawer"><x-icon name="close" /><span class="sr">{{ __('Close menu', 'cobbleandcandle') }}</span></button>
       </div>
       <nav aria-label="{{ __('Mobile', 'cobbleandcandle') }}">{!! \App\menu('primary_navigation', 'drawer-nav') !!}{!! \App\menu('secondary_navigation', 'drawer-nav') !!}</nav>
       <div class="drawer-cta">

@@ -17,10 +17,25 @@
       'error' => $nl['error'] ?? '',
   ];
   $own = $nl && $nl['own'];
+  // Our own forms send in place: the Core plugin's "cobbleandcandle/newsletter" store (js/newsletter.js). The context starts
+  // with the server's result message, so a redirect after a normal post still shows it.
+  $nlContext = [
+      'own' => (bool) $own,
+      'place' => $place,
+      'button' => $nl['button'] ?? '',
+      'label' => $nl['button'] ?? '',
+      'sending' => __('Sending…', 'cobbleandcandle'),
+      'busy' => false,
+      'message' => $messages[$status] ?? '',
+      'ok' => $status === 'ok',
+  ];
+  if ($own && function_exists('wp_enqueue_script_module')) {
+    wp_enqueue_script_module('@cobbleandcandle/newsletter');
+  }
   $names = $own ? ['email' => 'cobble_email', 'first' => 'cobble_first', 'last' => 'cobble_last'] : ['email' => $nl['form_email_field'] ?? 'EMAIL', 'first' => $nl['form_first_field'] ?? 'FNAME', 'last' => $nl['form_last_field'] ?? 'LNAME'];
 @endphp
 @if ($nl && $nl['ready'] && $nl['mode'] !== 'off')
-  <div class="nl nl--{{ $place }}" @if ($first) id="newsletter" @endif x-data="newsletter" data-own="{{ $own ? '1' : '0' }}" data-sending="{{ __('Sending…', 'cobbleandcandle') }}" aria-labelledby="{{ $uid }}-h" role="group">
+  <div class="nl nl--{{ $place }}" @if ($first) id="newsletter" @endif aria-labelledby="{{ $uid }}-h" role="group">
     <h2 class="h4 nl-h" id="{{ $uid }}-h">{{ $nl['heading'] }}</h2>
     @if ($nl['intro'] !== '')
       <p class="nl-intro">{{ $nl['intro'] }}</p>
@@ -30,8 +45,10 @@
     @elseif ($nl['mode'] === 'link')
       <p><a class="btn btn--primary nl-link" href="{!! esc_url($nl['link_url']) !!}" target="_blank" rel="noopener noreferrer">{{ $nl['link_label'] }}<span class="sr"> {{ __('(opens in a new tab)', 'cobbleandcandle') }}</span></a></p>
     @else
-      <p class="nl-status {{ $status === 'ok' ? 'is-ok' : 'is-bad' }}" role="status" aria-live="polite" x-ref="status" @if ($status === '' || ! isset($messages[$status])) hidden @endif>{{ $messages[$status] ?? '' }}</p>
-      <form class="nl-form" method="post" action="{!! esc_url($nl['action']) !!}" @if (! $own && $nl['form_new_tab']) target="_blank" rel="noopener" @endif @submit="submit($event)">
+      {{-- The pasted embed above stays outside the interactive region, so its markup is never read as directives. --}}
+      <div class="nl-own" data-wp-interactive="cobbleandcandle/newsletter" {!! wp_interactivity_data_wp_context($nlContext) !!}>
+      <p class="nl-status {{ $status === 'ok' ? 'is-ok' : 'is-bad' }}" role="status" aria-live="polite" @if ($nlContext['message'] === '') hidden @endif data-wp-bind--hidden="!context.message" data-wp-class--is-ok="context.ok" data-wp-class--is-bad="!context.ok" data-wp-text="context.message">{{ $nlContext['message'] }}</p>
+      <form class="nl-form" method="post" action="{!! esc_url($nl['action']) !!}" @if (! $own && $nl['form_new_tab']) target="_blank" rel="noopener" @endif data-wp-on--submit="actions.submit">
         @if ($own)
           <input type="hidden" name="action" value="cobble_newsletter">
           {!! wp_nonce_field('cobble_newsletter', 'cobble_newsletter_nonce', true, false) !!}
@@ -54,8 +71,9 @@
         @if ($nl['show_consent'])
           <label class="check nl-consent"><input type="checkbox" @if ($own) name="cobble_consent" value="1" @endif required><span>{{ $nl['consent_text'] }}</span></label>
         @endif
-        <button class="btn btn--primary nl-btn" type="submit" x-ref="button"><x-icon name="mail" /><span>{{ $nl['button'] }}</span></button>
+        <button class="btn btn--primary nl-btn" type="submit" data-wp-bind--disabled="context.busy"><x-icon name="mail" /><span data-wp-text="context.label">{{ $nl['button'] }}</span></button>
       </form>
+      </div>
     @endif
   </div>
 @endif
