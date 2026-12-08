@@ -31,7 +31,7 @@ registerServerBlock( metadata, {
 		},
 	],
 	notice: __(
-		'This block shows the event being viewed. Use it on the single event template. Where no event is being viewed, including in the Site Editor, it shows a placeholder.',
+		'This block shows the event being viewed. Use it on the single event template. In the editor, it shows a placeholder when no event is being viewed, including in the Site Editor.',
 		'cobbleandcandle-core'
 	),
 } );
