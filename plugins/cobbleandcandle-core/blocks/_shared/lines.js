@@ -14,7 +14,7 @@
  */
 import { createBlock } from '@wordpress/blocks';
 import { InnerBlocks } from '@wordpress/block-editor';
-import { escapeHTML } from '@wordpress/escape-html';
+import { escapeEditableHTML } from '@wordpress/escape-html';
 
 /**
  * Split "a | b | c" into exactly `columns` trimmed strings. Like PHP explode() with a limit, the last column keeps any
@@ -61,7 +61,7 @@ function toRichText( attrs ) {
 			key,
 			key === 'icon' || typeof value !== 'string'
 				? value
-				: escapeHTML( value ),
+				: escapeEditableHTML( value ),
 		] )
 	);
 }
@@ -86,7 +86,7 @@ export function newBlockSettings( metadata, attribute, template ) {
 				description: metadata.description,
 				isDefault: true,
 				scope: [ 'inserter', 'transform' ],
-				attributes: { [ attribute ]: '' },
+				attributes: { [ attribute ]: '', canvasText: true },
 				innerBlocks: template,
 			},
 		],
@@ -142,11 +142,11 @@ export function linesDeprecation( {
 			const head = {};
 			for ( const key of [ 'eyebrow', 'title', 'intro' ] ) {
 				if ( typeof attributes[ key ] === 'string' ) {
-					head[ key ] = escapeHTML( attributes[ key ] );
+					head[ key ] = escapeEditableHTML( attributes[ key ] );
 				}
 			}
 			return [
-				{ ...attributes, ...head, [ attribute ]: '' },
+				{ ...attributes, ...head, [ attribute ]: '', canvasText: true },
 				rows.map( ( [ name, attrs ] ) =>
 					createBlock( name, toRichText( attrs ) )
 				),

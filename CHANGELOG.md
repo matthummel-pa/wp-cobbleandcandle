@@ -20,8 +20,8 @@ First batch of "every element is a block": list items that were typed into a sid
 
 - **Patterns** About page, Around the house and What comes with the key build their promises and milestones from Value and Milestone blocks, so a new page starts with blocks rather than textarea lines.
 - **Block picker** (Settings → Theme Settings → Blocks) no longer lists child blocks; they follow their parent.
-- **New Values, Timeline and Contact Form blocks** come from a default variation that clears the old attribute, so deleting every child leaves the section empty instead of bringing back the old lines. Text moved out of the old attribute is HTML-escaped on the way into the canvas fields, and the icon typed on an old Values line is kept.
-- Old blocks that have not been migrated print their stored header text as it is; `App\plain_text()` only runs on text typed on the canvas.
+- **New Values, Timeline and Contact Form blocks** come from a default variation that clears the old attribute, so deleting every child leaves the section empty instead of bringing back the old lines. Text moved out of the old attribute is escaped for editable HTML on the way into the canvas fields (every "&", so "&amp;" typed as text stays literal), and the icon typed on an old Values line is kept.
+- Old blocks that have not been migrated print their stored header text as it is; `App\plain_text()` only runs on text typed on the canvas. A new `canvasText` attribute on Values, Timeline and Contact Form records that, so a migrated block with no child blocks left still decodes its header.
 
 ### Upgrade notes
 

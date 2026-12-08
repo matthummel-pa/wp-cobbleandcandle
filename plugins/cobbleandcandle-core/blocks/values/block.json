@@ -10,7 +10,8 @@
   "attributes": {
     "eyebrow": { "type": "string", "default": "What we believe" },
     "title": { "type": "string", "default": "House rules" },
-    "items": { "type": "string", "default": "flame | Lit by hand | Every candle and lamp is lit at dusk by the front-of-house team.\nleaf | Coast & garden | Fish from boats we know by name; vegetables from two walled gardens.\nclock | Nothing rushed | Two seatings a night, so your table is yours for the evening." }
+    "items": { "type": "string", "default": "flame | Lit by hand | Every candle and lamp is lit at dusk by the front-of-house team.\nleaf | Coast & garden | Fish from boats we know by name; vegetables from two walled gardens.\nclock | Nothing rushed | Two seatings a night, so your table is yours for the evening." },
+    "canvasText": { "type": "boolean", "default": false }
   },
   "allowedBlocks": ["cobbleandcandle/value"],
   "supports": { "html": false, "align": ["full"] },

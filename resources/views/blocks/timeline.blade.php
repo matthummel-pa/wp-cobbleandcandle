@@ -2,8 +2,9 @@
      blocks yet and are drawn from their old "Year | Title | Text" lines until the page is opened in the editor. --}}
 @php
   $children = trim($content) !== '';
-  // Canvas text (blocks with child blocks) is RichText HTML; text from before 1.12.0 is shown exactly as stored.
-  $head = fn (string $key): string => $children ? \App\plain_text($attributes[$key]) : $attributes[$key];
+  // Header text typed on the canvas is stored as HTML; text from before 1.12.0 is printed as stored.
+  $canvasText = ! empty($attributes['canvasText']) || $children;
+  $head = fn (string $key): string => $canvasText ? \App\plain_text($attributes[$key]) : $attributes[$key];
   $items = $children ? [] : \App\pipe_lines($attributes['items'], 3);
   $hid = wp_unique_id('tl-');
 @endphp
