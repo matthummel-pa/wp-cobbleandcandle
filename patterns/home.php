@@ -8,6 +8,25 @@
  * Block Types: core/post-content
  * Viewport Width: 1440
  */
+// Free edition: no hero block (Pro), so the page gets its own H1, then the menu blocks.
+if (function_exists('cobble_is_pro') && ! cobble_is_pro()) {
+    ?>
+<!-- wp:group {"align": "full", "className": "section"} -->
+<div class="wp-block-group alignfull section"><!-- wp:heading {"level": 1, "className": "h1"} -->
+<h1 class="wp-block-heading h1"><?php echo esc_html(get_bloginfo('name')); ?></h1>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className": "lede"} -->
+<p class="lede"><?php echo esc_html(get_bloginfo('description')); ?></p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+
+<!-- wp:cobbleandcandle/chef-picks {"align": "full"} /-->
+
+<!-- wp:cobbleandcandle/menu-teaser {"align": "full"} /-->
+    <?php
+    return;
+}
 ?>
 <!-- wp:cobbleandcandle/hero {"align": "full", "imageId": <?php echo function_exists('cobble_sample_image_id') ? (int) cobble_sample_image_id('hero') : 0; ?>} -->
 <!-- wp:paragraph {"className": "eyebrow eyebrow\u002d\u002dhero"} -->

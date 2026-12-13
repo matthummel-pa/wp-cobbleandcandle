@@ -131,6 +131,23 @@ add_action('init', function () {
 });
 
 /**
+ * Free edition: hide the patterns built from Pro blocks (they would insert blocks that render nothing).
+ * The menu page, FAQ, good-to-know and no-results patterns stay.
+ */
+add_action('init', function () {
+    if (is_pro()) {
+        return;
+    }
+
+    $registry = \WP_Block_Patterns_Registry::get_instance();
+    foreach (['home-tavern', 'home-bnb', 'page-about', 'page-gallery', 'page-reservations', 'section-area-guide', 'section-stay-and-dine', 'section-stay-includes'] as $slug) {
+        if ($registry->is_registered("cobbleandcandle/{$slug}")) {
+            unregister_block_pattern("cobbleandcandle/{$slug}");
+        }
+    }
+}, 99);
+
+/**
  * A string for a block-comment JSON attribute in a pattern. Encoded like the editor's serializer
  * (JSON escapes, no HTML entities, no `--` to close the comment); the block escapes it on output.
  */

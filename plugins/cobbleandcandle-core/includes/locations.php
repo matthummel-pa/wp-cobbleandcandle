@@ -15,6 +15,11 @@ defined( 'ABSPATH' ) || exit;
  * @return array<int, \WP_Post>
  */
 function cobble_get_locations() {
+	// Pro only. The rows stay in the database on the free edition, but their pages do not exist.
+	if ( ! cobble_is_pro() ) {
+		return array();
+	}
+
 	static $locations = null;
 	if ( null === $locations ) {
 		$locations = get_posts(

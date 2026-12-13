@@ -159,9 +159,13 @@
         <div @if ($nlOn) class="jsub-rss" @endif>
           <p class="eyebrow">{{ __('Follow along', 'cobbleandcandle') }}</p>
           <h2 class="h3">{{ __('Never miss a post', 'cobbleandcandle') }}</h2>
-          <p class="muted">{{ __('Add the journal to your feed reader, or book a table and see the news in person.', 'cobbleandcandle') }}</p>
+          <p class="muted">{{ \App\is_pro() ? __('Add the journal to your feed reader, or book a table and see the news in person.', 'cobbleandcandle') : __('Add the journal to your feed reader.', 'cobbleandcandle') }}</p>
         </div>
-        <p class="jsub-b"><a class="btn btn--outline" href="{!! esc_url(get_bloginfo('rss2_url')) !!}"><x-icon name="link" /><span>{{ __('Subscribe by RSS', 'cobbleandcandle') }}</span></a> <a class="btn btn--primary" href="{!! esc_url(\App\page_link('/reservations/')) !!}">{{ __('Reserve a table', 'cobbleandcandle') }}</a></p>
+        <p class="jsub-b"><a class="btn btn--outline" href="{!! esc_url(get_bloginfo('rss2_url')) !!}"><x-icon name="link" /><span>{{ __('Subscribe by RSS', 'cobbleandcandle') }}</span></a>
+          @if (\App\is_pro())
+            <a class="btn btn--primary" href="{!! esc_url(\App\page_link('/reservations/')) !!}">{{ __('Reserve a table', 'cobbleandcandle') }}</a>
+          @endif
+        </p>
       </div>
     </section>
   @endif

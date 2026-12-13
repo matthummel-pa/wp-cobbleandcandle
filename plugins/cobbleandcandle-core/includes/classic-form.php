@@ -207,7 +207,7 @@ function cobble_classic_form_control( $name, $id, array $field, $value ) {
 	$help  = ! empty( $field['help'] ) ? (string) $field['help'] : '';
 	$desc  = $help ? ' aria-describedby="' . esc_attr( $id . '_h' ) . '"' : '';
 	?>
-	<div class="cobble-cf-field cobble-cf-field--<?php echo esc_attr( $type . $wide ); ?>">
+	<div class="cobble-cf-field cobble-cf-field--<?php echo esc_attr( $type . $wide ); ?>"<?php echo 'locations' === $type && ! cobble_is_pro() ? ' hidden' : ''; ?>>
 		<?php if ( 'boolean' === $type ) : ?>
 			<label for="<?php echo esc_attr( $id ); ?>"><input type="checkbox" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" value="1"<?php echo $desc; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built with esc_attr above. ?> <?php checked( ! empty( $value ) ); ?>> <span><?php echo esc_html( $label ); ?></span></label>
 		<?php elseif ( 'checkboxes' === $type || 'locations' === $type ) : ?>
@@ -542,6 +542,10 @@ function cobble_classic_form_save( $post_id, $post ) {
 				continue;
 			}
 			$field = $fields[ $key ];
+			// Locked: no location checkboxes were drawn, so keep the saved value.
+			if ( 'locations' === $field['type'] && ! cobble_is_pro() ) {
+				continue;
+			}
 			$raw   = $posted[ $key ] ?? null;
 			if ( 'list' === $field['type'] ) {
 				$raw = array_values( array_filter( is_array( $raw ) ? $raw : array(), 'cobble_classic_form_row_filled' ) );

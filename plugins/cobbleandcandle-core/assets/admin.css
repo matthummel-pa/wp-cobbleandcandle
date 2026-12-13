@@ -450,3 +450,30 @@ ol.cobble-docs-list { list-style: decimal; }
 .cobble-where { margin: 6px 0 12px; }
 .cobble-where th[scope=row] { width: 34%; font-weight: 600; }
 .cobble-where td { color: #50575e; }
+
+/* Free edition: Pro tags, locked panels and the unlock banner. */
+.cobble-pro-badge {
+	display: inline-block;
+	margin-inline-start: 6px;
+	padding: 1px 7px;
+	border: 1px solid var(--cobble-gold);
+	border-radius: 999px;
+	background: transparent;
+	color: var(--cobble-ink);
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: .04em;
+	line-height: 1.6;
+	text-transform: uppercase;
+	vertical-align: middle;
+}
+.cobble-admin-page .cobble-locked {
+	max-width: 62ch;
+	padding: 20px 24px;
+	border: 1px dashed var(--cobble-gold);
+	border-radius: 6px;
+}
+.cobble-admin-page .cobble-locked h2 { margin-top: 0; }
+.cobble-hero-unlock { margin: 0; align-self: center; }
+.cobble-unlock-list { margin: 10px 0 0 18px; list-style: disc; }
+.cobble-unlock-list li { margin: 0 0 6px; }

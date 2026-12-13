@@ -37,12 +37,6 @@ parameters:
 			path: app/theme.php
 
 		-
-			message: '#^Function cobbleandcandle_fs\(\) has invalid return type Freemius\.$#'
-			identifier: class.notFound
-			count: 1
-			path: functions.php
-
-		-
 			message: '#^Function cobbleandcandle_preflight not found\.$#'
 			identifier: function.notFound
 			count: 1

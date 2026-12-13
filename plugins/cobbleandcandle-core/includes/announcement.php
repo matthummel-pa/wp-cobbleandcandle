@@ -139,7 +139,7 @@ function cobble_announcement_save( $posted ) {
  * The bar, above the header, while it is live.
  */
 function cobble_announcement_print() {
-	if ( is_admin() || is_feed() || is_embed() || wp_doing_ajax() ) {
+	if ( ! cobble_is_pro() || is_admin() || is_feed() || is_embed() || wp_doing_ajax() ) {
 		return;
 	}
 	$a = cobble_announcement();
@@ -180,6 +180,15 @@ add_action( 'wp_body_open', 'cobble_announcement_print', 5 );
  * The Announcement bar rows for the Look tab.
  */
 function cobble_render_announcement_rows() {
+	if ( ! cobble_is_pro() ) {
+		?>
+		<tr>
+			<th scope="row"><?php esc_html_e( 'Announcement bar', 'cobbleandcandle-core' ); ?> <?php echo cobble_pro_badge(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in cobble_pro_badge(). ?></th>
+			<td><p class="description"><?php esc_html_e( 'A message bar above the header for holiday hours or a closure. Part of the Pro features. Your saved message is kept.', 'cobbleandcandle-core' ); ?></p></td>
+		</tr>
+		<?php
+		return;
+	}
 	$a      = cobble_announcement();
 	$status = cobble_announcement_status( $a );
 	$labels = array(

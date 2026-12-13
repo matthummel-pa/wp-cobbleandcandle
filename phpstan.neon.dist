@@ -23,6 +23,8 @@ parameters:
     # WP-CLI is not in the WordPress stubs; the Core plugin registers WP-CLI commands.
     scanFiles:
         - vendor/php-stubs/wp-cli-stubs/wp-cli-stubs.php
+        # The theme asks Freemius whether this install is licensed.
+        - vendor/freemius/wordpress-sdk/includes/class-freemius.php
     excludePaths:
         - vendor (?)
         - node_modules (?)

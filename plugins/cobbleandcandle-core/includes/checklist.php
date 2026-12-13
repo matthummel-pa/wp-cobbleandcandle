@@ -40,6 +40,7 @@ function cobble_setup_checklist( array $state ) {
 	$kinds     = $state['kinds'];
 	$locations = cobble_get_locations();
 	$items     = array();
+	$pro       = cobble_is_pro();
 	$add       = static function ( $key, $group, $label, $done, $hint, $url ) use ( &$items ) {
 		$items[] = array(
 			'key'   => $key,
@@ -53,19 +54,22 @@ function cobble_setup_checklist( array $state ) {
 
 	$add( 'identity', 'needed', __( 'Your name and a one-line description', 'cobbleandcandle-core' ), '' !== trim( (string) get_option( 'blogname' ) ) && '' !== trim( (string) get_option( 'blogdescription' ) ), __( 'Shown in search results and when your site is shared.', 'cobbleandcandle-core' ), cobble_setup_url( 'brand' ) );
 	$add( 'timezone', 'needed', __( 'Your timezone', 'cobbleandcandle-core' ), '' !== (string) get_option( 'timezone_string' ), __( 'So “Open now” and booking times are right, including daylight saving.', 'cobbleandcandle-core' ), cobble_setup_url( 'brand' ) );
-	$add( 'location', 'needed', __( 'At least one location', 'cobbleandcandle-core' ), (bool) $locations, __( 'Your address, phone and how guests book.', 'cobbleandcandle-core' ), admin_url( $locations ? 'edit.php?post_type=cobble_location' : 'post-new.php?post_type=cobble_location' ) );
+	// Locations and hours are Pro: on the free edition the checklist leaves them out.
+	if ( $pro ) {
+		$add( 'location', 'needed', __( 'At least one location', 'cobbleandcandle-core' ), (bool) $locations, __( 'Your address, phone and how guests book.', 'cobbleandcandle-core' ), admin_url( $locations ? 'edit.php?post_type=cobble_location' : 'post-new.php?post_type=cobble_location' ) );
 
-	$no_hours = cobble_checklist_locations_without_hours();
-	$add(
-		'hours',
-		'needed',
-		__( 'Opening hours for every location', 'cobbleandcandle-core' ),
-		$locations && ! $no_hours,
-		$locations
-			? ( $no_hours ? sprintf( /* translators: %s: location names. */ __( 'Missing for: %s.', 'cobbleandcandle-core' ), implode( ', ', array_map( static fn( $post ) => cobble_plain_title( $post ), $no_hours ) ) ) : __( 'Every location has them.', 'cobbleandcandle-core' ) )
-			: __( 'Add a location first.', 'cobbleandcandle-core' ),
-		$no_hours ? (string) get_edit_post_link( $no_hours[0]->ID, 'raw' ) : admin_url( 'edit.php?post_type=cobble_location' )
-	);
+		$no_hours = cobble_checklist_locations_without_hours();
+		$add(
+			'hours',
+			'needed',
+			__( 'Opening hours for every location', 'cobbleandcandle-core' ),
+			$locations && ! $no_hours,
+			$locations
+				? ( $no_hours ? sprintf( /* translators: %s: location names. */ __( 'Missing for: %s.', 'cobbleandcandle-core' ), implode( ', ', array_map( static fn( $post ) => cobble_plain_title( $post ), $no_hours ) ) ) : __( 'Every location has them.', 'cobbleandcandle-core' ) )
+				: __( 'Add a location first.', 'cobbleandcandle-core' ),
+			$no_hours ? (string) get_edit_post_link( $no_hours[0]->ID, 'raw' ) : admin_url( 'edit.php?post_type=cobble_location' )
+		);
+	}
 
 	$menu_items = (int) wp_count_posts( 'cobble_menu_item' )->publish;
 	$add( 'menu', 'needed', __( 'Your menu', 'cobbleandcandle-core' ), $menu_items > 0, $menu_items ? sprintf( /* translators: %d: number of dishes. */ _n( '%d dish added.', '%d dishes added.', $menu_items, 'cobbleandcandle-core' ), $menu_items ) : __( 'Add dishes one by one, or import a spreadsheet.', 'cobbleandcandle-core' ), admin_url( $menu_items ? 'edit.php?post_type=cobble_menu_item' : 'edit.php?post_type=cobble_menu_item&page=cobble-menu-import' ) );
@@ -78,7 +82,7 @@ function cobble_setup_checklist( array $state ) {
 	$front = 'page' === get_option( 'show_on_front' ) && (int) get_option( 'page_on_front' ) && 'publish' === get_post_status( (int) get_option( 'page_on_front' ) );
 	$pages = cobble_setup_pages();
 	$have  = static fn( $key ) => isset( $pages[ $key ] ) && 'published' === cobble_setup_page_state( $pages[ $key ][1] )['state'];
-	$add( 'pages', 'needed', __( 'A front page, a Menu page and a Reservations page', 'cobbleandcandle-core' ), $front && $have( 'menu' ) && $have( 'reservations' ), __( 'The setup creates them in one click.', 'cobbleandcandle-core' ), cobble_setup_url( 'pages' ) );
+	$add( 'pages', 'needed', $pro ? __( 'A front page, a Menu page and a Reservations page', 'cobbleandcandle-core' ) : __( 'A front page and a Menu page', 'cobbleandcandle-core' ), $front && $have( 'menu' ) && ( ! $pro || $have( 'reservations' ) ), __( 'The setup creates them in one click.', 'cobbleandcandle-core' ), cobble_setup_url( 'pages' ) );
 
 	if ( isset( get_registered_nav_menus()['primary_navigation'] ) ) {
 		$menu_id = (int) ( get_nav_menu_locations()['primary_navigation'] ?? 0 );
@@ -93,20 +97,24 @@ function cobble_setup_checklist( array $state ) {
 	$logo = (int) cobble_setting( 'logo_id' ) || (int) get_theme_mod( 'custom_logo' );
 	$add( 'logo', 'extra', __( 'Your logo', 'cobbleandcandle-core' ), $logo, __( 'Without one, the header uses your first initial.', 'cobbleandcandle-core' ), cobble_setup_url( 'brand' ) );
 
-	$reachable = (bool) $locations;
-	foreach ( $locations as $location ) {
-		$data      = cobble_location( $location );
-		$reachable = $reachable && ( '' !== $data['phone'] || '' !== $data['booking_url'] || '' !== $data['booking_mode'] );
-	}
-	$add( 'booking', 'extra', __( 'A way to book or call at every location', 'cobbleandcandle-core' ), $reachable, __( 'A phone number, a booking link or the booking form.', 'cobbleandcandle-core' ), admin_url( 'edit.php?post_type=cobble_location' ) );
+	if ( $pro ) {
+		$reachable = (bool) $locations;
+		foreach ( $locations as $location ) {
+			$data      = cobble_location( $location );
+			$reachable = $reachable && ( '' !== $data['phone'] || '' !== $data['booking_url'] || '' !== $data['booking_mode'] );
+		}
+		$add( 'booking', 'extra', __( 'A way to book or call at every location', 'cobbleandcandle-core' ), $reachable, __( 'A phone number, a booking link or the booking form.', 'cobbleandcandle-core' ), admin_url( 'edit.php?post_type=cobble_location' ) );
 
-	if ( array_intersect( array( 'restaurant', 'bar' ), $kinds ) ) {
-		$add( 'search', 'extra', __( 'Cuisine and price range', 'cobbleandcandle-core' ), '' !== cobble_setting( 'cuisine' ) && '' !== cobble_setting( 'price_range' ), __( 'Helps Google show your place in the right searches.', 'cobbleandcandle-core' ), cobble_setup_url( 'brand' ) );
+		if ( array_intersect( array( 'restaurant', 'bar' ), $kinds ) ) {
+			$add( 'search', 'extra', __( 'Cuisine and price range', 'cobbleandcandle-core' ), '' !== cobble_setting( 'cuisine' ) && '' !== cobble_setting( 'price_range' ), __( 'Helps Google show your place in the right searches.', 'cobbleandcandle-core' ), cobble_setup_url( 'brand' ) );
+		}
+		$add( 'social', 'extra', __( 'A social profile', 'cobbleandcandle-core' ), (bool) cobble_social_profiles(), __( 'Linked in your footer and in search results.', 'cobbleandcandle-core' ), cobble_setup_url( 'social' ) );
 	}
-	$add( 'social', 'extra', __( 'A social profile', 'cobbleandcandle-core' ), (bool) cobble_social_profiles(), __( 'Linked in your footer and in search results.', 'cobbleandcandle-core' ), cobble_setup_url( 'social' ) );
 	$posts = (int) wp_count_posts( 'post' )->publish;
 	$add( 'journal', 'extra', __( 'A first journal post', 'cobbleandcandle-core' ), $posts > 0, __( 'News and stories keep your site fresh. Choose the Journal page under Settings → Reading → Posts page.', 'cobbleandcandle-core' ), admin_url( 'post-new.php' ) );
-	$add( 'newsletter', 'extra', __( 'A newsletter sign-up', 'cobbleandcandle-core' ), function_exists( 'cobble_newsletter_ready' ) && cobble_newsletter_ready(), __( 'Collect addresses for Mailchimp, Constant Contact or any service.', 'cobbleandcandle-core' ), cobble_setup_url( 'newsletter' ) );
+	if ( $pro ) {
+		$add( 'newsletter', 'extra', __( 'A newsletter sign-up', 'cobbleandcandle-core' ), function_exists( 'cobble_newsletter_ready' ) && cobble_newsletter_ready(), __( 'Collect addresses for Mailchimp, Constant Contact or any service.', 'cobbleandcandle-core' ), cobble_setup_url( 'newsletter' ) );
+	}
 	$add( 'https', 'extra', __( 'Your site uses https://', 'cobbleandcandle-core' ), 'https' === wp_parse_url( home_url(), PHP_URL_SCHEME ), __( 'Needs a certificate from your host.', 'cobbleandcandle-core' ), admin_url( 'options-general.php' ) );
 
 	return $items;

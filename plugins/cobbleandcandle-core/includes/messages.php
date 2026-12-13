@@ -27,6 +27,10 @@ function cobble_message_types() {
  * Register the private Messages type.
  */
 function cobble_register_message_type() {
+	// Messages come only from Pro forms: not registered while locked, so the rows are kept and come back on unlock.
+	if ( ! cobble_is_pro() ) {
+		return;
+	}
 	register_post_type(
 		'cobble_message',
 		array(
@@ -300,6 +304,11 @@ add_filter(
  * 0 keeps them forever). Only Messages: bookings and content are never touched.
  */
 function cobble_prune_messages() {
+	// Locking never deletes anything: a locked site keeps its messages.
+	if ( ! cobble_is_pro() ) {
+		return;
+	}
+
 	$months = (int) cobble_setting( 'message_months', '12' );
 	if ( $months < 1 ) {
 		return;

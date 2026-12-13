@@ -28,7 +28,7 @@ defined( 'ABSPATH' ) || exit;
  * @return bool
  */
 function cobble_ai_enabled( $key ) {
-	return 'off' !== cobble_setting( $key, 'on' );
+	return cobble_is_pro() && 'off' !== cobble_setting( $key, 'on' );
 }
 
 /**
@@ -37,6 +37,10 @@ function cobble_ai_enabled( $key ) {
  * @return string
  */
 function cobble_ai_crawler_policy() {
+	if ( ! cobble_is_pro() ) {
+		return 'off';
+	}
+
 	$policy = cobble_setting( 'ai_crawlers', 'allow' );
 	return in_array( $policy, array( 'allow', 'search', 'off' ), true ) ? $policy : 'allow';
 }

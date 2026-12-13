@@ -56,6 +56,10 @@ final class ProviderStatus {
 	 * @return bool
 	 */
 	public static function isAvailable(): bool {
+		// The AI features are Pro: with the site locked there is nothing to connect to (includes/license.php).
+		if ( ! cobble_is_pro() ) {
+			return false;
+		}
 		$available = self::memo(
 			'json',
 			// The two things every request here cannot do without (see Prompt::builder()).

@@ -48,6 +48,9 @@ function cobble_ics_text( $text ) {
  * Serve ?cobble_ics=1 on a single event as a calendar file.
  */
 function cobble_serve_event_ics() {
+	if ( ! cobble_is_pro() ) {
+		return;
+	}
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- public, read-only download.
 	// cc_ics: calendar links shared before the 1.0 prefix change keep working.
 	if ( ( ! isset( $_GET['cobble_ics'] ) && ! isset( $_GET['cc_ics'] ) ) || ! is_singular( 'cobble_event' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- public, read-only download.

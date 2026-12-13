@@ -77,12 +77,14 @@ if (! function_exists('cobbleandcandle_fs')) {
                 'type' => 'theme',
                 'public_key' => COBBLE_FREEMIUS_PUBLIC_KEY,
                 'is_premium' => true,
-                'is_premium_only' => true,
+                // Freemium: one zip, unlicensed installs run the free edition (menu only) and a license unlocks
+                // the rest at runtime (cobble_is_pro, below). Not "premium only", so Freemius lets an install
+                // run without a paid plan. If the Developer Dashboard snippet differs, the dashboard wins.
                 'premium_suffix' => 'Pro',
                 'has_premium_version' => true,
                 'has_addons' => false,
                 'has_paid_plans' => true,
-                'is_org_compliant' => false, // Sold from matthummel.com, not wp.org: no gatekeeper, no free build.
+                'is_org_compliant' => false, // Sold from matthummel.com, not wp.org: no gatekeeper (a locked free edition is not eligible).
                 'menu' => [
                     'support' => false, // Support is by email (hello@matthummel.com), not a forum tab.
                 ],
@@ -96,6 +98,36 @@ if (! function_exists('cobbleandcandle_fs')) {
         do_action('cobbleandcandle_fs_loaded');
     }
 }
+
+/*
+|--------------------------------------------------------------------------
+| Free edition vs Pro
+|--------------------------------------------------------------------------
+|
+| Only the menu is free. Everything else is Pro and switches on with a license. The Core plugin asks
+| cobble_is_pro() (plugins/cobbleandcandle-core/includes/license.php); this answers it from Freemius.
+|
+| - No Freemius (dev checkout, or the Demo Bar plugin blanking COBBLE_FREEMIUS_ID): everything is on.
+| - Freemius active: on only while the install can use premium code (a valid license or trial).
+| - COBBLE_EDITION in wp-config.php ('free' or 'pro') forces either state, for local testing.
+|
+*/
+
+add_filter('cobble_is_pro', function ($pro) {
+    if (defined('COBBLE_EDITION') && in_array(COBBLE_EDITION, ['free', 'pro'], true)) {
+        return COBBLE_EDITION === 'pro';
+    }
+
+    $fs = cobbleandcandle_fs();
+
+    return $fs ? (bool) $fs->can_use_premium_code() : true;
+});
+
+add_filter('cobble_upgrade_url', function ($url) {
+    $fs = cobbleandcandle_fs();
+
+    return $fs ? $fs->get_upgrade_url() : $url;
+});
 
 /*
 |--------------------------------------------------------------------------

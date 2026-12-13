@@ -116,7 +116,7 @@ function cobble_webhook_clear_queue() {
  * @param array<string, mixed> $data  Event details.
  */
 function cobble_webhook_queue( $event, array $data ) {
-	if ( ! cobble_webhook_configured() ) {
+	if ( ! cobble_is_pro() || ! cobble_webhook_configured() ) {
 		return;
 	}
 	/**

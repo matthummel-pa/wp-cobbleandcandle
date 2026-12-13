@@ -322,6 +322,9 @@ function cobble_eventbrite_sync_run() {
  * Daily refresh while Eventbrite is connected.
  */
 function cobble_connections_cron() {
+	if ( ! cobble_is_pro() ) {
+		return;
+	}
 	if ( cobble_connection( 'eventbrite' ) ) {
 		cobble_eventbrite_sync();
 	}
