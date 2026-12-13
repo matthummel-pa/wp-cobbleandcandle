@@ -33,6 +33,9 @@ Requires PHP 8.3 or newer (Acorn 6).
 
 == Frequently Asked Questions ==
 
+= What works without a license? =
+The menu: dishes, menus and sections, spreadsheet import and export, the menu feed and the menu blocks, with the header, footer and blog. Everything else is marked Pro in Theme Settings and unlocks with a license. Content you have saved is kept.
+
 = Do I need a page builder? =
 No. Everything is edited in the WordPress Site Editor and block editor.
 

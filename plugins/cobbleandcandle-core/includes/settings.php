@@ -268,12 +268,12 @@ add_action( 'admin_enqueue_scripts', 'cobble_enqueue_settings_assets' );
 function cobble_render_brand_fields() {
 	$fields = cobble_settings_fields();
 	$groups = array(
-		array( __( 'Brand', 'cobbleandcandle-core' ), __( 'How your name and mark appear across the site.', 'cobbleandcandle-core' ), array( 'logo_id', 'tagline', 'est' ) ),
+		array( __( 'Brand', 'cobbleandcandle-core' ), __( 'How your name and mark appear across the site.', 'cobbleandcandle-core' ), array( 'logo_id', 'tagline', 'est' ), false ),
 		array( __( 'Search & currency', 'cobbleandcandle-core' ), __( 'Shown to Google and other search engines.', 'cobbleandcandle-core' ), array( 'cuisine', 'price_range', 'currency' ), true ),
 		array( __( 'Payments', 'cobbleandcandle-core' ), __( 'Shown in the footer’s bottom bar, and on each location page that has no list of its own.', 'cobbleandcandle-core' ), array( 'payments', 'payments_note' ), true ),
 		array( __( 'Connections', 'cobbleandcandle-core' ), __( 'Send new requests to another system. Booking and ordering links are set on each location.', 'cobbleandcandle-core' ), array( 'webhook_url', 'webhook_secret' ), true ),
 		array( __( 'AI search & assistants', 'cobbleandcandle-core' ), __( 'Make your hours, menu and rooms easy for AI search and assistants to find and quote correctly. The first three are on by default, only answer requests and send nothing anywhere.', 'cobbleandcandle-core' ), array( 'ai_llms', 'ai_crawlers', 'ai_abilities' ), true ),
-		array( __( 'Data & privacy', 'cobbleandcandle-core' ), '', cobble_is_pro() ? array( 'message_months', 'remove_data' ) : array( 'remove_data' ), false ),
+		array( __( 'Data & privacy', 'cobbleandcandle-core' ), '', array( 'message_months', 'remove_data' ), false ),
 	);
 	?>
 	<p class="description">

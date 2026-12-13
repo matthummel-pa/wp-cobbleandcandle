@@ -349,15 +349,20 @@ function cobble_privacy_policy_content() {
 		return;
 	}
 	$months = (int) cobble_setting( 'message_months', '12' );
-	$keep   = $months > 0
+	// The free edition never deletes messages, so the text must not promise that it does.
+	$keep = $months > 0 && cobble_is_pro()
 		/* translators: %d: number of months */
 		? sprintf( _n( 'Messages are deleted automatically after %d month.', 'Messages are deleted automatically after %d months.', $months, 'cobbleandcandle-core' ), $months )
 		: __( 'Messages are kept until we delete them.', 'cobbleandcandle-core' );
+	$tickets = $months > 0
+		/* translators: %d: number of months */
+		? sprintf( _n( 'Tickets are deleted automatically after %d month.', 'Tickets are deleted automatically after %d months.', $months, 'cobbleandcandle-core' ), $months )
+		: __( 'Tickets are kept until we delete them.', 'cobbleandcandle-core' );
 	wp_add_privacy_policy_content(
 		__( 'Cobble & Candle Core', 'cobbleandcandle-core' ),
 		wp_kses_post(
 			'<p>' . __( 'When you request a table, a room or a private dining event, sign up for an event or ask us about one, or send us a message, we keep the details you enter (name, email, phone, number of guests, dates and your message) so we can answer and manage your booking.', 'cobbleandcandle-core' ) . '</p><p>'
-			. $keep . ' ' . __( 'You can ask us for a copy of your data or to erase it.', 'cobbleandcandle-core' ) . '</p>' . '<p>' . __( 'Administrators can send a support ticket from Settings → Theme Settings → Create a ticket. A ticket keeps the sender’s name, email address and message on this site and is emailed to the support address. Tickets are deleted on the same schedule as messages.', 'cobbleandcandle-core' ) . '</p>'
+			. $keep . ' ' . __( 'You can ask us for a copy of your data or to erase it.', 'cobbleandcandle-core' ) . '</p>' . '<p>' . __( 'Administrators can send a support ticket from Settings → Theme Settings → Create a ticket. A ticket keeps the sender’s name, email address and message on this site and is emailed to the support address.', 'cobbleandcandle-core' ) . ' ' . $tickets . '</p>'
 			. '<p>' . __( 'The Support tab shows guides from a public documentation site. When an administrator opens it, this site’s server asks GitHub for the guides, so GitHub sees the server’s IP address. No visitor or guest information is sent.', 'cobbleandcandle-core' ) . '</p>'
 		)
 	);

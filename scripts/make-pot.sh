@@ -21,7 +21,7 @@ tmp=resources/lang/.views
 rm -rf "$tmp" && mkdir -p "$tmp"
 # Keep the theme's compiled views; skip ones compiled from vendor packages (e.g. pagination).
 for f in "$SITE_VIEWS"/*.php; do
-  src=$(grep -o 'PATH [^ ]* ENDPATH' "$f" | head -1 || true)
+  src=$(grep -o 'PATH [^ ]* ENDPATH' "$f" | head -1 | tr '\\' '/' || true)
   [[ "$src" == */vendor/* ]] || cp "$f" "$tmp/"
 done
 echo "Compiled views scanned: $(ls "$tmp" | wc -l | tr -d ' ')"
@@ -39,8 +39,9 @@ pot, views = sys.argv[1], sys.argv[2]
 src = {}
 for name in os.listdir(views):
     m = re.search(r'PATH (\S+) ENDPATH', open(os.path.join(views, name), encoding='utf-8').read())
-    if m and '/resources/views/' in m.group(1):
-        src[name] = 'resources/views/' + m.group(1).split('/resources/views/', 1)[1]
+    path = m.group(1).replace('\\', '/') if m else ''
+    if '/resources/views/' in path:
+        src[name] = 'resources/views/' + path.split('/resources/views/', 1)[1]
 text = open(pot, encoding='utf-8').read()
 text = re.sub(r'resources/lang/\.views/([0-9a-f]+\.php):\d+', lambda m: src.get(m.group(1), 'resources/views (compiled Blade)'), text)
 open(pot, 'w', encoding='utf-8').write(text)

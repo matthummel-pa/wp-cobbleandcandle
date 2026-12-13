@@ -303,6 +303,10 @@ add_filter( 'rest_endpoints', 'cobble_lock_rest_routes' );
  * away on lock without a visit to Settings → Permalinks.
  */
 function cobble_flush_on_edition_change() {
+	// WP-CLI can run without the theme (--skip-themes), where nothing answers and the site reads as Pro.
+	if ( defined( 'WP_CLI' ) && WP_CLI ) {
+		return;
+	}
 	$now = cobble_is_pro() ? 'pro' : 'free';
 	if ( get_option( 'cobble_edition' ) === $now ) {
 		return;
