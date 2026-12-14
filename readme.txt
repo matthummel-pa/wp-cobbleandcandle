@@ -3,7 +3,7 @@ Contributors: matthummel
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.11.0
+Stable tag: 1.12.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -46,6 +46,11 @@ Yes. Each location can use the built-in request form, an OpenTable or Resy widge
 Yes. Translation templates are in resources/lang/ (theme) and the plugin's languages/ folder. A wpml-config.xml is included for WPML and Polylang.
 
 == Changelog ==
+
+= 1.12.0 =
+
+* Free edition: without a license the menu features run; a license unlocks everything else. Saved content is kept.
+* Needs Cobble & Candle Core 1.12.0.
 
 = 1.11.0 =
 * Every block now has its own editor: Hero, Story, Reviews and Private Dining keep their copy on the canvas, and the other fourteen get grouped settings with photo pickers, category and placeholder-art menus and a live preview.

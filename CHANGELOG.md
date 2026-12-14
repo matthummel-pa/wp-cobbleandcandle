@@ -4,6 +4,8 @@ All notable changes to the Cobble & Candle theme and the Cobble & Candle Core pl
 
 ## [Unreleased]
 
+## [1.12.0] — 2026-12-13
+
 ### Added
 
 - **Free edition.** An install without a license runs the menu features only: dishes, menus and sections, import and export, the menu feed and the menu blocks, with the header, footer and blog. Everything else is marked Pro in Theme Settings, with an "Unlock all features" button. Saved content is kept and returns with a license. **Existing installs without an active license become free on update.**
