@@ -55,7 +55,7 @@ function cobble_register_blocks() {
 			array(
 				'render_callback' => static function ( $attributes, $content, $block ) use ( $name ) {
 					// Blocks bound to the shared Interactivity store need its server state before their directives render.
-					if ( ! empty( $block->block_type->supports['interactivity'] ) ) {
+					if ( ! empty( $block->block_type->supports['interactivity'] ) && ! cobble_block_is_locked( $name ) ) {
 						cobble_site_interactivity_state();
 					}
 					return cobble_render_block( $name, (array) $attributes, (string) $content, $block );
@@ -67,6 +67,17 @@ function cobble_register_blocks() {
 add_action( 'init', 'cobble_register_blocks' );
 
 /**
+ * Whether this request is the block editor's server-side preview. Core already checked edit_post there; public REST
+ * content stays clean.
+ *
+ * @return bool
+ */
+function cobble_is_block_editor_preview() {
+	$route = isset( $GLOBALS['wp']->query_vars['rest_route'] ) ? (string) $GLOBALS['wp']->query_vars['rest_route'] : '';
+	return defined( 'REST_REQUEST' ) && REST_REQUEST && str_contains( $route, '/block-renderer/' ) && current_user_can( 'edit_posts' );
+}
+
+/**
  * Markup for one block, from the theme.
  *
  * @param string   $name       Block folder name (e.g. hero).
@@ -76,6 +87,10 @@ add_action( 'init', 'cobble_register_blocks' );
  * @return string
  */
 function cobble_render_block( $name, array $attributes, $content, $block ) {
+	// A Pro block on the free edition shows nothing to visitors, and a note in the editor preview (includes/license.php).
+	if ( cobble_block_is_locked( $name ) ) {
+		return cobble_is_block_editor_preview() ? cobble_locked_block_notice( $name ) : '';
+	}
 	/**
 	 * Render a Cobble & Candle block. Return HTML; return null to fall back to nothing.
 	 *
@@ -89,9 +104,7 @@ function cobble_render_block( $name, array $attributes, $content, $block ) {
 	if ( null !== $html ) {
 		return (string) $html;
 	}
-	// Only the editor's block-renderer preview (core already checked edit_post there); public REST content stays clean.
-	$route = isset( $GLOBALS['wp']->query_vars['rest_route'] ) ? (string) $GLOBALS['wp']->query_vars['rest_route'] : '';
-	if ( defined( 'REST_REQUEST' ) && REST_REQUEST && str_contains( $route, '/block-renderer/' ) && current_user_can( 'edit_posts' ) ) {
+	if ( cobble_is_block_editor_preview() ) {
 		return '<p>' . esc_html__( 'This block needs the Cobble & Candle theme to display.', 'cobbleandcandle-core' ) . '</p>';
 	}
 	// A content block's copy is real inner blocks: keep it on the page under any theme.

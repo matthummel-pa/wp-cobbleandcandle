@@ -46,6 +46,10 @@ function cobble_room_amenities() {
  * Register rooms (public) and bookings (dashboard only).
  */
 function cobble_register_room_types() {
+	// Rooms and bookings are Pro: not registered while locked, so the rows are kept and come back on unlock.
+	if ( ! cobble_is_pro() ) {
+		return;
+	}
 	register_post_type(
 		'cobble_room',
 		array(
@@ -966,6 +970,9 @@ function cobble_pending_for_room( $room_id ) {
  * Runs with the hourly calendar sync.
  */
 function cobble_expire_pending_bookings() {
+	if ( ! cobble_is_pro() ) {
+		return;
+	}
 	/**
 	 * Hours a booking request holds its nights before it lapses.
 	 *

@@ -21,6 +21,8 @@
   $caption = $item && $item['image_id'] ? trim(wp_strip_all_tags((string) wp_get_attachment_caption($item['image_id']))) : '';
   $authorUrl = $item ? get_author_posts_url($item['author_id']) : '';
   $reserve = \App\page_link('/reservations/');
+  // Sharing is a Pro feature.
+  $showShare = $attributes['showShare'] && \App\is_pro();
 @endphp
 @if ($item)
   <div {!! $wrapper !!}>
@@ -65,7 +67,7 @@
         @if ($caption !== '' && ! $locked)
           <p class="jpost-cap">{{ __('Photo:', 'cobbleandcandle') }} {{ $caption }}</p>
         @endif
-        <div class="jpost-body @if (! $locked && ($showToc || $attributes['showShare'] || $showNl)) jpost-body--rail @endif">
+        <div class="jpost-body @if (! $locked && ($showToc || $showShare || $showNl)) jpost-body--rail @endif">
           <div class="prose jpost-text">
             @if ($locked)
               {!! get_the_password_form($post) !!}
@@ -83,7 +85,7 @@
               @if ($tags)
                 <p class="jtags"><span class="sr">{{ __('Tags:', 'cobbleandcandle') }}</span>@foreach ($tags as $tag)<a class="chip chip--quiet" href="{!! esc_url(get_tag_link($tag)) !!}" rel="tag">#{{ cobble_plain_text($tag->name) }}</a> @endforeach</p>
               @endif
-              @if ($attributes['showShare'])
+              @if ($showShare)
                 <div class="jshare-end">
                   @include('partials.share-links', ['url' => $item['url'], 'title' => wp_strip_all_tags($item['title']), 'text' => wp_strip_all_tags($item['title']), 'trackId' => $item['id'], 'shareLabel' => __('Share this post', 'cobbleandcandle')])
                 </div>
@@ -93,7 +95,7 @@
               @endif
             @endif
           </div>
-          @if (! $locked && ($showToc || $attributes['showShare'] || $showNl))
+          @if (! $locked && ($showToc || $showShare || $showNl))
             <aside class="jpost-side" aria-label="{{ __('In this post', 'cobbleandcandle') }}">
               @if ($showToc)
                 <nav class="jtoc" aria-labelledby="jtoc-h">
@@ -107,7 +109,7 @@
                   </details>
                 </nav>
               @endif
-              @if ($attributes['showShare'])
+              @if ($showShare)
                 <div class="jshare-rail">
                   @include('partials.share-links', ['url' => $item['url'], 'title' => wp_strip_all_tags($item['title']), 'text' => wp_strip_all_tags($item['title']), 'trackId' => $item['id'], 'shareLabel' => __('Share this post', 'cobbleandcandle')])
                 </div>
@@ -118,7 +120,7 @@
             </aside>
           @endif
         </div>
-        @if (! $locked && $attributes['showCta'])
+        @if (! $locked && $attributes['showCta'] && \App\is_pro())
           <aside class="jcta" aria-label="{{ __('Book a table', 'cobbleandcandle') }}">
             <div>
               <p class="eyebrow">{{ $attributes['ctaEyebrow'] }}</p>

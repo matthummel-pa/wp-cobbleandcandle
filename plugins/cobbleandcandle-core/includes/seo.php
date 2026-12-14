@@ -357,6 +357,10 @@ function cobble_schema_breadcrumbs() {
  * @return array<int, array<string, mixed>>
  */
 function cobble_schema_page_nodes() {
+	if ( ! cobble_is_pro() ) {
+		return array();
+	}
+
 	$nodes = array();
 	if ( is_singular( 'cobble_location' ) ) {
 		$nodes[] = cobble_schema_restaurant( get_queried_object_id() );
@@ -391,7 +395,7 @@ function cobble_schema_page_nodes() {
  * Print the graph when no SEO plugin provides one.
  */
 function cobble_print_schema() {
-	if ( is_admin() || is_feed() || ! apply_filters( 'cobble_schema_enabled', true ) ) {
+	if ( ! cobble_is_pro() || is_admin() || is_feed() || ! apply_filters( 'cobble_schema_enabled', true ) ) {
 		return;
 	}
 	if ( defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ) ) {
@@ -501,7 +505,7 @@ function cobble_share_image() {
  * Fallback meta, Open Graph, Twitter and archive canonical tags (skipped when an SEO plugin runs).
  */
 function cobble_print_meta_tags() {
-	if ( is_admin() || is_feed() || cobble_seo_plugin_active() ) {
+	if ( ! cobble_is_pro() || is_admin() || is_feed() || cobble_seo_plugin_active() ) {
 		return;
 	}
 	$description = cobble_meta_description();

@@ -270,7 +270,7 @@ function cobble_render_blocks_tab() {
 							<input type="checkbox" class="cobble-block-check" id="<?php echo esc_attr( $id ); ?>" name="cobble_blocks[]" value="<?php echo esc_attr( $slug ); ?>" <?php checked( ! in_array( $slug, $disabled, true ) ); ?>>
 							<span class="cobble-block-icon dashicons <?php echo esc_attr( cobble_block_icon( $slug ) ); ?>" aria-hidden="true"></span>
 							<span class="cobble-block-body">
-								<span class="cobble-block-title"><?php echo esc_html( $blocks[ $slug ]['title'] ); ?></span>
+								<span class="cobble-block-title"><?php echo esc_html( $blocks[ $slug ]['title'] ); ?><?php echo cobble_block_is_locked( $slug ) ? ' ' . cobble_pro_badge() : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in cobble_pro_badge(). ?></span>
 								<?php if ( '' !== $blocks[ $slug ]['description'] ) : ?>
 									<span class="cobble-block-desc"><?php echo esc_html( $blocks[ $slug ]['description'] ); ?></span>
 								<?php endif; ?>

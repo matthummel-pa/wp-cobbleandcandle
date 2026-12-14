@@ -85,6 +85,10 @@ function cobble_newsletter( $key = '' ) {
  * @return bool
  */
 function cobble_newsletter_ready() {
+	if ( ! cobble_is_pro() ) {
+		return false;
+	}
+
 	$s = cobble_newsletter();
 	switch ( $s['mode'] ) {
 		case 'mailchimp_api':

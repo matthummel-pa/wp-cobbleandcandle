@@ -134,12 +134,21 @@ function legal_menu(): string
  */
 function payments(): array
 {
-    if (! function_exists('cobble_payments_accepted')) {
+    if (! is_pro() || ! function_exists('cobble_payments_accepted')) {
         return ['methods' => [], 'note' => ''];
     }
     $accepted = (array) cobble_payments_accepted();
 
     return ['methods' => (array) ($accepted['methods'] ?? []), 'note' => (string) ($accepted['note'] ?? '')];
+}
+
+/**
+ * Whether the Pro features are unlocked: the Core plugin's answer (it asks this theme's licence, see functions.php),
+ * and true when the plugin is not there, so the theme alone never hides anything.
+ */
+function is_pro(): bool
+{
+    return ! function_exists('cobble_is_pro') || cobble_is_pro();
 }
 
 /**

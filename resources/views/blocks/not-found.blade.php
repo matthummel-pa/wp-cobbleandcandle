@@ -15,7 +15,7 @@
           @if ($attributes['menuUrl'] !== '')
             <x-button :href="$attributes['menuUrl']" variant="secondary">{{ __('See the menu', 'cobbleandcandle') }}</x-button>
           @endif
-          @if ($attributes['reserveUrl'] !== '')
+          @if ($attributes['reserveUrl'] !== '' && \App\is_pro())
             <x-button :href="$attributes['reserveUrl']" variant="text" icon="calendar">{{ __('Reserve a table', 'cobbleandcandle') }}</x-button>
           @endif
         </div>

@@ -214,7 +214,7 @@ function cobble_setup_pattern( $slug ) {
  * @return array<string, array{0: string, 1: string, 2: string, 3: string}>
  */
 function cobble_setup_pages() {
-	return array(
+	$pages = array(
 		'home'         => array( __( 'Home', 'cobbleandcandle-core' ), 'home', '', '' ),
 		'menu'         => array( __( 'Menu', 'cobbleandcandle-core' ), 'menu', 'cobbleandcandle/page-menu', __( 'Written each morning with the growers on the phone. Filter by diet, or jump to a section.', 'cobbleandcandle-core' ) ),
 		'reservations' => array( __( 'Reservations', 'cobbleandcandle-core' ), 'reservations', 'cobbleandcandle/page-reservations', __( 'Choose a house, then a time. For larger groups, ask about private dining.', 'cobbleandcandle-core' ) ),
@@ -225,6 +225,8 @@ function cobble_setup_pages() {
 		'tavern'       => array( __( 'Tavern', 'cobbleandcandle-core' ), 'tavern', 'cobbleandcandle/home-tavern', __( 'Good ale, long tables and a fire that never goes out.', 'cobbleandcandle-core' ) ),
 		'bnb'          => array( __( 'Bed & Breakfast', 'cobbleandcandle-core' ), 'bnb', 'cobbleandcandle/home-bnb', __( 'Sleep above the supper room, wake to the harbour.', 'cobbleandcandle-core' ) ),
 	);
+	// The free edition builds the front page and the Menu page; every other page is made of Pro blocks.
+	return cobble_is_pro() ? $pages : array_intersect_key( $pages, array_flip( array( 'home', 'menu' ) ) );
 }
 
 /**
@@ -346,6 +348,9 @@ function cobble_setup_save() {
 		wp_die( esc_html__( 'Unknown setup step.', 'cobbleandcandle-core' ), 400 );
 	}
 	check_admin_referer( 'cobble_setup_' . $step );
+	if ( ! cobble_is_pro() && in_array( $step, cobble_pro_tabs(), true ) ) {
+		wp_die( esc_html__( 'This screen is part of the Pro features. Use Unlock all features in Theme Settings first.', 'cobbleandcandle-core' ), 403 );
+	}
 	$state  = cobble_setup_state();
 	$notice = '';
 	$stay   = false; // Stay on this step (and say why) instead of moving on.
@@ -419,7 +424,7 @@ function cobble_setup_save() {
 			$look_problems = cobble_style_colors_save( wp_unslash( $_POST['cobble_colors'] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every value is cleaned in cobble_style_colors_save().
 		}
 		// The announcement bar: all of it is saved, or none of it and the reasons are shown.
-		if ( isset( $_POST['cobble_ann'] ) && is_array( $_POST['cobble_ann'] ) && current_user_can( 'edit_theme_options' ) ) { // Anything but a list of fields is ignored.
+		if ( cobble_is_pro() && isset( $_POST['cobble_ann'] ) && is_array( $_POST['cobble_ann'] ) && current_user_can( 'edit_theme_options' ) ) { // Anything but a list of fields is ignored.
 			$look_problems = array_merge( $look_problems, cobble_announcement_save( wp_unslash( $_POST['cobble_ann'] ) ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every field is cleaned in cobble_announcement_save().
 		}
 		if ( $look_problems ) {
@@ -428,6 +433,9 @@ function cobble_setup_save() {
 		}
 	} elseif ( 'content' === $step ) {
 		$mode = isset( $_POST['cobble_content'] ) ? sanitize_key( wp_unslash( $_POST['cobble_content'] ) ) : '';
+		if ( 'own' === $mode && ! cobble_is_pro() ) {
+			$mode = ''; // Locations are Pro.
+		}
 		if ( 'demo' === $mode ) {
 			$result = cobble_import_demo( false );
 			$notice = is_wp_error( $result ) ? 'demo-failed' : 'demo';
@@ -590,6 +598,9 @@ function cobble_render_settings_nav( array $steps, array $state, $step, $topic )
 							<a href="<?php echo esc_url( cobble_setup_url( $key ) ); ?>"<?php echo $key === $step ? ' aria-current="step"' : ''; ?>>
 								<span class="cobble-nav-num" aria-hidden="true"><?php echo $mark; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed entities, or an escaped number. ?></span>
 								<span class="cobble-nav-label"><?php echo esc_html( $steps[ $key ] ); ?></span>
+								<?php if ( ! cobble_is_pro() && in_array( $key, cobble_pro_tabs(), true ) ) : ?>
+									<?php echo cobble_pro_badge(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in cobble_pro_badge(). ?>
+								<?php endif; ?>
 								<?php if ( $is_done ) : ?>
 									<span class="screen-reader-text"><?php esc_html_e( '(done)', 'cobbleandcandle-core' ); ?></span>
 								<?php endif; ?>
@@ -648,6 +659,7 @@ function cobble_render_setup_page() {
 		<div class="cobble-shell">
 		<?php cobble_render_settings_nav( $steps, $state, $step, $topic ); ?>
 		<div class="cobble-main">
+		<?php cobble_render_unlock_banner(); ?>
 		<?php cobble_render_setup_summary(); ?>
 		<?php
 		$problems = get_transient( 'cobble_setup_errors_' . get_current_user_id() );
@@ -751,21 +763,23 @@ function cobble_render_setup_page() {
 			<?php cobble_setup_form_close( 'look' ); ?>
 
 		<?php elseif ( 'content' === $step ) : ?>
-			<?php $has_locations = (bool) get_posts( array( 'post_type' => 'cobble_location', 'posts_per_page' => 1, 'fields' => 'ids' ) ); ?>
+			<?php $has_locations = (bool) get_posts( array( 'post_type' => cobble_is_pro() ? 'cobble_location' : 'cobble_menu_item', 'posts_per_page' => 1, 'fields' => 'ids' ) ); ?>
 			<h2><?php esc_html_e( 'Add your content', 'cobbleandcandle-core' ); ?></h2>
 			<?php cobble_setup_form_open( 'content' ); ?>
 			<fieldset>
 				<legend class="screen-reader-text"><?php esc_html_e( 'Content', 'cobbleandcandle-core' ); ?></legend>
-				<p><label><input type="radio" name="cobble_content" value="demo" <?php checked( ! $has_locations ); ?>> <strong><?php esc_html_e( 'Import the demo', 'cobbleandcandle-core' ); ?></strong></label><br>
-				<span class="description"><?php esc_html_e( 'Three locations with hours, four menus, events and four rooms, as on the live demo. Edit or delete them later. Existing posts with the same names are kept.', 'cobbleandcandle-core' ); ?></span></p>
-				<p><label><input type="radio" name="cobble_content" value="own"> <strong><?php esc_html_e( 'Start with my own location', 'cobbleandcandle-core' ); ?></strong></label></p>
-				<table class="form-table" role="presentation">
-					<tr><th scope="row"><label for="cobble-loc-name"><?php esc_html_e( 'Location name', 'cobbleandcandle-core' ); ?></label></th><td><input type="text" class="regular-text" id="cobble-loc-name" name="cobble_loc_name"></td></tr>
-					<tr><th scope="row"><label for="cobble-loc-street"><?php esc_html_e( 'Street', 'cobbleandcandle-core' ); ?></label></th><td><input type="text" class="regular-text" id="cobble-loc-street" name="cobble_loc_street" autocomplete="street-address"></td></tr>
-					<tr><th scope="row"><label for="cobble-loc-locality"><?php esc_html_e( 'Town or area', 'cobbleandcandle-core' ); ?></label></th><td><input type="text" class="regular-text" id="cobble-loc-locality" name="cobble_loc_locality"></td></tr>
-					<tr><th scope="row"><label for="cobble-loc-phone"><?php esc_html_e( 'Phone', 'cobbleandcandle-core' ); ?></label></th><td><input type="tel" class="regular-text" id="cobble-loc-phone" name="cobble_loc_phone"></td></tr>
-					<tr><th scope="row"><label for="cobble-loc-email"><?php esc_html_e( 'Bookings email', 'cobbleandcandle-core' ); ?></label></th><td><input type="email" class="regular-text" id="cobble-loc-email" name="cobble_loc_email"></td></tr>
-				</table>
+				<p><label><input type="radio" name="cobble_content" value="demo" <?php checked( ! $has_locations ); ?>> <strong><?php echo esc_html( cobble_is_pro() ? __( 'Import the demo', 'cobbleandcandle-core' ) : __( 'Import the demo menu', 'cobbleandcandle-core' ) ); ?></strong></label><br>
+				<span class="description"><?php echo esc_html( cobble_is_pro() ? __( 'Three locations with hours, four menus, events and four rooms, as on the live demo. Edit or delete them later. Existing posts with the same names are kept.', 'cobbleandcandle-core' ) : __( 'Four menus with their sections and dishes, as on the live demo. Edit or delete them later. Existing dishes with the same names are kept.', 'cobbleandcandle-core' ) ); ?></span></p>
+				<?php if ( cobble_is_pro() ) : ?>
+					<p><label><input type="radio" name="cobble_content" value="own"> <strong><?php esc_html_e( 'Start with my own location', 'cobbleandcandle-core' ); ?></strong></label></p>
+					<table class="form-table" role="presentation">
+						<tr><th scope="row"><label for="cobble-loc-name"><?php esc_html_e( 'Location name', 'cobbleandcandle-core' ); ?></label></th><td><input type="text" class="regular-text" id="cobble-loc-name" name="cobble_loc_name"></td></tr>
+						<tr><th scope="row"><label for="cobble-loc-street"><?php esc_html_e( 'Street', 'cobbleandcandle-core' ); ?></label></th><td><input type="text" class="regular-text" id="cobble-loc-street" name="cobble_loc_street" autocomplete="street-address"></td></tr>
+						<tr><th scope="row"><label for="cobble-loc-locality"><?php esc_html_e( 'Town or area', 'cobbleandcandle-core' ); ?></label></th><td><input type="text" class="regular-text" id="cobble-loc-locality" name="cobble_loc_locality"></td></tr>
+						<tr><th scope="row"><label for="cobble-loc-phone"><?php esc_html_e( 'Phone', 'cobbleandcandle-core' ); ?></label></th><td><input type="tel" class="regular-text" id="cobble-loc-phone" name="cobble_loc_phone"></td></tr>
+						<tr><th scope="row"><label for="cobble-loc-email"><?php esc_html_e( 'Bookings email', 'cobbleandcandle-core' ); ?></label></th><td><input type="email" class="regular-text" id="cobble-loc-email" name="cobble_loc_email"></td></tr>
+					</table>
+				<?php endif; ?>
 				<p><label><input type="radio" name="cobble_content" value="none" <?php checked( $has_locations ); ?>> <?php esc_html_e( 'I already have my content', 'cobbleandcandle-core' ); ?></label></p>
 			</fieldset>
 			<p class="description"><?php esc_html_e( 'Got a menu in a spreadsheet? Import it next from Food & drink → Import / export.', 'cobbleandcandle-core' ); ?></p>
@@ -779,6 +793,9 @@ function cobble_render_setup_page() {
 
 		<?php elseif ( 'blocks' === $step ) : ?>
 			<?php cobble_render_blocks_tab(); ?>
+
+		<?php elseif ( ! cobble_is_pro() && in_array( $step, cobble_pro_tabs(), true ) ) : ?>
+			<?php cobble_render_locked_panel( $steps[ $step ] ); ?>
 
 		<?php elseif ( 'connect' === $step ) : ?>
 			<?php cobble_render_connections_panel(); ?>

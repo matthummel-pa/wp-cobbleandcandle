@@ -77,6 +77,9 @@ function cobble_admin_nav() {
 	if ( ! post_type_exists( 'cobble_message' ) ) {
 		unset( $nav[ __( 'Messages', 'cobbleandcandle-core' ) ] );
 	}
+	if ( ! post_type_exists( 'cobble_booking' ) ) {
+		unset( $nav[ __( 'Bookings', 'cobbleandcandle-core' ) ] ); // Rooms and bookings are Pro.
+	}
 	return $nav;
 }
 
@@ -129,6 +132,9 @@ function cobble_admin_header( $title, $intro = '', $current = '', $nav = true ) 
 				<a href="<?php echo esc_url( $url ); ?>"<?php echo $is ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $label ); ?></a>
 			<?php endforeach; ?>
 		</nav>
+		<?php endif; ?>
+		<?php if ( ! cobble_is_pro() ) : ?>
+			<p class="cobble-hero-unlock"><?php echo cobble_unlock_button( 'button button-primary' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in cobble_unlock_button(). ?></p>
 		<?php endif; ?>
 	</header>
 	<hr class="wp-header-end">

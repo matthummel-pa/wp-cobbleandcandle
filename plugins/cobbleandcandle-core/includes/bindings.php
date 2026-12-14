@@ -78,7 +78,7 @@ add_filter( 'block_bindings_supported_attributes_cobbleandcandle/location-detail
  */
 function cobble_is_visible_location( $id ) {
 	$id = (int) $id;
-	return $id > 0 && cobble_is_public_location( $id ) && ! post_password_required( $id );
+	return cobble_is_pro() && $id > 0 && cobble_is_public_location( $id ) && ! post_password_required( $id );
 }
 
 /**

@@ -9,6 +9,10 @@
     $reserveUrl = \App\page_link(\App\kinds()[$kind]['cta_url']);
   }
   $orderUrl = $attributes['orderUrl'] ?: '';
+  // Reservations are a Pro feature: no Reserve button (its page would not exist) on the free edition.
+  if (! \App\is_pro()) {
+    $reserveUrl = '';
+  }
   $locations = \App\locations();
   $current = \App\current_location();
   $phone = $current['phone'] ?? \App\brand('phone');

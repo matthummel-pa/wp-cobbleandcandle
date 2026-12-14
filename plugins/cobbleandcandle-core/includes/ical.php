@@ -46,6 +46,9 @@ function cobble_room_ical_url( $room_id ) {
  * Imported nights are left out so platforms don't echo each other's bookings back.
  */
 function cobble_serve_room_ical() {
+	if ( ! cobble_is_pro() ) {
+		return;
+	}
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only feed guarded by a secret key.
 	// cc_room_ical: feed links pasted into Airbnb/Booking.com before the 1.0 prefix change keep working.
 	if ( isset( $_GET['cobble_room_ical'] ) ) {
@@ -236,6 +239,9 @@ function cobble_sync_room_ical( $room_id ) {
  * Hourly: sync every room with import calendars.
  */
 function cobble_sync_all_room_icals() {
+	if ( ! cobble_is_pro() ) {
+		return;
+	}
 	$rooms = get_posts(
 		array(
 			'post_type'      => 'cobble_room',

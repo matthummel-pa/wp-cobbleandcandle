@@ -65,6 +65,8 @@ function cobble_import_demo( $update = false ) {
 		return new WP_Error( 'cobble_demo_missing', __( 'The demo data file (data/demo.json) is missing or invalid.', 'cobbleandcandle-core' ) );
 	}
 
+	// The free edition imports the menu only: locations, events, rooms and the Pro pages are not registered there.
+	$pro          = cobble_is_pro();
 	$counts       = array(
 		'created' => 0,
 		'updated' => 0,
@@ -72,7 +74,7 @@ function cobble_import_demo( $update = false ) {
 	);
 	$location_ids = array();
 
-	foreach ( $data['locations'] as $order => $loc ) {
+	foreach ( $pro ? (array) $data['locations'] : array() as $order => $loc ) {
 		$location_id = cobble_seed_post(
 			'cobble_location',
 			$loc['name'],
@@ -137,7 +139,7 @@ function cobble_import_demo( $update = false ) {
 		}
 	}
 
-	foreach ( $data['events'] as $event ) {
+	foreach ( $pro ? (array) $data['events'] : array() as $event ) {
 		// Optional detail fields: only the ones this event defines, so a re-seed never blanks what an owner has added.
 		$extra = array();
 		foreach ( array( 'doors', 'host', 'age', 'included', 'refund', 'details', 'lineup', 'faqs', 'tiers', 'capacity', 'signup', 'booking_url', 'mode', 'status' ) as $field ) {
@@ -196,7 +198,7 @@ function cobble_import_demo( $update = false ) {
 		cobble_seed_thumbnail( $event_id, $event['image'] ?? '' );
 	}
 
-	foreach ( (array) ( $data['rooms'] ?? array() ) as $order => $room ) {
+	foreach ( $pro ? (array) ( $data['rooms'] ?? array() ) : array() as $order => $room ) {
 		$content = '';
 		foreach ( (array) ( $room['content'] ?? array() ) as $paragraph ) {
 			$content .= "<!-- wp:paragraph -->\n<p>" . esc_html( $paragraph ) . "</p>\n<!-- /wp:paragraph -->\n\n";
@@ -256,11 +258,13 @@ function cobble_import_demo( $update = false ) {
 		);
 	}
 
-	cobble_import_demo_journal( (array) ( $data['posts'] ?? array() ), $update, $counts );
-	cobble_import_demo_pages( $counts );
+	if ( $pro ) {
+		cobble_import_demo_journal( (array) ( $data['posts'] ?? array() ), $update, $counts );
+		cobble_import_demo_pages( $counts );
 
-	// Sample photos for every page that has an empty photo slot (hero, story, private dining, gallery) and the page headers.
-	cobble_seed_page_images( (array) ( $data['gallery'] ?? array() ), (array) ( $data['pages'] ?? array() ) );
+		// Sample photos for every page that has an empty photo slot (hero, story, private dining, gallery) and the page headers.
+		cobble_seed_page_images( (array) ( $data['gallery'] ?? array() ), (array) ( $data['pages'] ?? array() ) );
+	}
 
 	return $counts;
 }

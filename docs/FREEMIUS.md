@@ -1,6 +1,6 @@
 # Selling Cobble & Candle through Freemius
 
-Plan: Pro-only theme sold on matthummel.com. Freemius is the merchant of record (sales tax and VAT), issues license keys, takes the embedded checkout, and delivers updates. The theme code stays GPL-2.0-or-later; the key buys updates and support (`Legal pages` draft in Notion).
+Plan: one zip with a free edition (menu only) and a paid Pro license, sold on matthummel.com. Freemius is the merchant of record (sales tax and VAT), issues license keys, takes the embedded checkout, and delivers updates. The theme code stays GPL-2.0-or-later; the key buys updates and support (`Legal pages` draft in Notion).
 
 What is already in the repo, and what only you can do.
 
@@ -9,7 +9,7 @@ What is already in the repo, and what only you can do.
 | Piece | Where | State |
 | --- | --- | --- |
 | Freemius WordPress SDK | `composer.json` (`freemius/wordpress-sdk`, locked at 2.13.5) | Installed with `composer install`; ships in `vendor/` inside the zip |
-| SDK init snippet | top of `functions.php` | Live: product 42939, premium-only (no free build). Clearing either constant makes it inert again |
+| SDK init snippet | top of `functions.php` | Product 42939, freemium: unlicensed installs run the free edition. Clearing either constant makes it inert and everything unlocks |
 | Tagged-release workflow | `.github/workflows/release-freemius.yml` | Builds the zip, attaches it to the GitHub Release, uploads to Freemius as **pending** |
 | `theme-latest` build | `.github/workflows/deploy-theme.yml` | Unchanged; your own installs. The constants are filled in, so every build (including `theme-latest` and the demo site) shows the Freemius opt-in. Skip it on the demo site or clear the constants for an unlicensed build |
 
@@ -91,4 +91,25 @@ define( 'WP_FS__cobbleandcandle_SECRET_KEY', '...' );
 
 Open wp-admin, accept the opt-in, generate a test license from the SDK Integration page and activate it, then click **Check**. Confirm the front end and Site Editor are unchanged and `debug.log` has no PHP notices.
 
-An expired license stops updates and support only. Never gate theme or plugin features on the license.
+## Free edition
+
+The same zip is free and Pro. `cobble_is_pro()` (in `plugins/cobbleandcandle-core/includes/license.php`) is the one switch, and the theme answers it from Freemius `can_use_premium_code()`.
+
+| State | What works |
+| --- | --- |
+| Licensed or trial | Everything |
+| No license | Menu (dishes, menus, sections, import and export, feed, menu blocks), header, footer, page headings, blog, settings and support |
+| No Freemius (dev checkout, Demo Bar plugin active) | Everything |
+
+Nothing is deleted when a site is locked. Saved locations, events, rooms and messages return with a license.
+
+For local testing, `define( 'COBBLE_EDITION', 'free' );` or `'pro'` in `wp-config.php` forces either state.
+
+### Manual steps before releasing it (Freemius dashboard)
+
+1. Add a Free plan to product 42939, then compare the generated SDK snippet with `functions.php`. The dashboard wins.
+2. Decide what an expired license does. `can_use_premium_code()` follows the license's "block features after expiration" setting; leave that off so expiry stops updates and support only.
+3. Plan for existing customers: any 1.x install **without an active license** drops to the free edition when it updates.
+4. Set up the free download and get its public URL before adding a "Try for free" button.
+
+Not yet tested: a real Freemius test license, checkout, and the upgrade page.

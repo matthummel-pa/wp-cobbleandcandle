@@ -206,6 +206,9 @@ function cobble_headers_allow_framing( $headers ) {
  * @param int $post_id Post ID that holds the booking link (a location).
  */
 function cobble_check_booking_frame( $post_id ) {
+	if ( ! cobble_is_pro() ) {
+		return;
+	}
 	$url = (string) get_post_meta( $post_id, 'cobble_booking_url', true );
 	if ( '' === $url || ! cobble_is_web_link( $url ) ) {
 		delete_post_meta( $post_id, 'cobble_booking_frame' );
