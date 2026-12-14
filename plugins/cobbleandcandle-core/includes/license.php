@@ -313,7 +313,7 @@ function cobble_flush_on_edition_change() {
 		return;
 	}
 	// Calendars are not synced while locked, so nights booked elsewhere in the meantime are missing: sync at once.
-	if ( 'free' === $was && 'pro' === $now ) {
+	if ( 'free' === $was ) {
 		wp_schedule_single_event( time(), 'cobble_ical_sync' );
 	}
 	update_option( 'cobble_edition', $now, false );
