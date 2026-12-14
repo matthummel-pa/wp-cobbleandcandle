@@ -290,7 +290,7 @@ function cobble_lock_rest_routes( $endpoints ) {
 	}
 	foreach ( array_keys( $endpoints ) as $route ) {
 		$route = (string) $route;
-		if ( 0 === strpos( $route, '/cobbleandcandle/v1/rooms' ) || 0 === strpos( $route, '/cobbleandcandle/v1/concierge' ) || 0 === strpos( $route, '/cobbleandcandle/v1/ai/' ) ) {
+		if ( 0 === strpos( $route, '/cobbleandcandle/v1/rooms' ) || 0 === strpos( $route, '/cobble-candle/v1/concierge' ) || 0 === strpos( $route, '/cobbleandcandle/v1/ai/' ) ) {
 			unset( $endpoints[ $route ] );
 		}
 	}
@@ -308,8 +308,13 @@ function cobble_flush_on_edition_change() {
 		return;
 	}
 	$now = cobble_is_pro() ? 'pro' : 'free';
-	if ( get_option( 'cobble_edition' ) === $now ) {
+	$was = get_option( 'cobble_edition' );
+	if ( $was === $now ) {
 		return;
+	}
+	// Calendars are not synced while locked, so nights booked elsewhere in the meantime are missing: sync at once.
+	if ( 'free' === $was && 'pro' === $now ) {
+		wp_schedule_single_event( time(), 'cobble_ical_sync' );
 	}
 	update_option( 'cobble_edition', $now, false );
 	flush_rewrite_rules( false );

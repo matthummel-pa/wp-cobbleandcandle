@@ -190,6 +190,7 @@ jobs:
           wp post create --post_type=page --post_status=publish --post_name=free-menu-check --post_title='Free menu check' \
             --post_content='<!-- wp:cobbleandcandle/full-menu /-->' --path="$WP_PATH"
           wp config set COBBLE_EDITION free --path="$WP_PATH"
+          sleep 3 # OPcache rechecks wp-config.php every 2 seconds.
           curl -sS -o /dev/null "$BASE/"
           for path in / /free-menu-check/; do
             code="$(curl -sSL -o /dev/null -w '%{http_code}' "$BASE$path")"
@@ -202,6 +203,7 @@ jobs:
           code="$(curl -sS -o /dev/null -w '%{http_code}' -d action=cobble_reservation "$BASE/wp-admin/admin-post.php")"
           [ "$code" = "403" ] || { echo "::error::free edition: a Pro form post returned $code, expected 403"; exit 1; }
           wp config set COBBLE_EDITION pro --path="$WP_PATH"
+          sleep 3 # OPcache rechecks wp-config.php every 2 seconds.
           curl -sS -o /dev/null "$BASE/"
 
       # Without the Demo Bar plugin the site never shows the bar (the theme has none of it); with the plugin it does.

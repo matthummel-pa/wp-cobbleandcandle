@@ -55,7 +55,9 @@ final class Health {
 			$checks[] = array( __( 'WordPress AI Client', 'cobbleandcandle-core' ), 'ok', sprintf( __( 'Available (WordPress %s).', 'cobbleandcandle-core' ), $wp_version ) );
 		}
 
-		if ( $report['client'] && $report['enabled'] ) {
+		if ( $report['client'] && $report['enabled'] && ! cobble_is_pro() ) {
+			$checks[] = array( __( 'AI connector', 'cobbleandcandle-core' ), 'info', __( 'The AI helpers are part of the Pro features. Use Unlock all features in Theme Settings to turn them on.', 'cobbleandcandle-core' ) );
+		} elseif ( $report['client'] && $report['enabled'] ) {
 			if ( $report['json'] ) {
 				$checks[] = array(
 					__( 'AI connector', 'cobbleandcandle-core' ),
